@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Français Facile</title>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 18px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #202b45;
+        }
+
+        .header {
+            text-align: center;
+            padding: 25px 10px;
+            background: #ffffff;
+            border-radius: 22px;
+        }
+
+        .flag {
+            font-size: 45px;
+        }
+
+        h1 {
+            margin: 12px 0 6px;
+            color: #254b91;
+        }
+
+        .subtitle {
+            color: #778198;
+            font-size: 14px;
+        }
+
+        h2 {
+            margin-top: 28px;
+            font-size: 20px;
+        }
+
+        .lesson {
+            background: white;
+            padding: 17px;
+            margin-bottom: 12px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .lesson-icon {
+            font-size: 28px;
+        }
+
+        .lesson-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .lesson-description {
+            color: #8992a5;
+            font-size: 13px;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .menu-item {
+            background: white;
+            padding: 20px 10px;
+            border-radius: 16px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .menu-item span {
+            display: block;
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="flag">🇫🇷</div>
+        <h1>Français Facile</h1>
+        <div class="subtitle">
+            Изучай французский язык с удовольствием!
+        </div>
+    </div>
+
+    <h2>📚 Мои уроки</h2>
+
+    <div class="lesson">
+        <div class="lesson-icon">👋</div>
+        <div>
+            <div class="lesson-title">Урок 1. Приветствия</div>
+            <div class="lesson-description">Bonjour, Salut, Merci</div>
+        </div>
+    </div>
+
+    <div class="lesson">
+        <div class="lesson-icon">👤</div>
+        <div>
+            <div class="lesson-title">Урок 2. Местоимения</div>
+            <div class="lesson-description">Je, Tu, Il, Elle</div>
+        </div>
+    </div>
+
+    <div class="lesson">
+        <div class="lesson-icon">🇫🇷</div>
+        <div>
+            <div class="lesson-title">Урок 3. Глагол être</div>
+            <div class="lesson-description">Быть</div>
+        </div>
+    </div>
+
+    <div class="lesson">
+        <div class="lesson-icon">📖</div>
+        <div>
+            <div class="lesson-title">Урок 4. Глагол avoir</div>
+            <div class="lesson-description">Иметь</div>
+        </div>
+    </div>
+
+    <div class="lesson">
+        <div class="lesson-icon">🚫</div>
+        <div>
+            <div class="lesson-title">Урок 5. Отрицание</div>
+            <div class="lesson-description">Ne...pas</div>
+        </div>
+    </div>
+
+    <div class="lesson">
+        <div class="lesson-icon">📝</div>
+        <div>
+            <div class="lesson-title">Урок 6. Артикли</div>
+            <div class="lesson-description">Le, La, Les</div>
+        </div>
+    </div>
+
+    <div class="menu">
+        <div class="menu-item">
+            <span>📖</span>
+            Словарь
+        </div>
+
+        <div class="menu-item">
+            <span>🧩</span>
+            Тесты
+        </div>
+
+        <div class="menu-item">
+            <span>📊</span>
+            Мой прогресс
+        </div>
+
+        <div class="menu-item">
+            <span>ℹ️</span>
+            О боте
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+
+        tg.ready();
+        tg.expand();
+    </script>
+
+</body>
+</html>
