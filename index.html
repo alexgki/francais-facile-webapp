@@ -158,6 +158,63 @@
             max-width: 360px;
         }
 
+
+        body { max-width: 760px; margin: 0 auto; padding-bottom: 36px; }
+        button, input { font: inherit; }
+        button { cursor: pointer; color: inherit; }
+        button:focus-visible, input:focus-visible {
+            outline: 3px solid #6c98e3; outline-offset: 3px;
+        }
+        [hidden] { display: none !important; }
+        .menu { margin: 16px 0 24px; }
+        .menu-item {
+            border: 1px solid #e6eaf2; min-height: 84px;
+            padding: 14px 8px; color: #254b91;
+        }
+        .menu-item[aria-pressed="true"] { border-color: #254b91; background: #eaf1ff; }
+        .panel {
+            background: white; border-radius: 16px; padding: 17px;
+            margin: 18px 0 24px; scroll-margin-top: 16px;
+        }
+        .panel h2 { margin: 0 0 12px; }
+        .lesson-note { margin: 10px 0; padding: 10px 0; border-top: 1px solid #e6eaf2; }
+        .lesson-note strong { color: #254b91; }
+        .lesson-note p { margin: 5px 0 0; line-height: 1.45; }
+        .primary, .secondary, .option {
+            border: 1px solid #d5deed; border-radius: 12px;
+            padding: 12px 14px; min-height: 44px; font-weight: bold;
+        }
+        .primary { background: #254b91; color: white; border-color: #254b91; }
+        .secondary { background: #f4f6fb; color: #254b91; }
+        .lesson .primary { margin-top: 14px; width: 100%; }
+        .panel .primary, .panel .secondary { margin-top: 12px; }
+        .muted { color: #53617b; font-size: 14px; line-height: 1.45; }
+        .back { margin: 0 0 14px !important; }
+        .option { width: 100%; background: #f7f9fd; text-align: left; margin-bottom: 8px; }
+        .option.correct { background: #e6f5eb; border-color: #4a9368; color: #165c30; }
+        .option.wrong { background: #ffeaf0; border-color: #b94a63; color: #9c2541; }
+        .option:disabled { cursor: default; }
+        .quiz-top { margin-bottom: 12px; }
+        #quiz-audio { width: 100%; max-width: 360px; display: block; margin: 12px 0; }
+        #quiz-feedback { min-height: 24px; line-height: 1.45; margin: 10px 0; }
+        #quiz-question { line-height: 1.4; font-size: 20px; margin: 12px 0; }
+        .quiz-pick { display: block; text-align: left; width: 100%; margin-top: 8px; }
+        .search { width: 100%; border: 1px solid #b9c9e2; padding: 12px; border-radius: 12px; margin: 4px 0 12px; }
+        .dict-entry audio { width: 100%; max-width: 360px; margin: 6px 0; }
+        .dict-entry .secondary { font-size: 14px; margin: 4px 0; }
+        .progress-bar { width: 100%; height: 15px; accent-color: #254b91; }
+        .progress-value { font-size: 24px; font-weight: bold; color: #254b91; }
+        .progress-row { border-top: 1px solid #e6eaf2; padding: 13px 0; line-height: 1.45; }
+        .lesson-status { display: block; color: #327443; font-size: 13px; margin-top: 4px; }
+        .lesson-status:empty { display: none; }
+        .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .row-actions button { flex: 1 1 auto; }
+        @media (max-width: 360px) {
+            body { padding: 16px 12px 30px; }
+            .lesson, .panel { padding: 15px; }
+            .menu { gap: 8px; }
+        }
+
     </style>
 </head>
 
@@ -171,14 +228,82 @@
         </div>
     </div>
 
-    <h2>📚 Мои уроки</h2>
+    <nav class="menu" aria-label="Разделы приложения">
+        <button type="button" class="menu-item" data-section="dictionary" aria-pressed="false"><span aria-hidden="true">📖</span>Словарь</button>
+        <button type="button" class="menu-item" data-section="tests" aria-pressed="false"><span aria-hidden="true">🧩</span>Тесты</button>
+        <button type="button" class="menu-item" data-section="progress" aria-pressed="false"><span aria-hidden="true">📊</span>Мой прогресс</button>
+        <button type="button" class="menu-item" data-section="about" aria-pressed="false"><span aria-hidden="true">ℹ️</span>О боте</button>
+    </nav>
 
-    <details class="lesson lesson-audio" open>
+    <section id="dictionary" class="panel" aria-labelledby="dictionary-title" hidden>
+        <button type="button" class="secondary back" data-home>← К урокам</button>
+        <h2 id="dictionary-title">📖 Словарь</h2>
+        <p class="muted">Фразы с аудиозаписью и основные слова курса. Для остальных слов доступна озвучка голосом устройства, если установлен французский голос.</p>
+        <label for="dict-search">Поиск на французском или русском</label>
+        <input id="dict-search" class="search" type="search" placeholder="Например, merci или спасибо" autocomplete="off">
+        <p id="dict-count" class="muted" aria-live="polite"></p>
+        <p id="dict-message" role="status" class="muted"></p>
+        <ul id="dictionary-list" class="phrase-list"></ul>
+    </section>
+
+    <section id="tests" class="panel" aria-labelledby="tests-title" hidden>
+        <button type="button" class="secondary back" data-home>← К урокам</button>
+        <h2 id="tests-title">🧩 Тесты</h2>
+        <p class="muted">Выберите урок. В каждом пять вопросов. Для зачёта нужно не менее четырёх правильных ответов.</p>
+        <div id="test-list"></div>
+        <div id="quiz" hidden>
+            <button type="button" class="secondary back" id="quiz-list">← Все тесты</button>
+            <h3 id="quiz-title"></h3>
+            <p id="quiz-step" class="muted quiz-top"></p>
+            <progress id="quiz-progress" class="progress-bar" max="5" value="0" aria-label="Прогресс теста"></progress>
+            <div id="quiz-body">
+                <h3 id="quiz-question" tabindex="-1"></h3>
+                <div id="quiz-listen" hidden>
+                    <audio id="quiz-audio" controls preload="none" aria-label="Прослушать французскую фразу"></audio>
+                    <button type="button" class="secondary" id="reveal-word">Показать слово</button>
+                    <p id="revealed-word" lang="fr" hidden></p>
+                </div>
+                <div id="quiz-options"></div>
+                <p id="quiz-feedback" role="status"></p>
+                <button type="button" id="quiz-next" class="primary" hidden>Следующий вопрос →</button>
+            </div>
+            <div id="quiz-result" hidden>
+                <p id="result-summary" class="progress-value" tabindex="-1"></p>
+                <p id="result-message"></p>
+                <div class="row-actions">
+                    <button type="button" class="primary" id="quiz-retry">Повторить тест</button>
+                    <button type="button" class="secondary" data-section="progress">Мой прогресс</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="progress" class="panel" aria-labelledby="progress-title" hidden>
+        <button type="button" class="secondary back" data-home>← К урокам</button>
+        <h2 id="progress-title">📊 Мой прогресс</h2>
+        <div class="progress-value" id="progress-percent">0%</div>
+        <progress id="overall-progress" max="6" value="0" class="progress-bar" aria-label="Пройденные уроки"></progress>
+        <p id="progress-summary" class="muted"></p>
+        <div id="progress-list"></div>
+        <p id="storage-note" class="muted">Лучшие результаты сохраняются в этом браузере или приложении на устройстве.</p>
+    </section>
+
+    <section id="about" class="panel" aria-labelledby="about-title" hidden>
+        <button type="button" class="secondary back" data-home>← К урокам</button>
+        <h2 id="about-title">ℹ️ О боте</h2>
+        <p>Français Facile помогает начать изучать французский язык на русском. Читайте короткие уроки, слушайте произношение, проходите тесты и следите за прогрессом.</p>
+        <p class="muted">Шесть уроков для начинающих. Начните с приветствий!</p>
+    </section>
+
+    <section id="lessons" aria-labelledby="lessons-title">
+        <h2 id="lessons-title">📚 Мои уроки</h2>
+    <details class="lesson lesson-audio" data-lesson="0" open>
         <summary>
             <span class="lesson-icon" aria-hidden="true">👋</span>
             <span>
                 <span class="lesson-title">Урок 1. Приветствия</span>
                 <span class="lesson-description">5 фраз с переводом и озвучкой</span>
+                <span class="lesson-status"></span>
             </span>
         </summary>
         <ul class="phrase-list">
@@ -218,83 +343,782 @@
                 </audio>
             </li>
         </ul>
+        <button type="button" class="primary" data-quiz="0">🎧 Пройти тест</button>
+    </details>
+    <details class="lesson lesson-audio" data-lesson="1">
+        <summary>
+            <span class="lesson-icon" aria-hidden="true">👤</span>
+            <span>
+                <span class="lesson-title">Урок 2. Местоимения</span>
+                <span class="lesson-description">Je, tu, il, elle, nous, vous</span>
+                <span class="lesson-status"></span>
+            </span>
+        </summary>
+        <div class="lesson-note"><strong lang="fr">Je / tu</strong><p>Я / ты. Перед гласной je сокращается до j’.</p></div>
+        <div class="lesson-note"><strong lang="fr">Il / elle</strong><p>Он / она.</p></div>
+        <div class="lesson-note"><strong lang="fr">Nous / vous</strong><p>Мы / вы. Vous также означает вежливое «Вы».</p></div>
+        <div class="lesson-note"><strong lang="fr">Ils / elles</strong><p>Они (мужская или смешанная группа / только женская группа).</p></div>
+        <button type="button" class="primary" data-quiz="1">Пройти тест</button>
     </details>
 
-    <div class="lesson">
-        <div class="lesson-icon">👤</div>
-        <div>
-            <div class="lesson-title">Урок 2. Местоимения</div>
-            <div class="lesson-description">Je, Tu, Il, Elle</div>
-        </div>
-    </div>
+    <details class="lesson lesson-audio" data-lesson="2">
+        <summary>
+            <span class="lesson-icon" aria-hidden="true">🇫🇷</span>
+            <span>
+                <span class="lesson-title">Урок 3. Глагол être</span>
+                <span class="lesson-description">Быть: je suis, tu es, il est</span>
+                <span class="lesson-status"></span>
+            </span>
+        </summary>
+        <div class="lesson-note"><strong lang="fr">Je suis / tu es</strong><p>Я есть / ты есть.</p></div>
+        <div class="lesson-note"><strong lang="fr">Il est / elle est</strong><p>Он есть / она есть.</p></div>
+        <div class="lesson-note"><strong lang="fr">Nous sommes / vous êtes</strong><p>Мы есть / вы есть.</p></div>
+        <div class="lesson-note"><strong lang="fr">Ils sont / elles sont</strong><p>Они есть.</p></div>
+        <div class="lesson-note"><strong lang="fr">Je suis étudiant(e).</strong><p>Я студент(ка).</p></div>
+        <div class="lesson-note"><strong lang="fr">Vous êtes prêt(e) ?</strong><p>Вы готовы?</p></div>
+        <button type="button" class="primary" data-quiz="2">Пройти тест</button>
+    </details>
 
-    <div class="lesson">
-        <div class="lesson-icon">🇫🇷</div>
-        <div>
-            <div class="lesson-title">Урок 3. Глагол être</div>
-            <div class="lesson-description">Быть</div>
-        </div>
-    </div>
+    <details class="lesson lesson-audio" data-lesson="3">
+        <summary>
+            <span class="lesson-icon" aria-hidden="true">📖</span>
+            <span>
+                <span class="lesson-title">Урок 4. Глагол avoir</span>
+                <span class="lesson-description">Иметь: j’ai, tu as, il a</span>
+                <span class="lesson-status"></span>
+            </span>
+        </summary>
+        <div class="lesson-note"><strong lang="fr">J’ai / tu as</strong><p>У меня есть / у тебя есть.</p></div>
+        <div class="lesson-note"><strong lang="fr">Il a / elle a</strong><p>У него есть / у неё есть.</p></div>
+        <div class="lesson-note"><strong lang="fr">Nous avons / vous avez</strong><p>У нас есть / у вас есть.</p></div>
+        <div class="lesson-note"><strong lang="fr">Ils ont / elles ont</strong><p>У них есть.</p></div>
+        <div class="lesson-note"><strong lang="fr">J’ai un livre.</strong><p>У меня есть книга.</p></div>
+        <div class="lesson-note"><strong lang="fr">J’ai vingt ans.</strong><p>Мне двадцать лет. Возраст во французском выражается через avoir.</p></div>
+        <button type="button" class="primary" data-quiz="3">Пройти тест</button>
+    </details>
 
-    <div class="lesson">
-        <div class="lesson-icon">📖</div>
-        <div>
-            <div class="lesson-title">Урок 4. Глагол avoir</div>
-            <div class="lesson-description">Иметь</div>
-        </div>
-    </div>
+    <details class="lesson lesson-audio" data-lesson="4">
+        <summary>
+            <span class="lesson-icon" aria-hidden="true">🚫</span>
+            <span>
+                <span class="lesson-title">Урок 5. Отрицание</span>
+                <span class="lesson-description">Ne… pas</span>
+                <span class="lesson-status"></span>
+            </span>
+        </summary>
+        <div class="lesson-note"><strong lang="fr">ne + глагол + pas</strong><p>В письменной и нейтральной речи отрицание окружает спрягаемый глагол.</p></div>
+        <div class="lesson-note"><strong lang="fr">Je ne parle pas.</strong><p>Я не говорю.</p></div>
+        <div class="lesson-note"><strong lang="fr">Il n’est pas là.</strong><p>Его здесь нет. Перед гласной ne превращается в n’.</p></div>
+        <div class="lesson-note"><strong lang="fr">Je n’ai pas de chat.</strong><p>У меня нет кошки. После отрицания неопределённые артикли часто заменяются на de.</p></div>
+        <button type="button" class="primary" data-quiz="4">Пройти тест</button>
+    </details>
 
-    <div class="lesson">
-        <div class="lesson-icon">🚫</div>
-        <div>
-            <div class="lesson-title">Урок 5. Отрицание</div>
-            <div class="lesson-description">Ne...pas</div>
-        </div>
-    </div>
-
-    <div class="lesson">
-        <div class="lesson-icon">📝</div>
-        <div>
-            <div class="lesson-title">Урок 6. Артикли</div>
-            <div class="lesson-description">Le, La, Les</div>
-        </div>
-    </div>
-
-    <div class="menu">
-        <div class="menu-item">
-            <span>📖</span>
-            Словарь
-        </div>
-
-        <div class="menu-item">
-            <span>🧩</span>
-            Тесты
-        </div>
-
-        <div class="menu-item">
-            <span>📊</span>
-            Мой прогресс
-        </div>
-
-        <div class="menu-item">
-            <span>ℹ️</span>
-            О боте
-        </div>
-    </div>
+    <details class="lesson lesson-audio" data-lesson="5">
+        <summary>
+            <span class="lesson-icon" aria-hidden="true">📝</span>
+            <span>
+                <span class="lesson-title">Урок 6. Артикли</span>
+                <span class="lesson-description">Le, la, l’, les; un, une, des</span>
+                <span class="lesson-status"></span>
+            </span>
+        </summary>
+        <div class="lesson-note"><strong lang="fr">Le / la</strong><p>Определённые артикли мужского и женского рода: le livre, la table.</p></div>
+        <div class="lesson-note"><strong lang="fr">L’</strong><p>Перед гласной или немым h: l’ami, l’école.</p></div>
+        <div class="lesson-note"><strong lang="fr">Les</strong><p>Определённый артикль множественного числа: les livres.</p></div>
+        <div class="lesson-note"><strong lang="fr">Un / une</strong><p>Неопределённые артикли: un livre, une table.</p></div>
+        <div class="lesson-note"><strong lang="fr">Des</strong><p>Неопределённый артикль во множественном числе: des livres.</p></div>
+        <button type="button" class="primary" data-quiz="5">Пройти тест</button>
+    </details>
+    </section>
 
     <script>
-        const tg = window.Telegram?.WebApp;
-        tg?.ready();
-        tg?.expand();
+        const lessons = [
+  {
+    "title": "Приветствия",
+    "qs": [
+      [
+        "Прослушайте фразу и выберите перевод.",
+        "Здравствуйте / Добрый день",
+        [
+          "Спасибо",
+          "Добрый вечер",
+          "До свидания"
+        ],
+        "bonjour",
+        "Bonjour"
+      ],
+      [
+        "Прослушайте фразу и выберите перевод.",
+        "Добрый вечер",
+        [
+          "Привет",
+          "Спасибо",
+          "Добрый день"
+        ],
+        "bonsoir",
+        "Bonsoir"
+      ],
+      [
+        "Прослушайте фразу и выберите перевод.",
+        "Привет (неформально)",
+        [
+          "До свидания",
+          "Добрый вечер",
+          "Спасибо"
+        ],
+        "salut",
+        "Salut"
+      ],
+      [
+        "Прослушайте фразу и выберите перевод.",
+        "Спасибо",
+        [
+          "Добрый день",
+          "Привет",
+          "До свидания"
+        ],
+        "merci",
+        "Merci"
+      ],
+      [
+        "Прослушайте фразу и выберите перевод.",
+        "До свидания",
+        [
+          "Спасибо",
+          "Добрый вечер",
+          "Здравствуйте"
+        ],
+        "au_revoir",
+        "Au revoir"
+      ]
+    ]
+  },
+  {
+    "title": "Местоимения",
+    "qs": [
+      [
+        "Как сказать «я»?",
+        "Je",
+        [
+          "Tu",
+          "Il",
+          "Nous"
+        ]
+      ],
+      [
+        "Как сказать «она»?",
+        "Elle",
+        [
+          "Il",
+          "Vous",
+          "Je"
+        ]
+      ],
+      [
+        "Как вежливо обратиться к незнакомому человеку?",
+        "Vous",
+        [
+          "Tu",
+          "Ils",
+          "Nous"
+        ]
+      ],
+      [
+        "Как сказать «мы»?",
+        "Nous",
+        [
+          "Vous",
+          "Elles",
+          "Il"
+        ]
+      ],
+      [
+        "Как сказать «они» о группе только из женщин?",
+        "Elles",
+        [
+          "Ils",
+          "Elle",
+          "Nous"
+        ]
+      ]
+    ]
+  },
+  {
+    "title": "Глагол être",
+    "qs": [
+      [
+        "Je ___ étudiant.",
+        "suis",
+        [
+          "es",
+          "est",
+          "sommes"
+        ]
+      ],
+      [
+        "Tu ___ prêt.",
+        "es",
+        [
+          "suis",
+          "est",
+          "sont"
+        ]
+      ],
+      [
+        "Elle ___ à Paris.",
+        "est",
+        [
+          "es",
+          "sommes",
+          "êtes"
+        ]
+      ],
+      [
+        "Nous ___ ici.",
+        "sommes",
+        [
+          "sont",
+          "suis",
+          "êtes"
+        ]
+      ],
+      [
+        "Vous ___ prêts ?",
+        "êtes",
+        [
+          "sont",
+          "est",
+          "es"
+        ]
+      ]
+    ]
+  },
+  {
+    "title": "Глагол avoir",
+    "qs": [
+      [
+        "J’___ un livre.",
+        "ai",
+        [
+          "as",
+          "a",
+          "avons"
+        ]
+      ],
+      [
+        "Tu ___ un stylo.",
+        "as",
+        [
+          "ai",
+          "a",
+          "ont"
+        ]
+      ],
+      [
+        "Il ___ vingt ans.",
+        "a",
+        [
+          "as",
+          "avons",
+          "avez"
+        ]
+      ],
+      [
+        "Nous ___ un chien.",
+        "avons",
+        [
+          "avez",
+          "ont",
+          "ai"
+        ]
+      ],
+      [
+        "Vous ___ une question ?",
+        "avez",
+        [
+          "a",
+          "avons",
+          "ont"
+        ]
+      ]
+    ]
+  },
+  {
+    "title": "Отрицание",
+    "qs": [
+      [
+        "Как сказать «я не говорю»?",
+        "Je ne parle pas.",
+        [
+          "Je parle ne pas.",
+          "Ne je parle pas.",
+          "Je pas parle."
+        ]
+      ],
+      [
+        "Il ___est pas là.",
+        "n’",
+        [
+          "ne",
+          "pas",
+          "de"
+        ]
+      ],
+      [
+        "Как сказать «у меня нет кошки»?",
+        "Je n’ai pas de chat.",
+        [
+          "J’ai un chat.",
+          "Je ai pas chat.",
+          "Je ne pas ai un chat."
+        ]
+      ],
+      [
+        "Где стоит pas в простом отрицательном предложении?",
+        "После спрягаемого глагола",
+        [
+          "Перед подлежащим",
+          "Перед глаголом",
+          "Всегда в начале"
+        ]
+      ],
+      [
+        "Как сказать «мы не готовы»?",
+        "Nous ne sommes pas prêts.",
+        [
+          "Nous sommes prêts.",
+          "Nous pas sommes prêts.",
+          "Nous ne pas sommes prêts."
+        ]
+      ]
+    ]
+  },
+  {
+    "title": "Артикли",
+    "qs": [
+      [
+        "Какой определённый артикль у livre (м. р.)?",
+        "le",
+        [
+          "la",
+          "les",
+          "une"
+        ]
+      ],
+      [
+        "Какой определённый артикль у table (ж. р.)?",
+        "la",
+        [
+          "le",
+          "un",
+          "des"
+        ]
+      ],
+      [
+        "Какой определённый артикль перед école?",
+        "l’",
+        [
+          "le",
+          "la",
+          "les"
+        ]
+      ],
+      [
+        "Какой неопределённый артикль у table (ж. р.)?",
+        "une",
+        [
+          "un",
+          "le",
+          "les"
+        ]
+      ],
+      [
+        "Какой определённый артикль во множественном числе?",
+        "les",
+        [
+          "le",
+          "la",
+          "un"
+        ]
+      ]
+    ]
+  }
+];
+        const dictionary = [
+  [
+    "Bonjour",
+    "Здравствуйте / Добрый день",
+    "bonjour"
+  ],
+  [
+    "Bonsoir",
+    "Добрый вечер",
+    "bonsoir"
+  ],
+  [
+    "Salut",
+    "Привет (неформально)",
+    "salut"
+  ],
+  [
+    "Merci",
+    "Спасибо",
+    "merci"
+  ],
+  [
+    "Au revoir",
+    "До свидания",
+    "au_revoir"
+  ],
+  [
+    "Je",
+    "Я"
+  ],
+  [
+    "Tu",
+    "Ты"
+  ],
+  [
+    "Il",
+    "Он"
+  ],
+  [
+    "Elle",
+    "Она"
+  ],
+  [
+    "Nous",
+    "Мы"
+  ],
+  [
+    "Vous",
+    "Вы"
+  ],
+  [
+    "Ils",
+    "Они (м. р. или смешанная группа)"
+  ],
+  [
+    "Elles",
+    "Они (ж. р.)"
+  ],
+  [
+    "Être",
+    "Быть"
+  ],
+  [
+    "Avoir",
+    "Иметь"
+  ],
+  [
+    "Un livre",
+    "Книга"
+  ],
+  [
+    "Un stylo",
+    "Ручка"
+  ],
+  [
+    "Un chien",
+    "Собака"
+  ],
+  [
+    "Un chat",
+    "Кошка / кот"
+  ],
+  [
+    "Une question",
+    "Вопрос"
+  ],
+  [
+    "Une table",
+    "Стол"
+  ],
+  [
+    "Une école",
+    "Школа"
+  ],
+  [
+    "Un ami",
+    "Друг"
+  ],
+  [
+    "Étudiant / étudiante",
+    "Студент / студентка"
+  ],
+  [
+    "Prêt / prête",
+    "Готов / готова"
+  ],
+  [
+    "Parler",
+    "Говорить"
+  ],
+  [
+    "Ici",
+    "Здесь"
+  ],
+  [
+    "Là",
+    "Там"
+  ]
+];
 
-        const lessonAudio = document.querySelectorAll(".phrase-list audio");
-        lessonAudio.forEach(audio => {
-            audio.addEventListener("play", () => {
-                lessonAudio.forEach(other => {
-                    if (other !== audio) other.pause();
-                });
+        const $ = id => document.getElementById(id);
+        const tg = window.Telegram?.WebApp;
+        try { tg?.ready(); tg?.expand(); } catch (_) {}
+
+        const STORAGE_KEY = 'francais-facile-progress-v1';
+        let scores = {};
+        let storageAvailable = true;
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            for (let i = 0; i < lessons.length; i++) {
+                if (Number.isInteger(saved?.[i]) && saved[i] >= 0 && saved[i] <= lessons[i].qs.length) {
+                    scores[i] = saved[i];
+                }
+            }
+        } catch (_) { storageAvailable = false; }
+
+        let quiz = null;
+        const sections = ['dictionary', 'tests', 'progress', 'about'];
+        const pausable = () => document.querySelectorAll('audio');
+
+        function stopAudio(except) {
+            pausable().forEach(audio => {
+                if (audio !== except) audio.pause();
             });
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        }
+        document.addEventListener('play', event => {
+            if (event.target instanceof HTMLAudioElement) stopAudio(event.target);
+        }, true);
+
+        function showSection(name) {
+            stopAudio();
+            $('lessons').hidden = !!name;
+            sections.forEach(id => { $(id).hidden = id !== name; });
+            document.querySelectorAll('.menu-item').forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.section === name));
+            });
+            if (name === 'tests') showQuizList();
+            if (name === 'progress') renderProgress();
+            if (name) $(name).scrollIntoView({block: 'start'});
+            else $('lessons').scrollIntoView({block: 'start'});
+        }
+
+        function make(tag, text, cls) {
+            const node = document.createElement(tag);
+            if (text !== undefined) node.textContent = text;
+            if (cls) node.className = cls;
+            return node;
+        }
+        function button(text, cls, click) {
+            const node = make('button', text, cls);
+            node.type = 'button';
+            node.addEventListener('click', click);
+            return node;
+        }
+        document.addEventListener('click', event => {
+            const target = event.target.closest('button');
+            if (!target) return;
+            if (target.hasAttribute('data-home')) showSection(null);
+            else if (target.dataset.quiz !== undefined) startQuiz(Number(target.dataset.quiz));
+            else if (target.dataset.section) showSection(target.dataset.section);
         });
+
+        function normalize(text) {
+            return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/ё/g, 'е').replace(/[’']/g, '').trim();
+        }
+        function speakWord(word) {
+            stopAudio();
+            $('dict-message').textContent = '';
+            if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+                $('dict-message').textContent = 'На этом устройстве синтез речи недоступен. Французскую запись пока не добавили.';
+                return;
+            }
+            const voice = speechSynthesis.getVoices().find(v => /^fr(?:[-_]|$)/i.test(v.lang));
+            if (!voice) {
+                $('dict-message').textContent = 'Французский голос не найден. Установите французский голос в настройках устройства или используйте слова с аудиозаписями.';
+                return;
+            }
+            const speech = new SpeechSynthesisUtterance(word);
+            speech.voice = voice;
+            speech.lang = voice.lang;
+            speech.rate = 0.85;
+            speech.onerror = event => {
+                if (event.error !== 'canceled' && event.error !== 'interrupted') {
+                    $('dict-message').textContent = 'Не удалось воспроизвести голос устройства.';
+                }
+            };
+            speechSynthesis.speak(speech);
+        }
+
+        function renderDictionary() {
+            stopAudio();
+            $('dict-message').textContent = '';
+            const query = normalize($('dict-search').value);
+            const matches = dictionary.filter(([fr, ru]) =>
+                normalize(fr).includes(query) || normalize(ru).includes(query));
+            $('dict-count').textContent = 'Найдено: ' + matches.length + ' из ' + dictionary.length;
+            const list = $('dictionary-list');
+            list.replaceChildren();
+            if (!matches.length) list.append(make('li', 'Ничего не найдено. Попробуйте другое слово.'));
+            matches.forEach(([fr, ru, clip]) => {
+                const li = make('li', undefined, 'dict-entry');
+                const word = make('div', fr, 'phrase-word'); word.lang = 'fr';
+                li.append(word, make('div', ru, 'phrase-translation'));
+                if (clip) {
+                    const audio = make('audio');
+                    audio.controls = true; audio.preload = 'none';
+                    audio.src = 'audio/' + clip + '.mp3';
+                    audio.setAttribute('aria-label', 'Произношение: ' + fr);
+                    li.append(audio);
+                } else {
+                    li.append(button('🔊 Голос устройства', 'secondary', () => speakWord(fr)));
+                }
+                list.append(li);
+            });
+        }
+        $('dict-search').addEventListener('input', renderDictionary);
+        renderDictionary();
+
+        function shuffle(items) {
+            const copy = items.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+        function showQuizList() {
+            stopAudio();
+            $('test-list').hidden = false;
+            $('quiz').hidden = true;
+            const list = $('test-list'); list.replaceChildren();
+            lessons.forEach((lesson, i) => {
+                const saved = scores[i];
+                const suffix = saved === undefined ? '' : ' · Лучший результат: ' + saved + '/' + lesson.qs.length;
+                list.append(button('Урок ' + (i + 1) + '. ' + lesson.title + suffix,
+                    'secondary quiz-pick', () => startQuiz(i)));
+            });
+        }
+        function startQuiz(id) {
+            if (!Number.isInteger(id) || !lessons[id]) return;
+            showSection('tests');
+            quiz = { id, index: 0, correct: 0, answered: false };
+            $('test-list').hidden = true;
+            $('quiz').hidden = false;
+            $('quiz-body').hidden = false;
+            $('quiz-result').hidden = true;
+            $('quiz-title').textContent = 'Урок ' + (id + 1) + '. ' + lessons[id].title;
+            renderQuestion();
+        }
+        function renderQuestion() {
+            stopAudio();
+            const questions = lessons[quiz.id].qs;
+            const [prompt, answer, wrong, clip, word] = questions[quiz.index];
+            quiz.answered = false;
+            $('quiz-step').textContent = 'Вопрос ' + (quiz.index + 1) + ' из ' + questions.length;
+            $('quiz-progress').max = questions.length;
+            $('quiz-progress').value = quiz.index;
+            $('quiz-question').textContent = prompt;
+            $('quiz-listen').hidden = !clip;
+            const audio = $('quiz-audio');
+            audio.removeAttribute('src');
+            if (clip) audio.src = 'audio/' + clip + '.mp3';
+            audio.load();
+            $('revealed-word').hidden = true;
+            $('revealed-word').textContent = word || '';
+            $('reveal-word').hidden = !word;
+            $('quiz-feedback').textContent = '';
+            $('quiz-next').hidden = true;
+            $('quiz-next').textContent = quiz.index === questions.length - 1 ? 'Показать результат →' : 'Следующий вопрос →';
+            const options = $('quiz-options'); options.replaceChildren();
+            shuffle([answer, ...wrong]).forEach(value => {
+                const node = button(value, 'option', () => answerQuiz(value));
+                options.append(node);
+            });
+            $('quiz-question').focus({preventScroll: true});
+        }
+        function answerQuiz(value) {
+            if (!quiz || quiz.answered) return;
+            quiz.answered = true;
+            const [, answer, , , word] = lessons[quiz.id].qs[quiz.index];
+            const correct = value === answer;
+            if (correct) quiz.correct++;
+            $('quiz-options').querySelectorAll('button').forEach(option => {
+                option.disabled = true;
+                if (option.textContent === answer) option.classList.add('correct');
+                else if (option.textContent === value) option.classList.add('wrong');
+            });
+            $('quiz-feedback').textContent = (correct ? '✅ Верно!' : '❌ Правильный ответ: ' + answer + '.') +
+                (word ? ' Французская фраза: ' + word + '.' : '');
+            $('quiz-progress').value = quiz.index + 1;
+            $('quiz-next').hidden = false;
+        }
+        function completeQuiz() {
+            if (!quiz) return;
+            stopAudio();
+            const total = lessons[quiz.id].qs.length;
+            scores[quiz.id] = Math.max(scores[quiz.id] ?? 0, quiz.correct);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+            } catch (_) { storageAvailable = false; }
+            $('quiz-body').hidden = true;
+            $('quiz-result').hidden = false;
+            const percent = Math.round(100 * quiz.correct / total);
+            $('quiz-step').textContent = 'Тест завершён';
+            $('result-summary').textContent = quiz.correct + ' из ' + total + ' · ' + percent + '%';
+            $('result-message').textContent = percent >= 80 ?
+                '🎉 Отлично! Урок засчитан. Лучший результат сохранён.' :
+                'Хорошая попытка! Для зачёта нужно не менее 80%. Повторите урок и попробуйте ещё раз.';
+            if (!storageAvailable) $('result-message').textContent += ' Постоянное сохранение на этом устройстве недоступно.';
+            renderProgress();
+            $('result-summary').focus({preventScroll: true});
+        }
+        $('quiz-next').addEventListener('click', () => {
+            if (!quiz || !quiz.answered) return;
+            quiz.index++;
+            if (quiz.index >= lessons[quiz.id].qs.length) completeQuiz();
+            else renderQuestion();
+        });
+        $('quiz-list').addEventListener('click', showQuizList);
+        $('quiz-retry').addEventListener('click', () => { if (quiz) startQuiz(quiz.id); });
+        $('reveal-word').addEventListener('click', () => {
+            $('revealed-word').hidden = false;
+            $('reveal-word').hidden = true;
+        });
+
+        function renderProgress() {
+            let passed = 0;
+            const list = $('progress-list'); list.replaceChildren();
+            lessons.forEach((lesson, i) => {
+                const score = scores[i];
+                const total = lesson.qs.length;
+                const done = score !== undefined && score / total >= 0.8;
+                if (done) passed++;
+                const status = done ? '✅ Пройден' : score === undefined ? '○ Не начат' : '↻ Повторить';
+                const row = make('div', undefined, 'progress-row');
+                row.append(make('strong', 'Урок ' + (i + 1) + '. ' + lesson.title),
+                    make('div', status + (score === undefined ? '' : ' · ' + score + '/' + total), 'muted'),
+                    button(score === undefined ? 'Начать тест' : 'Повторить тест', 'secondary', () => startQuiz(i)));
+                list.append(row);
+                const badge = document.querySelector('[data-lesson="' + i + '"] .lesson-status');
+                if (badge) badge.textContent = score === undefined ? '' :
+                    (done ? '✅ Пройден' : 'Результат: ' + score + '/' + total);
+            });
+            $('overall-progress').max = lessons.length;
+            $('overall-progress').value = passed;
+            $('progress-percent').textContent = Math.round(100 * passed / lessons.length) + '%';
+            $('progress-summary').textContent = 'Пройдено уроков: ' + passed + ' из ' + lessons.length;
+            $('storage-note').textContent = storageAvailable ?
+                'Лучшие результаты сохраняются в этом браузере или приложении на устройстве.' :
+                'Постоянное сохранение недоступно. Результаты сохраняются только до закрытия страницы.';
+        }
+        renderProgress();
+
     </script>
 
 </body>
