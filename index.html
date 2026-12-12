@@ -243,10 +243,12 @@
     <section id="review" class="panel" hidden aria-labelledby="review-title">
         <button type="button" class="secondary back" data-home>← К урокам</button>
         <h2 id="review-title">Révision · Повторение</h2>
+        <p class="muted">Русская транскрипция приблизительная. Для точного произношения слушайте французскую озвучку.</p>
         <p id="review-status" class="muted" role="status"></p>
         <div id="review-card" hidden>
             <div class="lesson-note" style="text-align:center;padding:24px 8px">
                 <div id="review-word" class="phrase-word" lang="fr"></div>
+                <div id="review-pronunciation" class="muted" style="margin:8px 0;color:var(--wine)"></div>
                 <div id="review-translation" hidden></div>
                 <button type="button" id="review-audio" class="secondary">🔊 Послушать</button>
                 <p id="review-audio-note" class="muted" role="status"></p>
@@ -1141,6 +1143,36 @@
         renderProgress();
 
         // Spaced repetition: independent of quiz scores.
+        const reviewPronunciations = {
+  "Bonjour": "бонжур",
+  "Bonsoir": "бонсуар",
+  "Salut": "салю",
+  "Merci": "мерси",
+  "Au revoir": "о рёвуар",
+  "Je": "жё",
+  "Tu": "тю",
+  "Il": "иль",
+  "Elle": "эль",
+  "Nous": "ну",
+  "Vous": "ву",
+  "Ils": "иль",
+  "Elles": "эль",
+  "Être": "этр",
+  "Avoir": "авуар",
+  "Un livre": "эн ливр",
+  "Un stylo": "эн стило",
+  "Un chien": "эн шьен",
+  "Un chat": "эн ша",
+  "Une question": "юн кэстьон",
+  "Une table": "юн табль",
+  "Une école": "юн эколь",
+  "Un ami": "эн нами",
+  "Étudiant / étudiante": "этюдьян / этюдьянт",
+  "Prêt / prête": "прэ / прэт",
+  "Parler": "парле",
+  "Ici": "иси",
+  "Là": "ла"
+};
         const REVIEW_KEY = 'francais-facile-review-v1';
         const reviewIntervals = [600000,86400000,259200000,604800000,1209600000,2592000000];
         let reviewData = {}, reviewStorage = true, reviewCurrent = null, reviewAudio = null;
@@ -1168,6 +1200,7 @@
                 (reviewStorage ? '' : ' Сохранение на устройстве недоступно.');
             if (!reviewCurrent) return;
             $('review-word').textContent = reviewCurrent[0];
+            $('review-pronunciation').textContent = reviewPronunciations[reviewCurrent[0]] ? '[' + reviewPronunciations[reviewCurrent[0]] + ']' : '';
             $('review-translation').textContent = reviewCurrent[1];
             $('review-translation').hidden = true;
             $('review-flip').hidden = false;
