@@ -4,235 +4,239 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#18344d">
     <title>Français Facile</title>
 
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
     <style>
-        * {
-            box-sizing: border-box;
+        :root {
+            color-scheme: light;
+            --paper: #f5efe5;
+            --card: #fffaf3;
+            --ink: #22354a;
+            --navy: #18344d;
+            --navy-deep: #142a40;
+            --wine: #8a3445;
+            --wine-deep: #6b2534;
+            --gold: #bd985e;
+            --muted: #625e57;
+            --line: #e0d5c6;
+            --shadow: 0 7px 22px rgba(45, 37, 27, .075);
+            --serif: Georgia, "Times New Roman", serif;
+            --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
         }
-
+        * { box-sizing: border-box; }
+        html { background: var(--paper); }
         body {
-            margin: 0;
-            padding: 24px 18px;
-            font-family: Arial, sans-serif;
-            background: #f4f6fb;
-            color: #202b45;
+            margin: 0 auto;
+            padding: 18px 16px 36px;
+            max-width: 760px;
+            font-family: var(--sans);
+            font-size: 15px;
+            line-height: 1.5;
+            background: var(--paper);
+            color: var(--ink);
+            -webkit-text-size-adjust: 100%;
         }
-
-        .header {
-            text-align: center;
-            padding: 25px 10px;
-            background: #ffffff;
-            border-radius: 22px;
-        }
-
-        .flag {
-            font-size: 45px;
-        }
-
-        h1 {
-            margin: 12px 0 6px;
-            color: #254b91;
-        }
-
-        .subtitle {
-            color: #778198;
-            font-size: 14px;
-        }
-
-        h2 {
-            margin-top: 28px;
-            font-size: 20px;
-        }
-
-        .lesson {
-            background: white;
-            padding: 17px;
-            margin-bottom: 12px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .lesson-icon {
-            font-size: 28px;
-        }
-
-        .lesson-title {
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-
-        .lesson-description {
-            color: #8992a5;
-            font-size: 13px;
-        }
-
-        .menu {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 22px;
-        }
-
-        .menu-item {
-            background: white;
-            padding: 20px 10px;
-            border-radius: 16px;
-            text-align: center;
-            font-weight: bold;
-        }
-
-        .menu-item span {
-            display: block;
-            font-size: 27px;
-            margin-bottom: 8px;
-        }
-
-        .lesson.lesson-audio {
-            display: block;
-        }
-
-        .lesson-audio summary {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            cursor: pointer;
-            list-style: none;
-        }
-
-        .lesson-audio summary .lesson-title,
-        .lesson-audio summary .lesson-description {
-            display: block;
-        }
-
-        .lesson-audio summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .lesson-audio summary::after {
-            content: "▾";
-            margin-left: auto;
-            color: #254b91;
-        }
-
-        .lesson-audio[open] summary::after {
-            content: "▴";
-        }
-
-        .lesson-audio summary:focus-visible {
-            outline: 2px solid #254b91;
-            outline-offset: 4px;
-            border-radius: 6px;
-        }
-
-        .phrase-list {
-            list-style: none;
-            padding: 0;
-            margin: 14px 0 0;
-        }
-
-        .phrase-list li {
-            border-top: 1px solid #e6eaf2;
-            padding: 13px 0 4px;
-        }
-
-        .phrase-word {
-            font-weight: bold;
-            color: #254b91;
-            margin-bottom: 4px;
-        }
-
-        .phrase-translation {
-            color: #53617b;
-            font-size: 14px;
-            margin-bottom: 8px;
-        }
-
-        .phrase-list audio {
-            display: block;
-            width: 100%;
-            max-width: 360px;
-        }
-
-
-        body { max-width: 760px; margin: 0 auto; padding-bottom: 36px; }
         button, input { font: inherit; }
-        button { cursor: pointer; color: inherit; }
-        button:focus-visible, input:focus-visible {
-            outline: 3px solid #6c98e3; outline-offset: 3px;
+        button { cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent; }
+        button:focus-visible, input:focus-visible, summary:focus-visible {
+            outline: 3px solid #aa674c; outline-offset: 3px;
         }
         [hidden] { display: none !important; }
-        .menu { margin: 16px 0 24px; }
+        .header {
+            position: relative; isolation: isolate; overflow: hidden;
+            display: flex; flex-direction: column; align-items: flex-start;
+            justify-content: center; min-height: 188px;
+            background: linear-gradient(125deg, var(--navy-deep), var(--navy));
+            color: var(--card); padding: 25px 24px;
+            border: 1px solid #263f56; border-radius: 22px;
+            box-shadow: 0 12px 25px rgba(20, 42, 64, .18);
+        }
+        .header::before {
+            content: ""; position: absolute; inset: 8px; z-index: -1;
+            border: 1px solid rgba(220, 187, 124, .40);
+            border-radius: 15px; pointer-events: none;
+        }
+        .brand-kicker {
+            display: flex; align-items: center; gap: 9px;
+            color: #e6ca9d; font-size: 10px; font-weight: 750;
+            letter-spacing: .19em; text-transform: uppercase;
+        }
+        .flag {
+            display: inline-flex; height: 13px; width: 21px;
+            border: 1px solid rgba(255,255,255,.55); border-radius: 2px;
+            background: linear-gradient(to right,#365b9c 0 33.333%,#fff5e3 33.333% 66.667%,#b74455 66.667%);
+        }
+        h1 {
+            font-family: var(--serif); font-size: clamp(32px, 7.8vw, 48px);
+            line-height: 1.02; letter-spacing: -.055em; font-weight: 400;
+            margin: 14px 0 10px; color: #fff8ed; position: relative;
+        }
+        .header h1 em { font-style: italic; color: #e4c59b; }
+        .subtitle { color: #f2e6d3; font-size: 13px; line-height: 1.5; max-width: 240px; position: relative; }
+        .paris-illustration {
+            position: absolute; right: 12px; bottom: 8px; width: 138px;
+            height: 160px; opacity: .20; z-index: -1; pointer-events: none;
+        }
+        .header-caption { margin-top: 15px; height: 2px; width: 36px; border-radius: 1px; background: #d3a56e; }
+
+        h2, h3 { font-family: var(--serif); font-weight: 500; color: var(--navy); }
+        h2 { margin: 25px 0 13px; font-size: 25px; line-height: 1.2; letter-spacing: -.035em; }
+        #lessons-title { display: flex; align-items: center; gap: 10px; }
+        #lessons-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+        h3 { margin: 13px 0; font-size: 21px; line-height: 1.3; }
+        .menu {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px; margin: 15px 0 25px;
+        }
         .menu-item {
-            border: 1px solid #e6eaf2; min-height: 84px;
-            padding: 14px 8px; color: #254b91;
+            min-height: 80px; border: 1px solid var(--line); border-radius: 15px;
+            padding: 10px 12px; color: var(--navy); background: var(--card);
+            display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+            gap: 7px; text-align: left; font-weight: 700; font-size: 14px;
+            box-shadow: 0 3px 9px rgba(45, 37, 27, .045);
+            transition: border-color .16s, background .16s, transform .16s;
         }
-        .menu-item[aria-pressed="true"] { border-color: #254b91; background: #eaf1ff; }
-        .panel {
-            background: white; border-radius: 16px; padding: 17px;
-            margin: 18px 0 24px; scroll-margin-top: 16px;
+        .menu-item span {
+            display: inline-flex; align-items: center; justify-content: center;
+            color: var(--wine); background: #f1e4dc;
+            width: 32px; height: 32px; border-radius: 9px;
         }
+        .menu-item svg { width: 20px; height: 20px; }
+        .menu-item[aria-pressed="true"] { border-color: var(--wine); background: #f5e7df; }
+        .menu-item[aria-pressed="true"] span { background: var(--wine); color: #fff8ed; }
+        .lesson, .panel {
+            background: var(--card); border: 1px solid var(--line);
+            border-radius: 17px; box-shadow: var(--shadow);
+        }
+        .lesson {
+            padding: 15px; margin-bottom: 11px; display: flex;
+            align-items: center; gap: 13px; 
+        }
+        .lesson.lesson-audio { display: block; }
+        .lesson.lesson-audio[open] { border-color: #cbb59b; }
+        .lesson-audio summary {
+            display: flex; align-items: center; gap: 12px;
+            cursor: pointer; list-style: none; min-height: 44px;
+        }
+        .lesson-audio summary::-webkit-details-marker { display: none; }
+        .lesson-audio summary::after {
+            content: "＋"; margin-left: auto; flex-shrink: 0;
+            color: var(--wine); font-size: 19px; line-height: 1;
+        }
+        .lesson-audio[open] summary::after { content: "−"; }
+        .lesson-audio summary > span:nth-child(2) { min-width: 0; flex: 1; }
+        .lesson-icon {
+            flex: 0 0 43px; width: 43px; height: 43px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #f1e4dc; color: var(--wine);
+            border: 1px solid #e8d8ca; border-radius: 12px; font-size: 23px;
+        }
+        .lesson-title { display: block; font-weight: 750; color: var(--navy); margin-bottom: 3px; font-size: 15px; line-height: 1.3; }
+        .lesson-description { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+        .lesson-status { display: block; color: #356c4f; font-size: 12px; font-weight: 700; margin-top: 4px; }
+        .lesson-status:empty { display: none; }
+        .phrase-list { list-style: none; padding: 0; margin: 16px 0 0; }
+        .phrase-list li {
+            border-top: 1px solid var(--line); padding: 13px 0 7px;
+        }
+        .phrase-word {
+            font-family: var(--serif); font-size: 23px; font-weight: 500;
+            line-height: 1.25; color: var(--navy); margin-bottom: 4px;
+        }
+        .phrase-translation { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+        .phrase-list audio, #quiz-audio {
+            display: block; width: 100%; max-width: 360px; height: 44px;
+        }
+        .panel { padding: 18px; margin: 18px 0 24px; scroll-margin-top: 16px; }
         .panel h2 { margin: 0 0 12px; }
-        .lesson-note { margin: 10px 0; padding: 10px 0; border-top: 1px solid #e6eaf2; }
-        .lesson-note strong { color: #254b91; }
-        .lesson-note p { margin: 5px 0 0; line-height: 1.45; }
+        .lesson-note { margin: 10px 0; padding: 10px 0; border-top: 1px solid var(--line); }
+        .lesson-note strong { font-family: var(--serif); font-weight: 500; font-size: 19px; color: var(--navy); }
+        .lesson-note p { margin: 5px 0 0; line-height: 1.5; }
         .primary, .secondary, .option {
-            border: 1px solid #d5deed; border-radius: 12px;
-            padding: 12px 14px; min-height: 44px; font-weight: bold;
+            border: 1px solid var(--line); border-radius: 12px;
+            padding: 12px 14px; min-height: 44px; font-weight: 700;
+            line-height: 1.35; transition: background .16s, border-color .16s;
         }
-        .primary { background: #254b91; color: white; border-color: #254b91; }
-        .secondary { background: #f4f6fb; color: #254b91; }
+        .primary { background: var(--wine); color: #fffaf3; border-color: var(--wine); }
+        .secondary { background: #f3eade; color: var(--navy); border-color: #ded0bf; }
         .lesson .primary { margin-top: 14px; width: 100%; }
         .panel .primary, .panel .secondary { margin-top: 12px; }
-        .muted { color: #53617b; font-size: 14px; line-height: 1.45; }
-        .back { margin: 0 0 14px !important; }
-        .option { width: 100%; background: #f7f9fd; text-align: left; margin-bottom: 8px; }
-        .option.correct { background: #e6f5eb; border-color: #4a9368; color: #165c30; }
-        .option.wrong { background: #ffeaf0; border-color: #b94a63; color: #9c2541; }
-        .option:disabled { cursor: default; }
+        .muted { color: var(--muted); font-size: 14px; line-height: 1.5; }
+        .back { margin: 0 0 14px !important; font-size: 13px; }
+        .option { width: 100%; background: #fbf3e8; text-align: left; margin-bottom: 8px; }
+        .option.correct { background: #e2efe4; border-color: #6b9876; color: #24552f; }
+        .option.wrong { background: #f7e3e3; border-color: #b66b75; color: #812c3d; }
+        .option:disabled { cursor: default; opacity: 1; }
         .quiz-top { margin-bottom: 12px; }
-        #quiz-audio { width: 100%; max-width: 360px; display: block; margin: 12px 0; }
+        #quiz-audio { margin: 12px 0; }
         #quiz-feedback { min-height: 24px; line-height: 1.45; margin: 10px 0; }
-        #quiz-question { line-height: 1.4; font-size: 20px; margin: 12px 0; }
+        #quiz-question { line-height: 1.4; font-size: 21px; margin: 13px 0; }
         .quiz-pick { display: block; text-align: left; width: 100%; margin-top: 8px; }
-        .search { width: 100%; border: 1px solid #b9c9e2; padding: 12px; border-radius: 12px; margin: 4px 0 12px; }
-        .dict-entry audio { width: 100%; max-width: 360px; margin: 6px 0; }
+        .search {
+            width: 100%; color: var(--navy); background: #fffcf6; border: 1px solid #c8b49b;
+            padding: 12px; min-height: 44px; border-radius: 12px; margin: 4px 0 12px;
+            font-size: 16px;
+        }
+        .search::placeholder { color: #796e62; }
+        .dict-entry audio { margin: 6px 0; }
         .dict-entry .secondary { font-size: 14px; margin: 4px 0; }
-        .progress-bar { width: 100%; height: 15px; accent-color: #254b91; }
-        .progress-value { font-size: 24px; font-weight: bold; color: #254b91; }
-        .progress-row { border-top: 1px solid #e6eaf2; padding: 13px 0; line-height: 1.45; }
-        .lesson-status { display: block; color: #327443; font-size: 13px; margin-top: 4px; }
-        .lesson-status:empty { display: none; }
+        .progress-bar { width: 100%; height: 15px; accent-color: var(--wine); }
+        .progress-value { font-family: var(--serif); font-size: 32px; line-height: 1.2; color: var(--wine); }
+        .progress-row { border-top: 1px solid var(--line); padding: 13px 0; line-height: 1.45; }
         .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
         .row-actions button { flex: 1 1 auto; }
-        @media (max-width: 360px) {
-            body { padding: 16px 12px 30px; }
-            .lesson, .panel { padding: 15px; }
-            .menu { gap: 8px; }
+        @media (hover: hover) {
+            .menu-item:hover { transform: translateY(-2px); border-color: var(--gold); }
+            .primary:hover { background: var(--wine-deep); border-color: var(--wine-deep); }
+            .secondary:hover, .option:not(:disabled):hover { background: #ead9c5; }
         }
-
+        @media (min-width: 600px) {
+            .header { min-height: 210px; padding: 30px 32px; }
+            .subtitle { max-width: 380px; }
+            .paris-illustration { width: 180px; height: 196px; right: 22px; opacity: .30; }
+            .menu { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+            .menu-item { min-height: 90px; }
+            .lesson, .panel { padding: 21px; }
+        }
+        @media (max-width: 360px) {
+            body { padding: 13px 12px 28px; }
+            .header { min-height: 174px; padding: 20px 19px; }
+            .paris-illustration { width: 112px; height: 135px; right: 8px; }
+            .lesson, .panel { padding: 13px; }
+            .menu { gap: 8px; }
+            .menu-item { padding: 10px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; }
+        }
     </style>
 </head>
 
 <body>
 
     <div class="header">
-        <div class="flag">🇫🇷</div>
-        <h1>Français Facile</h1>
-        <div class="subtitle">
-            Изучай французский язык с удовольствием!
-        </div>
+        <svg class="paris-illustration" viewBox="0 0 150 178" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#f4d6a5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M75 5v15M72 20h6M74 20C70 69 57 115 24 166M76 20C80 69 93 115 126 166M24 166h32M94 166h32M56 166c0-22 8-36 19-44 11 8 19 22 19 44"/>
+                <path d="M67 47h16M60 72h30M48 99h54M39 122h72M43 126h64M65 48l19 24M85 48L66 72M61 74l39 25M89 74L50 99M50 101l57 21M100 101L43 122M41 126l-13 40M109 126l13 40"/>
+                <path d="M15 166h120M7 170h136M17 25h12m-6-6v12M116 46h14m-7-7v14M30 90h7m-3.5-3.5v7" opacity=".8"/>
+                <path d="M25 51c9-8 22-8 29 0m47 38c10-8 22-8 30 0" opacity=".45"/>
+            </g>
+        </svg>
+        <div class="brand-kicker"><span class="flag" aria-hidden="true"></span><span lang="fr">Bonjour · A1</span></div>
+        <h1 lang="fr">Français <em>Facile</em></h1>
+        <div class="subtitle">Изучай французский язык с удовольствием!</div>
+        <div class="header-caption" aria-hidden="true"></div>
     </div>
 
     <nav class="menu" aria-label="Разделы приложения">
-        <button type="button" class="menu-item" data-section="dictionary" aria-pressed="false"><span aria-hidden="true">📖</span>Словарь</button>
-        <button type="button" class="menu-item" data-section="tests" aria-pressed="false"><span aria-hidden="true">🧩</span>Тесты</button>
-        <button type="button" class="menu-item" data-section="progress" aria-pressed="false"><span aria-hidden="true">📊</span>Мой прогресс</button>
-        <button type="button" class="menu-item" data-section="about" aria-pressed="false"><span aria-hidden="true">ℹ️</span>О боте</button>
+        <button type="button" class="menu-item" data-section="dictionary" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span>Словарь</button>
+        <button type="button" class="menu-item" data-section="tests" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4h4v5h-4a2 2 0 0 0 0 4h4v5h-5v-4h-5v4H4v-5h4a2 2 0 0 0 0-4H4V7h4z"/></svg></span>Тесты</button>
+        <button type="button" class="menu-item" data-section="progress" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-6M12 17V4M18 17V8"/><path d="M5 10l6-6m1 0h3m-3 0v3" opacity=".6"/></svg></span>Мой прогресс</button>
+        <button type="button" class="menu-item" data-section="about" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></span>О боте</button>
     </nav>
 
     <section id="dictionary" class="panel" aria-labelledby="dictionary-title" hidden>
