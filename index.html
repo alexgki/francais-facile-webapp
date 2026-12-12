@@ -91,6 +91,73 @@
             font-size: 27px;
             margin-bottom: 8px;
         }
+
+        .lesson.lesson-audio {
+            display: block;
+        }
+
+        .lesson-audio summary {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .lesson-audio summary .lesson-title,
+        .lesson-audio summary .lesson-description {
+            display: block;
+        }
+
+        .lesson-audio summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .lesson-audio summary::after {
+            content: "▾";
+            margin-left: auto;
+            color: #254b91;
+        }
+
+        .lesson-audio[open] summary::after {
+            content: "▴";
+        }
+
+        .lesson-audio summary:focus-visible {
+            outline: 2px solid #254b91;
+            outline-offset: 4px;
+            border-radius: 6px;
+        }
+
+        .phrase-list {
+            list-style: none;
+            padding: 0;
+            margin: 14px 0 0;
+        }
+
+        .phrase-list li {
+            border-top: 1px solid #e6eaf2;
+            padding: 13px 0 4px;
+        }
+
+        .phrase-word {
+            font-weight: bold;
+            color: #254b91;
+            margin-bottom: 4px;
+        }
+
+        .phrase-translation {
+            color: #53617b;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .phrase-list audio {
+            display: block;
+            width: 100%;
+            max-width: 360px;
+        }
+
     </style>
 </head>
 
@@ -106,13 +173,52 @@
 
     <h2>📚 Мои уроки</h2>
 
-    <div class="lesson">
-        <div class="lesson-icon">👋</div>
-        <div>
-            <div class="lesson-title">Урок 1. Приветствия</div>
-            <div class="lesson-description">Bonjour, Salut, Merci</div>
-        </div>
-    </div>
+    <details class="lesson lesson-audio" open>
+        <summary>
+            <span class="lesson-icon" aria-hidden="true">👋</span>
+            <span>
+                <span class="lesson-title">Урок 1. Приветствия</span>
+                <span class="lesson-description">5 фраз с переводом и озвучкой</span>
+            </span>
+        </summary>
+        <ul class="phrase-list">
+            <li>
+                <div class="phrase-word" lang="fr">Bonjour</div>
+                <div class="phrase-translation">Здравствуйте / Добрый день</div>
+                <audio controls preload="none" aria-label="Произношение: Bonjour" src="audio/bonjour.mp3">
+                    <a href="audio/bonjour.mp3">Слушать Bonjour</a>
+                </audio>
+            </li>
+            <li>
+                <div class="phrase-word" lang="fr">Bonsoir</div>
+                <div class="phrase-translation">Добрый вечер</div>
+                <audio controls preload="none" aria-label="Произношение: Bonsoir" src="audio/bonsoir.mp3">
+                    <a href="audio/bonsoir.mp3">Слушать Bonsoir</a>
+                </audio>
+            </li>
+            <li>
+                <div class="phrase-word" lang="fr">Salut</div>
+                <div class="phrase-translation">Привет (неформально)</div>
+                <audio controls preload="none" aria-label="Произношение: Salut" src="audio/salut.mp3">
+                    <a href="audio/salut.mp3">Слушать Salut</a>
+                </audio>
+            </li>
+            <li>
+                <div class="phrase-word" lang="fr">Merci</div>
+                <div class="phrase-translation">Спасибо</div>
+                <audio controls preload="none" aria-label="Произношение: Merci" src="audio/merci.mp3">
+                    <a href="audio/merci.mp3">Слушать Merci</a>
+                </audio>
+            </li>
+            <li>
+                <div class="phrase-word" lang="fr">Au revoir</div>
+                <div class="phrase-translation">До свидания</div>
+                <audio controls preload="none" aria-label="Произношение: Au revoir" src="audio/au_revoir.mp3">
+                    <a href="audio/au_revoir.mp3">Слушать Au revoir</a>
+                </audio>
+            </li>
+        </ul>
+    </details>
 
     <div class="lesson">
         <div class="lesson-icon">👤</div>
@@ -177,10 +283,18 @@
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
+        const tg = window.Telegram?.WebApp;
+        tg?.ready();
+        tg?.expand();
 
-        tg.ready();
-        tg.expand();
+        const lessonAudio = document.querySelectorAll(".phrase-list audio");
+        lessonAudio.forEach(audio => {
+            audio.addEventListener("play", () => {
+                lessonAudio.forEach(other => {
+                    if (other !== audio) other.pause();
+                });
+            });
+        });
     </script>
 
 </body>
