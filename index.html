@@ -237,8 +237,24 @@
         <button type="button" class="menu-item" data-section="tests" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4h4v5h-4a2 2 0 0 0 0 4h4v5h-5v-4h-5v4H4v-5h4a2 2 0 0 0 0-4H4V7h4z"/></svg></span>Тесты</button>
         <button type="button" class="menu-item" data-section="progress" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-6M12 17V4M18 17V8"/><path d="M5 10l6-6m1 0h3m-3 0v3" opacity=".6"/></svg></span>Мой прогресс</button>
         <button type="button" class="menu-item" data-section="about" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></span>О боте</button>
+        <button type="button" class="menu-item" data-section="review" aria-pressed="false"><span aria-hidden="true">↻</span>Повторение <small id="review-count"></small></button>
     </nav>
 
+    <section id="review" class="panel" hidden aria-labelledby="review-title">
+        <button type="button" class="secondary back" data-home>← К урокам</button>
+        <h2 id="review-title">Révision · Повторение</h2>
+        <p id="review-status" class="muted" role="status"></p>
+        <div id="review-card" hidden>
+            <div class="lesson-note" style="text-align:center;padding:24px 8px">
+                <div id="review-word" class="phrase-word" lang="fr"></div>
+                <div id="review-translation" hidden></div>
+                <button type="button" id="review-audio" class="secondary">🔊 Послушать</button>
+                <p id="review-audio-note" class="muted" role="status"></p>
+                <button type="button" id="review-flip" class="primary">Показать перевод</button>
+            </div>
+            <div id="review-ratings" class="row-actions" hidden></div>
+        </div>
+    </section>
     <section id="dictionary" class="panel" aria-labelledby="dictionary-title" hidden>
         <button type="button" class="secondary back" data-home>← К урокам</button>
         <h2 id="dictionary-title">📖 Словарь</h2>
@@ -885,7 +901,7 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['dictionary', 'tests', 'progress', 'about'];
+        const sections = ['dictionary', 'tests', 'progress', 'about', 'review'];
         const pausable = () => document.querySelectorAll('audio');
 
         function stopAudio(except) {
@@ -907,6 +923,7 @@
             });
             if (name === 'tests') showQuizList();
             if (name === 'progress') renderProgress();
+            if (name === 'review') renderReview();
             if (name) $(name).scrollIntoView({block: 'start'});
             else $('lessons').scrollIntoView({block: 'start'});
         }
@@ -1122,6 +1139,85 @@
                 'Постоянное сохранение недоступно. Результаты сохраняются только до закрытия страницы.';
         }
         renderProgress();
+
+        // Spaced repetition: independent of quiz scores.
+        const REVIEW_KEY = 'francais-facile-review-v1';
+        const reviewIntervals = [600000,86400000,259200000,604800000,1209600000,2592000000];
+        let reviewData = {}, reviewStorage = true, reviewCurrent = null, reviewAudio = null;
+        try {
+            const saved = JSON.parse(localStorage.getItem(REVIEW_KEY) || '{}');
+            for (const [fr] of dictionary) {
+                const item = saved?.[fr];
+                if (item && Number.isFinite(item.due) && Number.isInteger(item.level) && item.level >= 0 && item.level <= 5) reviewData[fr] = item;
+            }
+        } catch (_) { reviewStorage = false; }
+        function reviewDue() {
+            return dictionary.filter(([fr]) => !reviewData[fr] || reviewData[fr].due <= Date.now());
+        }
+        function updateReviewCount() {
+            $('review-count').textContent = '· ' + reviewDue().length;
+        }
+        function renderReview() {
+            stopAudio();
+            if (reviewAudio) { reviewAudio.pause(); reviewAudio = null; }
+            const due = reviewDue();
+            updateReviewCount();
+            reviewCurrent = due[0] || null;
+            $('review-card').hidden = !reviewCurrent;
+            $('review-status').textContent = (due.length ? 'К повторению сейчас: ' + due.length : 'Très bien! Все карточки на данный момент повторены.') +
+                (reviewStorage ? '' : ' Сохранение на устройстве недоступно.');
+            if (!reviewCurrent) return;
+            $('review-word').textContent = reviewCurrent[0];
+            $('review-translation').textContent = reviewCurrent[1];
+            $('review-translation').hidden = true;
+            $('review-flip').hidden = false;
+            $('review-ratings').hidden = true;
+            $('review-audio-note').textContent = '';
+        }
+        $('review-flip').addEventListener('click', () => {
+            $('review-translation').hidden = false;
+            $('review-flip').hidden = true;
+            $('review-ratings').hidden = false;
+        });
+        $('review-audio').addEventListener('click', () => {
+            if (!reviewCurrent) return;
+            stopAudio();
+            if (reviewAudio) reviewAudio.pause();
+            const [fr, , clip] = reviewCurrent;
+            $('review-audio-note').textContent = '';
+            if (clip) {
+                reviewAudio = new Audio('audio/' + clip + '.mp3');
+                reviewAudio.play().catch(() => { $('review-audio-note').textContent = 'Не удалось воспроизвести запись.'; });
+            } else {
+                const voice = window.speechSynthesis?.getVoices().find(v => /^fr(?:[-_]|$)/i.test(v.lang));
+                if (!voice || !window.SpeechSynthesisUtterance) {
+                    $('review-audio-note').textContent = 'Французский голос устройства недоступен.';
+                    return;
+                }
+                const utterance = new SpeechSynthesisUtterance(fr);
+                utterance.voice = voice; utterance.lang = voice.lang; utterance.rate = 0.85;
+                speechSynthesis.speak(utterance);
+            }
+        });
+        function rateReview(rating) {
+            if (!reviewCurrent || $('review-translation').hidden) return;
+            const fr = reviewCurrent[0];
+            const previous = reviewData[fr]?.level ?? 0;
+            const level = rating === 0 ? 0 : rating === 1 ? 1 : Math.min(5, Math.max(2, previous + (rating === 3 ? 2 : 1)));
+            reviewData[fr] = {level, due: Date.now() + reviewIntervals[level]};
+            try { localStorage.setItem(REVIEW_KEY, JSON.stringify(reviewData)); }
+            catch (_) { reviewStorage = false; }
+            renderReview();
+        }
+        ['Не помню','С трудом','Помню','Легко'].forEach((label, i) => {
+            $('review-ratings').append(button(label, i === 0 ? 'secondary' : 'primary', () => rateReview(i)));
+        });
+        document.addEventListener('click', event => {
+            if (event.target.closest('[data-home], [data-section]') && reviewAudio) {
+                reviewAudio.pause(); reviewAudio = null;
+            }
+        }, true);
+        updateReviewCount();
 
     </script>
 
