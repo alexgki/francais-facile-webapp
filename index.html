@@ -212,6 +212,52 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { transition: none !important; }
         }
+
+        /* Role-play conversations follow the existing Paris-inspired palette. */
+        @media (min-width: 600px) {
+            .menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        .dialogue-list { display: grid; gap: 10px; }
+        .dialogue-pick {
+            display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;
+            gap: 12px; align-items: center; width: 100%; text-align: left;
+            background: #fbf3e8; border: 1px solid var(--line); border-radius: 14px;
+            padding: 14px 12px; min-height: 82px;
+        }
+        .dialogue-pick:hover { border-color: var(--gold); }
+        .dialogue-icon { width: 44px; height: 44px; border-radius: 12px; background: #f1e4dc;
+            display: grid; place-items: center; font-size: 24px; }
+        .dialogue-pick strong { display: block; color: var(--navy); font-size: 15px; }
+        .dialogue-pick small { display: block; font-size: 12px; color: var(--muted); margin: 3px 0 0; }
+        .dialogue-pick .dialogue-arrow { color: var(--wine); font-size: 20px; }
+        .dialogue-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+        #dialogue-step { margin: 0; }
+        #dialogue-translate { margin: 0 !important; min-height: 39px; padding: 8px 11px; font-size: 12px; }
+        #dialogue-translate[aria-pressed="true"] { border-color: var(--wine); color: var(--wine); }
+        #dialogue-chat { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
+        .dialogue-bubble { align-self: flex-start; max-width: 91%; width: fit-content; min-width: 0;
+            overflow-wrap: anywhere; border-radius: 14px 14px 14px 4px; background: #f1e4dc;
+            border: 1px solid #e7d4c8; padding: 12px 14px; }
+        .dialogue-bubble.dialogue-self { align-self: flex-end; background: #e6eced; border-color: #d3dddf;
+            border-radius: 14px 14px 4px 14px; }
+        .dialogue-speaker { color: var(--wine); font-weight: 750; font-size: 11px; letter-spacing: .04em; }
+        .dialogue-self .dialogue-speaker { color: var(--navy); }
+        .dialogue-fr { display: block; font-family: var(--serif); color: var(--navy);
+            font-size: 19px; line-height: 1.35; margin: 5px 0; }
+        .dialogue-translation { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 5px; }
+        .dialogue-audio { background: transparent; border: 0; text-decoration: underline; font-size: 12px;
+            color: var(--wine); padding: 7px 0 2px; min-height: 32px; }
+        #dialogue-task { background: #f6ede1; border-left: 3px solid var(--gold);
+            padding: 10px 12px; border-radius: 4px 10px 10px 4px; margin: 12px 0; }
+        #dialogue-options .option { display: block; overflow-wrap: anywhere; text-align: left; }
+        #dialogue-options .option .dialogue-translation { margin-top: 6px; }
+        #dialogue-feedback { min-height: 24px; margin: 10px 0; line-height: 1.5; }
+        #dialogue-result { text-align: center; padding: 18px 10px; border: 1px solid var(--line);
+            border-radius: 14px; background: #fbf3e8; margin-top: 12px; }
+        #dialogue-result h3 { font-size: 27px; color: var(--wine); margin: 0 0 8px; }
+        #dialogue-audio-note { margin: 5px 0; }
+        #dialogue-audio-note:empty { display: none; }
+
     </style>
 </head>
 
@@ -238,7 +284,44 @@
         <button type="button" class="menu-item" data-section="progress" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-6M12 17V4M18 17V8"/><path d="M5 10l6-6m1 0h3m-3 0v3" opacity=".6"/></svg></span>Мой прогресс</button>
         <button type="button" class="menu-item" data-section="about" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></span>О боте</button>
         <button type="button" class="menu-item" data-section="review" aria-pressed="false"><span aria-hidden="true">↻</span>Повторение <small id="review-count"></small></button>
+        <button type="button" class="menu-item" data-section="dialogues" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M18 10h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-4-3h-5a2 2 0 0 1-2-2v-1"/></svg></span>Диалоги</button>
     </nav>
+
+    <section id="dialogues" class="panel" aria-labelledby="dialogue-title" hidden>
+        <button type="button" class="secondary back" data-home>← К урокам</button>
+        <h2 id="dialogue-title">Conversation · Диалоги</h2>
+        <div id="dialogue-selection">
+            <p class="muted">Практикуйтесь в реальных ситуациях: читайте реплики собеседника и выбирайте свой ответ. Переводы можно включить в любой момент.</p>
+            <div class="dialogue-list" id="dialogue-list"></div>
+            <p class="muted" id="dialogue-storage">Пройденные диалоги сохраняются на устройстве.</p>
+        </div>
+        <div id="dialogue-play" hidden>
+            <button type="button" class="secondary back" id="dialogue-back">← Все диалоги</button>
+            <h3 id="dialogue-name"></h3>
+            <p id="dialogue-intro" class="muted"></p>
+            <div class="dialogue-top">
+                <p id="dialogue-step" class="muted"></p>
+                <button type="button" id="dialogue-translate" class="secondary" aria-pressed="false">Показать переводы</button>
+            </div>
+            <progress id="dialogue-progress" class="progress-bar" max="4" value="0" aria-label="Прогресс диалога"></progress>
+            <div id="dialogue-chat" aria-live="polite"></div>
+            <p id="dialogue-audio-note" class="muted" role="status"></p>
+            <div id="dialogue-response">
+                <p id="dialogue-task" tabindex="-1"></p>
+                <div id="dialogue-options"></div>
+                <p id="dialogue-feedback" role="status"></p>
+                <button type="button" id="dialogue-next" class="primary" hidden>Продолжить разговор →</button>
+            </div>
+            <div id="dialogue-result" hidden>
+                <h3 lang="fr">Bravo !</h3>
+                <p id="dialogue-summary" tabindex="-1"></p>
+                <div class="row-actions">
+                    <button type="button" id="dialogue-retry" class="primary">Повторить диалог</button>
+                    <button type="button" id="dialogue-result-back" class="secondary">Другие диалоги</button>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <section id="review" class="panel" hidden aria-labelledby="review-title">
         <button type="button" class="secondary back" data-home>← К урокам</button>
@@ -903,7 +986,7 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['dictionary', 'tests', 'progress', 'about', 'review'];
+        const sections = ['dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
         const pausable = () => document.querySelectorAll('audio');
 
         function stopAudio(except) {
@@ -926,6 +1009,7 @@
             if (name === 'tests') showQuizList();
             if (name === 'progress') renderProgress();
             if (name === 'review') renderReview();
+            if (name === 'dialogues') showDialogueList();
             if (name) $(name).scrollIntoView({block: 'start'});
             else $('lessons').scrollIntoView({block: 'start'});
         }
@@ -1251,6 +1335,498 @@
             }
         }, true);
         updateReviewCount();
+
+
+        // Situational A1 role-play. This stays independent of lesson and review records.
+        const dialogueScenarios = [
+  {
+    "id": "cafe",
+    "name": "В парижском кафе",
+    "fr": "Au café",
+    "icon": "☕",
+    "partner": "Официант",
+    "intro": "Вы зашли в небольшое кафе. Закажите кофе и круассан, затем оплатите заказ картой.",
+    "closing": [
+      "Merci, bonne journée !",
+      "Спасибо, хорошего дня!"
+    ],
+    "turns": [
+      [
+        "Bonjour ! Vous désirez ?",
+        "Здравствуйте! Что желаете?",
+        "Закажите кофе.",
+        [
+          "Un café, s’il vous plaît.",
+          "Кофе, пожалуйста."
+        ],
+        [
+          "Je m’appelle Sam.",
+          "Меня зовут Сэм."
+        ],
+        [
+          "Où est le métro ?",
+          "Где метро?"
+        ]
+      ],
+      [
+        "Sur place ou à emporter ?",
+        "Здесь или с собой?",
+        "Скажите, что будете пить кофе здесь.",
+        [
+          "Sur place, s’il vous plaît.",
+          "Здесь, пожалуйста."
+        ],
+        [
+          "À emporter, s’il vous plaît.",
+          "С собой, пожалуйста."
+        ],
+        [
+          "Je ne comprends pas.",
+          "Я не понимаю."
+        ]
+      ],
+      [
+        "Vous désirez autre chose ?",
+        "Желаете что-нибудь ещё?",
+        "Попросите круассан.",
+        [
+          "Oui, un croissant, s’il vous plaît.",
+          "Да, круассан, пожалуйста."
+        ],
+        [
+          "Non, merci.",
+          "Нет, спасибо."
+        ],
+        [
+          "Je suis de Paris.",
+          "Я из Парижа."
+        ]
+      ],
+      [
+        "Ça fait six euros. Vous payez comment ?",
+        "С вас шесть евро. Как будете платить?",
+        "Оплатите картой.",
+        [
+          "Par carte, s’il vous plaît.",
+          "Картой, пожалуйста."
+        ],
+        [
+          "En espèces.",
+          "Наличными."
+        ],
+        [
+          "J’ai vingt ans.",
+          "Мне двадцать лет."
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "meeting",
+    "name": "Знакомство",
+    "fr": "Faire connaissance",
+    "icon": "👋",
+    "partner": "Камиль",
+    "intro": "Вы знакомитесь с Камиль. В диалоге представьтесь как Сэм и расскажите немного о себе.",
+    "closing": [
+      "Enchantée ! À bientôt !",
+      "Приятно познакомиться! До скорого!"
+    ],
+    "turns": [
+      [
+        "Bonjour ! Je m’appelle Camille. Et vous ?",
+        "Здравствуйте! Меня зовут Камиль. А вас?",
+        "Представьтесь как Сэм.",
+        [
+          "Je m’appelle Sam.",
+          "Меня зовут Сэм."
+        ],
+        [
+          "Je suis à Paris.",
+          "Я нахожусь в Париже."
+        ],
+        [
+          "Un café, s’il vous plaît.",
+          "Кофе, пожалуйста."
+        ]
+      ],
+      [
+        "Comment allez-vous ?",
+        "Как у вас дела?",
+        "Скажите, что у вас всё хорошо.",
+        [
+          "Très bien, merci.",
+          "Очень хорошо, спасибо."
+        ],
+        [
+          "Je ne parle pas français.",
+          "Я не говорю по-французски."
+        ],
+        [
+          "Au revoir !",
+          "До свидания!"
+        ]
+      ],
+      [
+        "Vous parlez français ?",
+        "Вы говорите по-французски?",
+        "Скажите, что немного говорите по-французски.",
+        [
+          "Oui, un peu.",
+          "Да, немного."
+        ],
+        [
+          "Non, pas du tout.",
+          "Нет, совсем нет."
+        ],
+        [
+          "J’habite ici.",
+          "Я живу здесь."
+        ]
+      ],
+      [
+        "Enchantée de faire votre connaissance !",
+        "Приятно познакомиться!",
+        "Ответьте, что вам тоже приятно познакомиться (нейтральная формулировка).",
+        [
+          "Moi aussi !",
+          "Мне тоже!"
+        ],
+        [
+          "Combien ça coûte ?",
+          "Сколько это стоит?"
+        ],
+        [
+          "À droite.",
+          "Направо."
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "metro",
+    "name": "Как пройти к метро",
+    "fr": "Dans la rue",
+    "icon": "🚇",
+    "partner": "Прохожий",
+    "intro": "Вы в незнакомом районе Парижа. Спросите дорогу до ближайшей станции метро.",
+    "closing": [
+      "Bonne journée !",
+      "Хорошего дня!"
+    ],
+    "turns": [
+      [
+        "Bonjour, vous cherchez quelque chose ?",
+        "Здравствуйте, вы что-то ищете?",
+        "Спросите, где метро.",
+        [
+          "Où est le métro, s’il vous plaît ?",
+          "Где метро, пожалуйста?"
+        ],
+        [
+          "Je voudrais un café.",
+          "Я хотел(а) бы кофе."
+        ],
+        [
+          "Quelle taille faites-vous ?",
+          "Какой у вас размер?"
+        ]
+      ],
+      [
+        "Allez tout droit, puis tournez à gauche.",
+        "Идите прямо, затем поверните налево.",
+        "Уточните, далеко ли это.",
+        [
+          "C’est loin ?",
+          "Это далеко?"
+        ],
+        [
+          "C’est combien ?",
+          "Сколько это стоит?"
+        ],
+        [
+          "Vous êtes prêt ?",
+          "Вы готовы?"
+        ]
+      ],
+      [
+        "Non, c’est à cinq minutes à pied.",
+        "Нет, это в пяти минутах пешком.",
+        "Поблагодарите за помощь.",
+        [
+          "Merci beaucoup !",
+          "Большое спасибо!"
+        ],
+        [
+          "Je voudrais un croissant.",
+          "Я хотел(а) бы круассан."
+        ],
+        [
+          "Non, merci.",
+          "Нет, спасибо."
+        ]
+      ],
+      [
+        "Je vous en prie !",
+        "Пожалуйста!",
+        "Пожелайте прохожему хорошего дня.",
+        [
+          "Bonne journée !",
+          "Хорошего дня!"
+        ],
+        [
+          "Bonsoir !",
+          "Добрый вечер!"
+        ],
+        [
+          "Sur place.",
+          "Здесь."
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "shop",
+    "name": "В магазине одежды",
+    "fr": "Au magasin",
+    "icon": "🛍️",
+    "partner": "Продавец",
+    "intro": "Вы хотите купить свитер среднего размера. Спросите о нём, примерьте и решите купить.",
+    "closing": [
+      "Merci et à bientôt !",
+      "Спасибо и до скорого!"
+    ],
+    "turns": [
+      [
+        "Bonjour, je peux vous aider ?",
+        "Здравствуйте, могу вам помочь?",
+        "Скажите, что ищете свитер.",
+        [
+          "Je cherche un pull.",
+          "Я ищу свитер."
+        ],
+        [
+          "Où est le métro ?",
+          "Где метро?"
+        ],
+        [
+          "Je voudrais une table.",
+          "Я хотел(а) бы стол."
+        ]
+      ],
+      [
+        "Quelle taille faites-vous ?",
+        "Какой у вас размер?",
+        "Скажите, что ваш размер M.",
+        [
+          "Je fais du M.",
+          "У меня размер M."
+        ],
+        [
+          "J’ai vingt ans.",
+          "Мне двадцать лет."
+        ],
+        [
+          "C’est à gauche.",
+          "Это слева."
+        ]
+      ],
+      [
+        "Vous voulez l’essayer ?",
+        "Хотите его примерить?",
+        "Согласитесь на примерку.",
+        [
+          "Oui, s’il vous plaît.",
+          "Да, пожалуйста."
+        ],
+        [
+          "Non, merci.",
+          "Нет, спасибо."
+        ],
+        [
+          "Je ne suis pas français.",
+          "Я не француз."
+        ]
+      ],
+      [
+        "Il coûte vingt euros.",
+        "Он стоит двадцать евро.",
+        "Скажите, что берёте свитер.",
+        [
+          "Je le prends.",
+          "Я его беру."
+        ],
+        [
+          "Je ne le prends pas.",
+          "Я его не беру."
+        ],
+        [
+          "Je suis à Paris.",
+          "Я нахожусь в Париже."
+        ]
+      ]
+    ]
+  }
+];
+        const DIALOGUE_KEY = 'francais-facile-dialogues-v1';
+        let dialogueFinished = new Set(), dialogueStorage = true, dialogueState = null, dialogueSpeech = null;
+        let dialogueTranslations = false;
+        try {
+            const saved = JSON.parse(localStorage.getItem(DIALOGUE_KEY) || '[]');
+            if (Array.isArray(saved)) dialogueFinished = new Set(saved.filter(id => dialogueScenarios.some(scene => scene.id === id)));
+        } catch (_) { dialogueStorage = false; }
+
+        function showDialogueList() {
+            stopAudio();
+            dialogueState = null;
+            $('dialogue-selection').hidden = false;
+            $('dialogue-play').hidden = true;
+            $('dialogue-storage').textContent = dialogueStorage ?
+                'Пройденные диалоги: ' + dialogueFinished.size + ' из ' + dialogueScenarios.length + '. Результат сохраняется на устройстве.' :
+                'Сохранение на устройстве недоступно. Результат действует до закрытия страницы.';
+            const list = $('dialogue-list'); list.replaceChildren();
+            dialogueScenarios.forEach(scene => {
+                const card = button(undefined, 'dialogue-pick', () => startDialogue(scene.id));
+                const icon = make('span', scene.icon, 'dialogue-icon');
+                icon.setAttribute('aria-hidden', 'true');
+                const text = make('div');
+                text.append(make('strong', scene.name), make('small', scene.fr + ' · ' + scene.turns.length + ' реплики'));
+                if (dialogueFinished.has(scene.id)) text.append(make('span', '✓ Пройден', 'lesson-status'));
+                const arrow = make('span', '›', 'dialogue-arrow'); arrow.setAttribute('aria-hidden', 'true');
+                card.append(icon, text, arrow); list.append(card);
+            });
+        }
+        function startDialogue(id) {
+            const scene = dialogueScenarios.find(item => item.id === id);
+            if (!scene) return;
+            stopAudio();
+            dialogueState = { scene, index: 0, firstTry: 0, wrong: false, answered: false };
+            dialogueTranslations = false;
+            $('dialogue-selection').hidden = true;
+            $('dialogue-play').hidden = false;
+            $('dialogue-name').textContent = scene.icon + ' ' + scene.name + ' · ' + scene.fr;
+            $('dialogue-intro').textContent = scene.intro;
+            $('dialogue-chat').replaceChildren();
+            $('dialogue-response').hidden = false;
+            $('dialogue-result').hidden = true;
+            $('dialogue-progress').max = scene.turns.length;
+            $('dialogue-progress').value = 0;
+            updateDialogueTranslations();
+            renderDialogueTurn(false);
+        }
+        function updateDialogueTranslations() {
+            $('dialogue-translate').setAttribute('aria-pressed', String(dialogueTranslations));
+            $('dialogue-translate').textContent = dialogueTranslations ? 'Скрыть переводы' : 'Показать переводы';
+            $('dialogues').querySelectorAll('[data-dialogue-translation]').forEach(node => {
+                node.hidden = !dialogueTranslations;
+            });
+        }
+        function translation(text) {
+            const node = make('span', text, 'dialogue-translation');
+            node.setAttribute('data-dialogue-translation', '');
+            node.hidden = !dialogueTranslations;
+            return node;
+        }
+        function speakDialogue(text) {
+            stopAudio();
+            $('dialogue-audio-note').textContent = '';
+            const voice = window.speechSynthesis?.getVoices().find(v => /^fr(?:[-_]|$)/i.test(v.lang));
+            if (!voice || !window.SpeechSynthesisUtterance) {
+                $('dialogue-audio-note').textContent = 'Французская озвучка устройства недоступна. Можно продолжить, читая реплики.';
+                return;
+            }
+            const speech = new SpeechSynthesisUtterance(text);
+            speech.voice = voice; speech.lang = voice.lang; speech.rate = .85;
+            dialogueSpeech = speech;
+            speech.onerror = event => {
+                if (dialogueSpeech === speech && event.error !== 'canceled' && event.error !== 'interrupted') {
+                    $('dialogue-audio-note').textContent = 'Не удалось воспроизвести реплику.';
+                }
+            };
+            speechSynthesis.speak(speech);
+        }
+        function addDialogueBubble(speaker, french, russian, self) {
+            const bubble = make('div', undefined, 'dialogue-bubble' + (self ? ' dialogue-self' : ''));
+            const fr = make('span', french, 'dialogue-fr'); fr.lang = 'fr';
+            const audioButton = button('🔊 Прослушать', 'dialogue-audio', () => speakDialogue(french));
+            audioButton.setAttribute('aria-label', 'Прослушать реплику: ' + french);
+            bubble.append(make('span', speaker, 'dialogue-speaker'), fr, translation(russian), audioButton);
+            $('dialogue-chat').append(bubble);
+            return bubble;
+        }
+        function renderDialogueTurn(scroll) {
+            if (!dialogueState) return;
+            const { scene, index } = dialogueState;
+            const [fr, ru, task, correct, ...wrong] = scene.turns[index];
+            dialogueState.answered = false; dialogueState.wrong = false;
+            $('dialogue-step').textContent = 'Реплика ' + (index + 1) + ' из ' + scene.turns.length;
+            $('dialogue-task').textContent = task;
+            $('dialogue-feedback').textContent = '';
+            $('dialogue-audio-note').textContent = '';
+            $('dialogue-next').hidden = true;
+            const bubble = addDialogueBubble(scene.partner, fr, ru, false);
+            const options = $('dialogue-options'); options.replaceChildren();
+            shuffle([correct, ...wrong]).forEach(pair => {
+                const option = button(undefined, 'option', () => answerDialogue(pair, option));
+                const text = make('span', pair[0]); text.lang = 'fr';
+                option.append(text, translation(pair[1])); options.append(option);
+            });
+            $('dialogue-task').focus({preventScroll:true});
+            if (scroll) bubble.scrollIntoView({block:'nearest'});
+        }
+        function answerDialogue(pair, option) {
+            if (!dialogueState || dialogueState.answered) return;
+            const correct = dialogueState.scene.turns[dialogueState.index][3];
+            if (pair[0] !== correct[0]) {
+                dialogueState.wrong = true;
+                option.classList.add('wrong'); option.disabled = true;
+                $('dialogue-feedback').textContent = 'Это значит: «' + pair[1] + '». Попробуйте выбрать реплику, которая подходит к заданию.';
+                return;
+            }
+            dialogueState.answered = true;
+            if (!dialogueState.wrong) dialogueState.firstTry++;
+            $('dialogue-options').querySelectorAll('button').forEach(node => { node.disabled = true; });
+            option.classList.add('correct');
+            addDialogueBubble('Вы', pair[0], pair[1], true);
+            $('dialogue-feedback').textContent = '✓ Отлично! ' + pair[1];
+            $('dialogue-progress').value = dialogueState.index + 1;
+            $('dialogue-next').textContent = dialogueState.index + 1 === dialogueState.scene.turns.length ?
+                'Завершить диалог →' : 'Продолжить разговор →';
+            $('dialogue-next').hidden = false;
+        }
+        function finishDialogue() {
+            const { scene, firstTry } = dialogueState;
+            stopAudio();
+            addDialogueBubble(scene.partner, scene.closing[0], scene.closing[1], false);
+            dialogueFinished.add(scene.id);
+            try { localStorage.setItem(DIALOGUE_KEY, JSON.stringify([...dialogueFinished])); }
+            catch (_) { dialogueStorage = false; }
+            $('dialogue-step').textContent = 'Диалог завершён';
+            $('dialogue-response').hidden = true;
+            $('dialogue-result').hidden = false;
+            $('dialogue-summary').textContent = 'Вы справились! С первого раза: ' + firstTry + ' из ' + scene.turns.length + ' реплик.' +
+                (dialogueStorage ? ' Диалог отмечен как пройденный.' : ' Постоянное сохранение недоступно.');
+            $('dialogue-summary').focus({preventScroll:true});
+            $('dialogue-result').scrollIntoView({block:'nearest'});
+        }
+        $('dialogue-next').addEventListener('click', () => {
+            if (!dialogueState?.answered) return;
+            stopAudio();
+            dialogueState.index++;
+            if (dialogueState.index >= dialogueState.scene.turns.length) {
+                finishDialogue();
+                dialogueState.answered = false;
+            } else renderDialogueTurn(true);
+        });
+        $('dialogue-translate').addEventListener('click', () => {
+            dialogueTranslations = !dialogueTranslations; updateDialogueTranslations();
+        });
+        $('dialogue-back').addEventListener('click', showDialogueList);
+        $('dialogue-result-back').addEventListener('click', showDialogueList);
+        $('dialogue-retry').addEventListener('click', () => {
+            if (dialogueState) startDialogue(dialogueState.scene.id);
+        });
+        showDialogueList();
 
     </script>
 
