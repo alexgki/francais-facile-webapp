@@ -291,7 +291,7 @@
         <button type="button" class="secondary back" data-home>← К урокам</button>
         <h2 id="dialogue-title">Conversation · Диалоги</h2>
         <div id="dialogue-selection">
-            <p class="muted">Практикуйтесь в реальных ситуациях: читайте реплики собеседника и выбирайте свой ответ. Переводы можно включить в любой момент.</p>
+            <p class="muted">Практикуйтесь в реальных ситуациях: слушайте реплики собеседника и выбирайте свой ответ. Переводы можно включить в любой момент.</p>
             <div class="dialogue-list" id="dialogue-list"></div>
             <p class="muted" id="dialogue-storage">Пройденные диалоги сохраняются на устройстве.</p>
         </div>
@@ -305,6 +305,7 @@
             </div>
             <progress id="dialogue-progress" class="progress-bar" max="4" value="0" aria-label="Прогресс диалога"></progress>
             <div id="dialogue-chat" aria-live="polite"></div>
+            <audio id="dialogue-audio-player" preload="none" hidden></audio>
             <p id="dialogue-audio-note" class="muted" role="status"></p>
             <div id="dialogue-response">
                 <p id="dialogue-task" tabindex="-1"></p>
@@ -343,7 +344,7 @@
     <section id="dictionary" class="panel" aria-labelledby="dictionary-title" hidden>
         <button type="button" class="secondary back" data-home>← К урокам</button>
         <h2 id="dictionary-title">📖 Словарь</h2>
-        <p class="muted">Фразы с аудиозаписью и основные слова курса. Для остальных слов доступна озвучка голосом устройства, если установлен французский голос.</p>
+        <p class="muted">Все 28 слов и фраз имеют французские аудиозаписи. Воспроизведение не зависит от голоса устройства.</p>
         <label for="dict-search">Поиск на французском или русском</label>
         <input id="dict-search" class="search" type="search" placeholder="Например, merci или спасибо" autocomplete="off">
         <p id="dict-count" class="muted" aria-live="polite"></p>
@@ -877,95 +878,118 @@
   ],
   [
     "Je",
-    "Я"
+    "Я",
+    "vocab/je"
   ],
   [
     "Tu",
-    "Ты"
+    "Ты",
+    "vocab/tu"
   ],
   [
     "Il",
-    "Он"
+    "Он",
+    "vocab/il"
   ],
   [
     "Elle",
-    "Она"
+    "Она",
+    "vocab/elle"
   ],
   [
     "Nous",
-    "Мы"
+    "Мы",
+    "vocab/nous"
   ],
   [
     "Vous",
-    "Вы"
+    "Вы",
+    "vocab/vous"
   ],
   [
     "Ils",
-    "Они (м. р. или смешанная группа)"
+    "Они (м. р. или смешанная группа)",
+    "vocab/ils"
   ],
   [
     "Elles",
-    "Они (ж. р.)"
+    "Они (ж. р.)",
+    "vocab/elles"
   ],
   [
     "Être",
-    "Быть"
+    "Быть",
+    "vocab/etre"
   ],
   [
     "Avoir",
-    "Иметь"
+    "Иметь",
+    "vocab/avoir"
   ],
   [
     "Un livre",
-    "Книга"
+    "Книга",
+    "vocab/un_livre"
   ],
   [
     "Un stylo",
-    "Ручка"
+    "Ручка",
+    "vocab/un_stylo"
   ],
   [
     "Un chien",
-    "Собака"
+    "Собака",
+    "vocab/un_chien"
   ],
   [
     "Un chat",
-    "Кошка / кот"
+    "Кошка / кот",
+    "vocab/un_chat"
   ],
   [
     "Une question",
-    "Вопрос"
+    "Вопрос",
+    "vocab/une_question"
   ],
   [
     "Une table",
-    "Стол"
+    "Стол",
+    "vocab/une_table"
   ],
   [
     "Une école",
-    "Школа"
+    "Школа",
+    "vocab/une_ecole"
   ],
   [
     "Un ami",
-    "Друг"
+    "Друг",
+    "vocab/un_ami"
   ],
   [
     "Étudiant / étudiante",
-    "Студент / студентка"
+    "Студент / студентка",
+    "vocab/etudiant_etudiante"
   ],
   [
     "Prêt / prête",
-    "Готов / готова"
+    "Готов / готова",
+    "vocab/pret_prete"
   ],
   [
     "Parler",
-    "Говорить"
+    "Говорить",
+    "vocab/parler"
   ],
   [
     "Ici",
-    "Здесь"
+    "Здесь",
+    "vocab/ici"
   ],
   [
     "Là",
-    "Там"
+    "Там",
+    "vocab/la"
   ]
 ];
 
@@ -1669,7 +1693,7 @@
   }
 ];
         const DIALOGUE_KEY = 'francais-facile-dialogues-v1';
-        let dialogueFinished = new Set(), dialogueStorage = true, dialogueState = null, dialogueSpeech = null;
+        let dialogueFinished = new Set(), dialogueStorage = true, dialogueState = null;
         let dialogueTranslations = false;
         try {
             const saved = JSON.parse(localStorage.getItem(DIALOGUE_KEY) || '[]');
@@ -1727,23 +1751,56 @@
             node.hidden = !dialogueTranslations;
             return node;
         }
+        const dialogueRecordings = {
+  "Bonjour ! Vous désirez ?": "audio/dialogues/cafe_1_reply.mp3",
+  "Un café, s’il vous plaît.": "audio/dialogues/cafe_1_answer.mp3",
+  "Sur place ou à emporter ?": "audio/dialogues/cafe_2_reply.mp3",
+  "Sur place, s’il vous plaît.": "audio/dialogues/cafe_2_answer.mp3",
+  "Vous désirez autre chose ?": "audio/dialogues/cafe_3_reply.mp3",
+  "Oui, un croissant, s’il vous plaît.": "audio/dialogues/cafe_3_answer.mp3",
+  "Ça fait six euros. Vous payez comment ?": "audio/dialogues/cafe_4_reply.mp3",
+  "Par carte, s’il vous plaît.": "audio/dialogues/cafe_4_answer.mp3",
+  "Merci, bonne journée !": "audio/dialogues/cafe_closing.mp3",
+  "Bonjour ! Je m’appelle Camille. Et vous ?": "audio/dialogues/meeting_1_reply.mp3",
+  "Je m’appelle Sam.": "audio/dialogues/meeting_1_answer.mp3",
+  "Comment allez-vous ?": "audio/dialogues/meeting_2_reply.mp3",
+  "Très bien, merci.": "audio/dialogues/meeting_2_answer.mp3",
+  "Vous parlez français ?": "audio/dialogues/meeting_3_reply.mp3",
+  "Oui, un peu.": "audio/dialogues/meeting_3_answer.mp3",
+  "Enchantée de faire votre connaissance !": "audio/dialogues/meeting_4_reply.mp3",
+  "Moi aussi !": "audio/dialogues/meeting_4_answer.mp3",
+  "Enchantée ! À bientôt !": "audio/dialogues/meeting_closing.mp3",
+  "Bonjour, vous cherchez quelque chose ?": "audio/dialogues/metro_1_reply.mp3",
+  "Où est le métro, s’il vous plaît ?": "audio/dialogues/metro_1_answer.mp3",
+  "Allez tout droit, puis tournez à gauche.": "audio/dialogues/metro_2_reply.mp3",
+  "C’est loin ?": "audio/dialogues/metro_2_answer.mp3",
+  "Non, c’est à cinq minutes à pied.": "audio/dialogues/metro_3_reply.mp3",
+  "Merci beaucoup !": "audio/dialogues/metro_3_answer.mp3",
+  "Je vous en prie !": "audio/dialogues/metro_4_reply.mp3",
+  "Bonne journée !": "audio/dialogues/metro_4_answer.mp3",
+  "Bonjour, je peux vous aider ?": "audio/dialogues/shop_1_reply.mp3",
+  "Je cherche un pull.": "audio/dialogues/shop_1_answer.mp3",
+  "Quelle taille faites-vous ?": "audio/dialogues/shop_2_reply.mp3",
+  "Je fais du M.": "audio/dialogues/shop_2_answer.mp3",
+  "Vous voulez l’essayer ?": "audio/dialogues/shop_3_reply.mp3",
+  "Oui, s’il vous plaît.": "audio/dialogues/shop_3_answer.mp3",
+  "Il coûte vingt euros.": "audio/dialogues/shop_4_reply.mp3",
+  "Je le prends.": "audio/dialogues/shop_4_answer.mp3",
+  "Merci et à bientôt !": "audio/dialogues/shop_closing.mp3"
+};
         function speakDialogue(text) {
             stopAudio();
             $('dialogue-audio-note').textContent = '';
-            const voice = window.speechSynthesis?.getVoices().find(v => /^fr(?:[-_]|$)/i.test(v.lang));
-            if (!voice || !window.SpeechSynthesisUtterance) {
-                $('dialogue-audio-note').textContent = 'Французская озвучка устройства недоступна. Можно продолжить, читая реплики.';
+            const source = dialogueRecordings[text];
+            if (!source) {
+                $('dialogue-audio-note').textContent = 'Для этой реплики пока нет записи.';
                 return;
             }
-            const speech = new SpeechSynthesisUtterance(text);
-            speech.voice = voice; speech.lang = voice.lang; speech.rate = .85;
-            dialogueSpeech = speech;
-            speech.onerror = event => {
-                if (dialogueSpeech === speech && event.error !== 'canceled' && event.error !== 'interrupted') {
-                    $('dialogue-audio-note').textContent = 'Не удалось воспроизвести реплику.';
-                }
-            };
-            speechSynthesis.speak(speech);
+            const player = $('dialogue-audio-player');
+            player.src = source;
+            player.play().catch(error => {
+                if (error.name !== 'AbortError') $('dialogue-audio-note').textContent = 'Не удалось воспроизвести запись. Проверьте подключение к интернету и попробуйте ещё раз.';
+            });
         }
         function addDialogueBubble(speaker, french, russian, self) {
             const bubble = make('div', undefined, 'dialogue-bubble' + (self ? ' dialogue-self' : ''));
