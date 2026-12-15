@@ -261,12 +261,42 @@
 
         .phrase-pronunciation { font-size: 13px; color: var(--wine); margin: 3px 0; }
         .lesson-vocabulary-title { font-size: 18px; margin: 14px 0 8px; color: var(--navy); }
+        /* One view at a time; the home dashboard and study screens are independent. */
+        .home-title { margin: 20px 0 10px; font-size: 23px; }
+        .menu { margin-top: 10px; }
+        .menu-item { min-height: 86px; }
+        .menu-item.menu-lessons { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; padding: 16px; background: var(--navy); color: var(--card); border-color: var(--navy-deep); }
+        .menu-lessons > span { background: #e8d1b3; color: var(--navy-deep); width: 44px; height: 44px; flex-shrink: 0; }
+        .menu-lessons strong { display: block; font-family: var(--serif); font-size: 21px; font-weight: 500; }
+        .menu-lessons small { display: block; color: #e4c59b; font-size: 12px; font-weight: 500; }
+        .menu-lessons b { margin-left: auto; font-size: 26px; font-weight: 400; color: #e4c59b; }
+        #review-count { color: var(--wine); font-size: 11px; }
+        .screen-bar { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 9px 10px; background: var(--navy); border: 1px solid var(--navy-deep); border-radius: 14px; box-shadow: var(--shadow); color: var(--card); }
+        .screen-brand { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; font-family: var(--serif); font-size: 16px; white-space: nowrap; }
+        .screen-brand em { color: #e4c59b; }
+        .screen-button { border: 1px solid #ffffff36; color: var(--card); background: transparent; padding: 8px; border-radius: 9px; min-height: 40px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+        .screen-button:hover { background: #ffffff19; }
+        .screen-home-button { color: #e4c59b; }
+        .panel { margin-top: 12px; min-height: calc(100dvh - 106px); }
+        .lesson-page { border: none !important; box-shadow: none; padding: 0; margin: 0; }
+        .lesson-heading { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-bottom: 8px; }
+        .lesson-heading .lesson-title { font-family: var(--serif); font-size: 22px; font-weight: 500; }
+        .lesson-heading > span:nth-child(2) { min-width: 0; }
+        .lesson-page .lesson-description { font-size: 13px; }
+        .dialogue-pick strong, .dialogue-pick small { overflow-wrap: anywhere; }
+        #quiz-title, #dialogue-name { margin-top: 0; font-size: 25px; }
+        @media (max-width: 360px) {
+            .screen-bar { padding: 8px; gap: 4px; }
+            .screen-brand { font-size: 14px; }
+            .screen-brand .flag { display: none; }
+            .screen-button { padding: 7px; }
+        }
     </style>
 </head>
 
 <body>
 
-    <div class="header">
+    <div class="header" id="home-hero">
         <svg class="paris-illustration" viewBox="0 0 150 178" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g stroke="#f4d6a5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M75 5v15M72 20h6M74 20C70 69 57 115 24 166M76 20C80 69 93 115 126 166M24 166h32M94 166h32M56 166c0-22 8-36 19-44 11 8 19 22 19 44"/>
@@ -281,17 +311,24 @@
         <div class="header-caption" aria-hidden="true"></div>
     </div>
 
-    <nav class="menu" aria-label="Разделы приложения">
-        <button type="button" class="menu-item" data-section="dictionary" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span>Словарь</button>
-        <button type="button" class="menu-item" data-section="tests" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4h4v5h-4a2 2 0 0 0 0 4h4v5h-5v-4h-5v4H4v-5h4a2 2 0 0 0 0-4H4V7h4z"/></svg></span>Тесты</button>
-        <button type="button" class="menu-item" data-section="progress" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-6M12 17V4M18 17V8"/><path d="M5 10l6-6m1 0h3m-3 0v3" opacity=".6"/></svg></span>Мой прогресс</button>
-        <button type="button" class="menu-item" data-section="about" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></span>О боте</button>
-        <button type="button" class="menu-item" data-section="review" aria-pressed="false"><span aria-hidden="true">↻</span>Повторение <small id="review-count"></small></button>
-        <button type="button" class="menu-item" data-section="dialogues" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M18 10h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-4-3h-5a2 2 0 0 1-2-2v-1"/></svg></span>Диалоги</button>
+    <h2 class="home-title" id="home-title">Куда отправимся сегодня?</h2>
+    <nav class="menu" id="home-menu" aria-label="Главное меню">
+        <button type="button" class="menu-item menu-lessons" data-section="lessons"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><div><strong>Мои уроки</strong><small>6 уроков · Français A1</small></div><b aria-hidden="true">›</b></button>
+        <button type="button" class="menu-item" data-section="dictionary"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span>Словарь</button>
+        <button type="button" class="menu-item" data-section="tests"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4h4v5h-4a2 2 0 0 0 0 4h4v5h-5v-4h-5v4H4v-5h4a2 2 0 0 0 0-4H4V7h4z"/></svg></span>Тесты</button>
+        <button type="button" class="menu-item" data-section="progress"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-6M12 17V4M18 17V8"/><path d="M5 10l6-6m1 0h3m-3 0v3" opacity=".6"/></svg></span>Мой прогресс</button>
+        <button type="button" class="menu-item" data-section="about"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></span>О боте</button>
+        <button type="button" class="menu-item" data-section="review"><span aria-hidden="true">↻</span>Повторение <small id="review-count"></small></button>
+        <button type="button" class="menu-item" data-section="dialogues"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M18 10h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-4-3h-5a2 2 0 0 1-2-2v-1"/></svg></span>Диалоги</button>
+    </nav>
+    <nav class="screen-bar" id="screen-bar" aria-label="Навигация по экрану" hidden>
+        <button type="button" id="screen-back" class="screen-button" aria-label="Назад">← Назад</button>
+        <div class="screen-brand"><span class="flag" aria-hidden="true"></span><span lang="fr">Français <em>Facile</em></span></div>
+        <button type="button" class="screen-button screen-home-button" data-home aria-label="Главное меню">⌂ <span>Меню</span></button>
     </nav>
 
     <section id="dialogues" class="panel" aria-labelledby="dialogue-title" hidden>
-        <button type="button" class="secondary back" data-home>← К урокам</button>
+        
         <h2 id="dialogue-title">Conversation · Диалоги</h2>
         <div id="dialogue-selection">
             <p class="muted">Практикуйтесь в реальных ситуациях: слушайте реплики собеседника и выбирайте свой ответ. Переводы можно включить в любой момент. Русская транскрипция приблизительная: для точного произношения слушайте аудио.</p>
@@ -299,7 +336,7 @@
             <p class="muted" id="dialogue-storage">Пройденные диалоги сохраняются на устройстве.</p>
         </div>
         <div id="dialogue-play" hidden>
-            <button type="button" class="secondary back" id="dialogue-back">← Все диалоги</button>
+            
             <h3 id="dialogue-name"></h3>
             <p id="dialogue-intro" class="muted"></p>
             <div class="dialogue-top">
@@ -329,7 +366,7 @@
     </section>
 
     <section id="review" class="panel" hidden aria-labelledby="review-title">
-        <button type="button" class="secondary back" data-home>← К урокам</button>
+        
         <h2 id="review-title">Révision · Повторение</h2>
         <p class="muted">Русская транскрипция приблизительная. Для точного произношения слушайте французскую озвучку.</p>
         <p id="review-status" class="muted" role="status"></p>
@@ -346,7 +383,7 @@
         </div>
     </section>
     <section id="dictionary" class="panel" aria-labelledby="dictionary-title" hidden>
-        <button type="button" class="secondary back" data-home>← К урокам</button>
+        
         <h2 id="dictionary-title">📖 Словарь</h2>
         <p class="muted">Все 80 слов и фраз имеют французские аудиозаписи. Воспроизведение не зависит от голоса устройства.</p>
         <label for="dict-search">Поиск на французском или русском</label>
@@ -357,12 +394,12 @@
     </section>
 
     <section id="tests" class="panel" aria-labelledby="tests-title" hidden>
-        <button type="button" class="secondary back" data-home>← К урокам</button>
+        
         <h2 id="tests-title">🧩 Тесты</h2>
-        <p class="muted">Выберите урок. В каждом пять вопросов. Для зачёта нужно не менее четырёх правильных ответов.</p>
+        <p class="muted" id="test-intro">Выберите урок. В каждом пять вопросов. Для зачёта нужно не менее четырёх правильных ответов.</p>
         <div id="test-list"></div>
         <div id="quiz" hidden>
-            <button type="button" class="secondary back" id="quiz-list">← Все тесты</button>
+            
             <h3 id="quiz-title"></h3>
             <p id="quiz-step" class="muted quiz-top"></p>
             <progress id="quiz-progress" class="progress-bar" max="5" value="0" aria-label="Прогресс теста"></progress>
@@ -389,7 +426,7 @@
     </section>
 
     <section id="progress" class="panel" aria-labelledby="progress-title" hidden>
-        <button type="button" class="secondary back" data-home>← К урокам</button>
+        
         <h2 id="progress-title">📊 Мой прогресс</h2>
         <div class="progress-value" id="progress-percent">0%</div>
         <progress id="overall-progress" max="6" value="0" class="progress-bar" aria-label="Пройденные уроки"></progress>
@@ -399,23 +436,25 @@
     </section>
 
     <section id="about" class="panel" aria-labelledby="about-title" hidden>
-        <button type="button" class="secondary back" data-home>← К урокам</button>
+        
         <h2 id="about-title">ℹ️ О боте</h2>
         <p>Français Facile помогает начать изучать французский язык на русском. Читайте короткие уроки, слушайте произношение, проходите тесты и следите за прогрессом.</p>
         <p class="muted">Шесть уроков для начинающих. Начните с приветствий!</p>
     </section>
 
-    <section id="lessons" aria-labelledby="lessons-title">
+    <section id="lessons" class="panel" aria-labelledby="lessons-title" hidden>
         <h2 id="lessons-title">📚 Мои уроки</h2>
-    <details class="lesson lesson-audio" data-lesson="0" open>
-        <summary>
+        <div id="lesson-selection"><p class="muted">Выберите тему. В каждом уроке есть французская озвучка, транскрипция и тест.</p><div id="lesson-list" class="dialogue-list"></div></div>
+        <div id="lesson-detail" hidden>
+    <article class="lesson lesson-audio lesson-page" data-lesson="0" hidden>
+        <div class="lesson-heading">
             <span class="lesson-icon" aria-hidden="true">👋</span>
             <span>
                 <span class="lesson-title">Урок 1. Приветствия</span>
                 <span class="lesson-description">13 фраз с переводом и озвучкой</span>
                 <span class="lesson-status"></span>
             </span>
-        </summary>
+        </div>
         <h3 class="lesson-vocabulary-title">Слова и фразы · 13</h3>
         <ul class="phrase-list">
             <li><div class="phrase-word" lang="fr">Bonjour</div><div class="phrase-pronunciation">[бонжур]</div><div class="phrase-translation">Здравствуйте / Добрый день</div><audio controls preload="none" aria-label="Произношение: Bonjour" src="audio/bonjour.mp3"></audio></li>
@@ -433,16 +472,16 @@
             <li><div class="phrase-word" lang="fr">Très bien, merci.</div><div class="phrase-pronunciation">[трэ бьен мерси]</div><div class="phrase-translation">Очень хорошо, спасибо</div><audio controls preload="none" aria-label="Произношение: Très bien, merci." src="audio/dialogues/meeting_2_answer.mp3"></audio></li>
         </ul>
         <button type="button" class="primary" data-quiz="0">🎧 Пройти тест</button>
-    </details>
-    <details class="lesson lesson-audio" data-lesson="1">
-        <summary>
+    </article>
+    <article class="lesson lesson-audio lesson-page" data-lesson="1" hidden>
+        <div class="lesson-heading">
             <span class="lesson-icon" aria-hidden="true">👤</span>
             <span>
                 <span class="lesson-title">Урок 2. Местоимения</span>
                 <span class="lesson-description">Je, tu, il, elle, nous, vous</span>
                 <span class="lesson-status"></span>
             </span>
-        </summary>
+        </div>
         <div class="lesson-note"><strong lang="fr">Je / tu</strong><p>Я / ты. Перед гласной je сокращается до j’.</p></div>
         <div class="lesson-note"><strong lang="fr">Il / elle</strong><p>Он / она.</p></div>
         <div class="lesson-note"><strong lang="fr">Nous / vous</strong><p>Мы / вы. Vous также означает вежливое «Вы».</p></div>
@@ -466,17 +505,17 @@
             <li><div class="phrase-word" lang="fr">Et vous ?</div><div class="phrase-pronunciation">[э ву]</div><div class="phrase-translation">А вы?</div><audio controls preload="none" aria-label="Произношение: Et vous ?" src="audio/vocab/extra_2_7.mp3"></audio></li>
         </ul>
         <button type="button" class="primary" data-quiz="1">Пройти тест</button>
-    </details>
+    </article>
 
-    <details class="lesson lesson-audio" data-lesson="2">
-        <summary>
+    <article class="lesson lesson-audio lesson-page" data-lesson="2" hidden>
+        <div class="lesson-heading">
             <span class="lesson-icon" aria-hidden="true">🇫🇷</span>
             <span>
                 <span class="lesson-title">Урок 3. Глагол être</span>
                 <span class="lesson-description">Быть: je suis, tu es, il est</span>
                 <span class="lesson-status"></span>
             </span>
-        </summary>
+        </div>
         <div class="lesson-note"><strong lang="fr">Je suis / tu es</strong><p>Я есть / ты есть.</p></div>
         <div class="lesson-note"><strong lang="fr">Il est / elle est</strong><p>Он есть / она есть.</p></div>
         <div class="lesson-note"><strong lang="fr">Nous sommes / vous êtes</strong><p>Мы есть / вы есть.</p></div>
@@ -501,17 +540,17 @@
             <li><div class="phrase-word" lang="fr">Je suis à Paris.</div><div class="phrase-pronunciation">[жё сюи за пари]</div><div class="phrase-translation">Я в Париже</div><audio controls preload="none" aria-label="Произношение: Je suis à Paris." src="audio/vocab/extra_3_9.mp3"></audio></li>
         </ul>
         <button type="button" class="primary" data-quiz="2">Пройти тест</button>
-    </details>
+    </article>
 
-    <details class="lesson lesson-audio" data-lesson="3">
-        <summary>
+    <article class="lesson lesson-audio lesson-page" data-lesson="3" hidden>
+        <div class="lesson-heading">
             <span class="lesson-icon" aria-hidden="true">📖</span>
             <span>
                 <span class="lesson-title">Урок 4. Глагол avoir</span>
                 <span class="lesson-description">Иметь: j’ai, tu as, il a</span>
                 <span class="lesson-status"></span>
             </span>
-        </summary>
+        </div>
         <div class="lesson-note"><strong lang="fr">J’ai / tu as</strong><p>У меня есть / у тебя есть.</p></div>
         <div class="lesson-note"><strong lang="fr">Il a / elle a</strong><p>У него есть / у неё есть.</p></div>
         <div class="lesson-note"><strong lang="fr">Nous avons / vous avez</strong><p>У нас есть / у вас есть.</p></div>
@@ -538,17 +577,17 @@
             <li><div class="phrase-word" lang="fr">J’ai soif.</div><div class="phrase-pronunciation">[жэ суаф]</div><div class="phrase-translation">Я хочу пить</div><audio controls preload="none" aria-label="Произношение: J’ai soif." src="audio/vocab/extra_4_10.mp3"></audio></li>
         </ul>
         <button type="button" class="primary" data-quiz="3">Пройти тест</button>
-    </details>
+    </article>
 
-    <details class="lesson lesson-audio" data-lesson="4">
-        <summary>
+    <article class="lesson lesson-audio lesson-page" data-lesson="4" hidden>
+        <div class="lesson-heading">
             <span class="lesson-icon" aria-hidden="true">🚫</span>
             <span>
                 <span class="lesson-title">Урок 5. Отрицание</span>
                 <span class="lesson-description">Ne… pas</span>
                 <span class="lesson-status"></span>
             </span>
-        </summary>
+        </div>
         <div class="lesson-note"><strong lang="fr">ne + глагол + pas</strong><p>В письменной и нейтральной речи отрицание окружает спрягаемый глагол.</p></div>
         <div class="lesson-note"><strong lang="fr">Je ne parle pas.</strong><p>Я не говорю.</p></div>
         <div class="lesson-note"><strong lang="fr">Il n’est pas là.</strong><p>Его здесь нет. Перед гласной ne превращается в n’.</p></div>
@@ -564,17 +603,17 @@
             <li><div class="phrase-word" lang="fr">Pas maintenant</div><div class="phrase-pronunciation">[па мэнтнан]</div><div class="phrase-translation">Не сейчас</div><audio controls preload="none" aria-label="Произношение: Pas maintenant" src="audio/vocab/extra_5_6.mp3"></audio></li>
         </ul>
         <button type="button" class="primary" data-quiz="4">Пройти тест</button>
-    </details>
+    </article>
 
-    <details class="lesson lesson-audio" data-lesson="5">
-        <summary>
+    <article class="lesson lesson-audio lesson-page" data-lesson="5" hidden>
+        <div class="lesson-heading">
             <span class="lesson-icon" aria-hidden="true">📝</span>
             <span>
                 <span class="lesson-title">Урок 6. Артикли</span>
                 <span class="lesson-description">Le, la, l’, les; un, une, des</span>
                 <span class="lesson-status"></span>
             </span>
-        </summary>
+        </div>
         <div class="lesson-note"><strong lang="fr">Le / la</strong><p>Определённые артикли мужского и женского рода: le livre, la table.</p></div>
         <div class="lesson-note"><strong lang="fr">L’</strong><p>Перед гласной или немым h: l’ami, l’école.</p></div>
         <div class="lesson-note"><strong lang="fr">Les</strong><p>Определённый артикль множественного числа: les livres.</p></div>
@@ -605,7 +644,8 @@
             <li><div class="phrase-word" lang="fr">Un médicament</div><div class="phrase-pronunciation">[эн медикаман]</div><div class="phrase-translation">Лекарство</div><audio controls preload="none" aria-label="Произношение: Un médicament" src="audio/vocab/extra_6_12.mp3"></audio></li>
         </ul>
         <button type="button" class="primary" data-quiz="5">Пройти тест</button>
-    </details>
+    </article>
+        </div>
     </section>
 
     <script>
@@ -1423,7 +1463,10 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
+        const sections = ['lessons', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
+        const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":13},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":15},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":14},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":16},{"icon":"🚫","desc":"Ne… pas","count":7},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":20}];
+        let currentScreen = { section: null, detail: null };
+        let historyDepth = 0, restoringScreen = false, historyEnabled = false;
         const pausable = () => document.querySelectorAll('audio');
 
         function stopAudio(except) {
@@ -1436,19 +1479,83 @@
             if (event.target instanceof HTMLAudioElement) stopAudio(event.target);
         }, true);
 
-        function showSection(name) {
+        function enterScreen(name, detail = null) {
             stopAudio();
-            $('lessons').hidden = !!name;
+            if (reviewAudio) { reviewAudio.pause(); reviewAudio = null; }
+            const changed = currentScreen.section !== name || currentScreen.detail !== detail;
+            currentScreen = { section: name, detail };
+            if (changed && historyEnabled && !restoringScreen) {
+                try {
+                    const nextDepth = historyDepth + 1;
+                    window.history.pushState({ ffScreen: currentScreen, ffDepth: nextDepth }, '', window.location.href);
+                    historyDepth = nextDepth;
+                } catch (_) { historyEnabled = false; }
+            }
+            $('home-hero').hidden = !!name;
+            $('home-title').hidden = !!name;
+            $('home-menu').hidden = !!name;
+            $('screen-bar').hidden = !name;
             sections.forEach(id => { $(id).hidden = id !== name; });
-            document.querySelectorAll('.menu-item').forEach(button => {
-                button.setAttribute('aria-pressed', String(button.dataset.section === name));
-            });
-            if (name === 'tests') showQuizList();
+            try { if (name) tg?.BackButton?.show(); else tg?.BackButton?.hide(); } catch (_) {}
+            window.scrollTo?.(0, 0);
+        }
+        function showSection(name) {
+            if (name && !sections.includes(name)) return;
+            if (name === 'lessons') return showLessonList();
+            if (name === 'tests') return showQuizList();
+            if (name === 'dialogues') return showDialogueList();
+            enterScreen(name);
             if (name === 'progress') renderProgress();
             if (name === 'review') renderReview();
-            if (name === 'dialogues') showDialogueList();
-            if (name) $(name).scrollIntoView({block: 'start'});
-            else $('lessons').scrollIntoView({block: 'start'});
+            if (!name) updateReviewCount();
+        }
+        function showLessonList() {
+            enterScreen('lessons');
+            $('lessons-title').hidden = false;
+            $('lesson-selection').hidden = false;
+            $('lesson-detail').hidden = true;
+            const list = $('lesson-list'); list.replaceChildren();
+            lessons.forEach((lesson, i) => {
+                const card = button(undefined, 'dialogue-pick lesson-pick', () => openLesson(i));
+                const icon = make('span', lessonMeta[i].icon, 'dialogue-icon');
+                icon.setAttribute('aria-hidden', 'true');
+                const text = make('div');
+                text.append(make('strong', 'Урок ' + (i + 1) + '. ' + lesson.title),
+                    make('small', lessonMeta[i].count + ' слов и фраз · ' + lessonMeta[i].desc));
+                const score = scores[i];
+                if (score !== undefined) text.append(make('span', score / lesson.qs.length >= 0.8 ?
+                    '✓ Пройден' : 'Результат: ' + score + '/' + lesson.qs.length, 'lesson-status'));
+                const arrow = make('span', '›', 'dialogue-arrow'); arrow.setAttribute('aria-hidden', 'true');
+                card.append(icon, text, arrow); list.append(card);
+            });
+        }
+        function openLesson(id) {
+            if (!Number.isInteger(id) || !lessons[id]) return;
+            enterScreen('lessons', id);
+            $('lessons-title').hidden = true;
+            $('lesson-selection').hidden = true;
+            $('lesson-detail').hidden = false;
+            document.querySelectorAll('.lesson-page').forEach(node => { node.hidden = Number(node.dataset.lesson) !== id; });
+        }
+        function navigateBack() {
+            if (!currentScreen.section) return;
+            if (historyEnabled && historyDepth > 0) {
+                window.history.back();
+                return;
+            }
+            if (currentScreen.detail !== null) showSection(currentScreen.section);
+            else showSection(null);
+        }
+        function restoreScreen(state) {
+            restoringScreen = true;
+            try {
+                const route = state?.ffScreen;
+                historyDepth = Number.isInteger(state?.ffDepth) ? state.ffDepth : 0;
+                if (route?.section === 'lessons' && Number.isInteger(route.detail) && lessons[route.detail]) openLesson(route.detail);
+                else if (route?.section === 'tests' && Number.isInteger(route.detail) && lessons[route.detail]) startQuiz(route.detail);
+                else if (route?.section === 'dialogues' && typeof route.detail === 'string' && dialogueScenarios.some(s => s.id === route.detail)) startDialogue(route.detail);
+                else showSection(route?.section && sections.includes(route.section) ? route.section : null);
+            } finally { restoringScreen = false; }
         }
 
         function make(tag, text, cls) {
@@ -1537,7 +1644,9 @@
             return copy;
         }
         function showQuizList() {
-            stopAudio();
+            enterScreen('tests');
+            $('tests-title').hidden = false;
+            $('test-intro').hidden = false;
             $('test-list').hidden = false;
             $('quiz').hidden = true;
             const list = $('test-list'); list.replaceChildren();
@@ -1550,7 +1659,9 @@
         }
         function startQuiz(id) {
             if (!Number.isInteger(id) || !lessons[id]) return;
-            showSection('tests');
+            enterScreen('tests', id);
+            $('tests-title').hidden = true;
+            $('test-intro').hidden = true;
             quiz = { id, index: 0, correct: 0, answered: false };
             $('test-list').hidden = true;
             $('quiz').hidden = false;
@@ -1628,7 +1739,6 @@
             if (quiz.index >= lessons[quiz.id].qs.length) completeQuiz();
             else renderQuestion();
         });
-        $('quiz-list').addEventListener('click', showQuizList);
         $('quiz-retry').addEventListener('click', () => { if (quiz) startQuiz(quiz.id); });
         $('reveal-word').addEventListener('click', () => {
             $('revealed-word').hidden = false;
@@ -2447,7 +2557,8 @@
         } catch (_) { dialogueStorage = false; }
 
         function showDialogueList() {
-            stopAudio();
+            enterScreen('dialogues');
+            $('dialogue-title').hidden = false;
             dialogueState = null;
             $('dialogue-selection').hidden = false;
             $('dialogue-play').hidden = true;
@@ -2469,7 +2580,8 @@
         function startDialogue(id) {
             const scene = dialogueScenarios.find(item => item.id === id);
             if (!scene) return;
-            stopAudio();
+            enterScreen('dialogues', id);
+            $('dialogue-title').hidden = true;
             dialogueState = { scene, index: 0, firstTry: 0, wrong: false, answered: false };
             dialogueTranslations = false;
             dialoguePronunciationVisible = true;
@@ -2670,12 +2782,18 @@
         $('dialogue-translate').addEventListener('click', () => {
             dialogueTranslations = !dialogueTranslations; updateDialogueTranslations();
         });
-        $('dialogue-back').addEventListener('click', showDialogueList);
-        $('dialogue-result-back').addEventListener('click', showDialogueList);
+        $('dialogue-result-back').addEventListener('click', navigateBack);
         $('dialogue-retry').addEventListener('click', () => {
             if (dialogueState) startDialogue(dialogueState.scene.id);
         });
-        showDialogueList();
+        $('screen-back').addEventListener('click', navigateBack);
+        try {
+            window.history.replaceState({ ffScreen: currentScreen, ffDepth: 0 }, '', window.location.href);
+            historyEnabled = true;
+            window.addEventListener('popstate', event => restoreScreen(event.state));
+        } catch (_) {}
+        try { tg?.BackButton?.onClick(navigateBack); } catch (_) {}
+        showSection(null);
 
     </script>
 
