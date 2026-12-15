@@ -232,8 +232,8 @@
         .dialogue-pick .dialogue-arrow { color: var(--wine); font-size: 20px; }
         .dialogue-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
         #dialogue-step { margin: 0; }
-        #dialogue-translate { margin: 0 !important; min-height: 39px; padding: 8px 11px; font-size: 12px; }
-        #dialogue-translate[aria-pressed="true"] { border-color: var(--wine); color: var(--wine); }
+        #dialogue-translate, #dialogue-pronunciation-toggle { margin: 0 !important; min-height: 39px; padding: 8px 11px; font-size: 12px; }
+        #dialogue-translate[aria-pressed="true"], #dialogue-pronunciation-toggle[aria-pressed="true"] { border-color: var(--wine); color: var(--wine); }
         #dialogue-chat { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
         .dialogue-bubble { align-self: flex-start; max-width: 91%; width: fit-content; min-width: 0;
             overflow-wrap: anywhere; border-radius: 14px 14px 14px 4px; background: #f1e4dc;
@@ -244,6 +244,7 @@
         .dialogue-self .dialogue-speaker { color: var(--navy); }
         .dialogue-fr { display: block; font-family: var(--serif); color: var(--navy);
             font-size: 19px; line-height: 1.35; margin: 5px 0; }
+        .dialogue-pronunciation { display: block; color: var(--wine); font-size: 13px; font-weight: 400; line-height: 1.4; margin-top: 4px; overflow-wrap: anywhere; }
         .dialogue-translation { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 5px; }
         .dialogue-audio { background: transparent; border: 0; text-decoration: underline; font-size: 12px;
             color: var(--wine); padding: 7px 0 2px; min-height: 32px; }
@@ -293,7 +294,7 @@
         <button type="button" class="secondary back" data-home>← К урокам</button>
         <h2 id="dialogue-title">Conversation · Диалоги</h2>
         <div id="dialogue-selection">
-            <p class="muted">Практикуйтесь в реальных ситуациях: слушайте реплики собеседника и выбирайте свой ответ. Переводы можно включить в любой момент.</p>
+            <p class="muted">Практикуйтесь в реальных ситуациях: слушайте реплики собеседника и выбирайте свой ответ. Переводы можно включить в любой момент. Русская транскрипция приблизительная: для точного произношения слушайте аудио.</p>
             <div class="dialogue-list" id="dialogue-list"></div>
             <p class="muted" id="dialogue-storage">Пройденные диалоги сохраняются на устройстве.</p>
         </div>
@@ -303,6 +304,7 @@
             <p id="dialogue-intro" class="muted"></p>
             <div class="dialogue-top">
                 <p id="dialogue-step" class="muted"></p>
+                <button type="button" id="dialogue-pronunciation-toggle" class="secondary" aria-pressed="true">Скрыть транскрипцию</button>
                 <button type="button" id="dialogue-translate" class="secondary" aria-pressed="false">Показать переводы</button>
             </div>
             <progress id="dialogue-progress" class="progress-bar" max="4" value="0" aria-label="Прогресс диалога"></progress>
@@ -2336,6 +2338,109 @@
         const DIALOGUE_KEY = 'francais-facile-dialogues-v1';
         let dialogueFinished = new Set(), dialogueStorage = true, dialogueState = null;
         let dialogueTranslations = false;
+        let dialoguePronunciationVisible = true;
+        const dialoguePronunciations = {
+  "Bonjour ! Vous désirez ?": "бонжур! ву дезире?",
+  "Un café, s’il vous plaît.": "эн кафе, силь ву плэ",
+  "Je m’appelle Sam.": "жё мапэль сам",
+  "Où est le métro ?": "у э лё метро?",
+  "Sur place ou à emporter ?": "сюр плас у а ампорте?",
+  "Sur place, s’il vous plaît.": "сюр плас, силь ву плэ",
+  "À emporter, s’il vous plaît.": "а ампорте, силь ву плэ",
+  "Je ne comprends pas.": "жё нё компран па",
+  "Vous désirez autre chose ?": "ву дезире отр шоз?",
+  "Oui, un croissant, s’il vous plaît.": "уи, эн круассан, силь ву плэ",
+  "Non, merci.": "нон, мерси",
+  "Je suis de Paris.": "жё сюи дё пари",
+  "Ça fait six euros. Vous payez comment ?": "са фэ сиз ёро. ву пэйе коман?",
+  "Par carte, s’il vous plaît.": "пар карт, силь ву плэ",
+  "En espèces.": "ан нэспэс",
+  "J’ai vingt ans.": "жэ вэн тан",
+  "Merci, bonne journée !": "мерси, бон журне!",
+  "Bonjour ! Je m’appelle Camille. Et vous ?": "бонжур! жё мапэль камий. э ву?",
+  "Je suis à Paris.": "жё сюи за пари",
+  "Comment allez-vous ?": "коман тале ву?",
+  "Très bien, merci.": "трэ бьен, мерси",
+  "Je ne parle pas français.": "жё нё парль па франсэ",
+  "Au revoir !": "о рёвуар!",
+  "Vous parlez français ?": "ву парле франсэ?",
+  "Oui, un peu.": "уи, эн пё",
+  "Non, pas du tout.": "нон, па дю ту",
+  "J’habite ici.": "жабит иси",
+  "Enchantée de faire votre connaissance !": "аншанте дё фэр вотр конэсанс!",
+  "Moi aussi !": "муа оси!",
+  "Combien ça coûte ?": "комбьен са кут?",
+  "À droite.": "а друат",
+  "Enchantée ! À bientôt !": "аншанте! а бьенто!",
+  "Bonjour, vous cherchez quelque chose ?": "бонжур, ву шерше кэлькё шоз?",
+  "Où est le métro, s’il vous plaît ?": "у э лё метро, силь ву плэ?",
+  "Je voudrais un café.": "жё вудрэ эн кафе",
+  "Quelle taille faites-vous ?": "кэль тай фэт ву?",
+  "Allez tout droit, puis tournez à gauche.": "але ту друа, пюи турне а гош",
+  "C’est loin ?": "сэ луэн?",
+  "C’est combien ?": "сэ комбьен?",
+  "Vous êtes prêt ?": "ву зэт прэ?",
+  "Non, c’est à cinq minutes à pied.": "нон, сэ та сэнк минют а пье",
+  "Merci beaucoup !": "мерси боку!",
+  "Je voudrais un croissant.": "жё вудрэ эн круассан",
+  "Je vous en prie !": "жё вуз ан при!",
+  "Bonne journée !": "бон журне!",
+  "Bonsoir !": "бонсуар!",
+  "Sur place.": "сюр плас",
+  "Bonjour, je peux vous aider ?": "бонжур, жё пё вуз эде?",
+  "Je cherche un pull.": "жё шерш эн пюль",
+  "Je voudrais une table.": "жё вудрэ юн табль",
+  "Je fais du M.": "жё фэ дю эм",
+  "C’est à gauche.": "сэ та гош",
+  "Vous voulez l’essayer ?": "ву вуле лесэйе?",
+  "Oui, s’il vous plaît.": "уи, силь ву плэ",
+  "Je ne suis pas français.": "жё нё сюи па франсэ",
+  "Il coûte vingt euros.": "иль кут вэн тёро",
+  "Je le prends.": "жё лё пран",
+  "Je ne le prends pas.": "жё нё лё пран па",
+  "Merci et à bientôt !": "мерси э а бьенто!",
+  "Bonsoir ! Vous avez une réservation ?": "бонсуар! вуз аве юн резервасьон?",
+  "Oui, j’ai une réservation.": "уи, жэ юн резервасьон",
+  "Non, je n’ai pas de réservation.": "нон, жё нэ па дё резервасьон",
+  "Je cherche la gare.": "жё шерш ла гар",
+  "À quel nom ?": "а кэль нон?",
+  "Au nom de Martin.": "о нон дё мартэн",
+  "À Paris.": "а пари",
+  "Pour une personne.": "пур юн пэрсон",
+  "Pour combien de nuits ?": "пур комбьен дё нюи?",
+  "Pour deux nuits.": "пур дё нюи",
+  "Pour une nuit.": "пур юн нюи",
+  "À deux heures.": "а дёз ёр",
+  "Voici votre clé. Bonne journée !": "вуаси вотр кле. бон журне!",
+  "Bonjour ! Vous allez où ?": "бонжур! вуз але у?",
+  "Un billet pour Lyon, s’il vous plaît.": "эн бийэ пур льон, силь ву плэ",
+  "Un billet pour Nice, s’il vous plaît.": "эн бийэ пур нис, силь ву плэ",
+  "Pour aujourd’hui ou demain ?": "пур ожурдюи у дёмэн?",
+  "Pour aujourd’hui.": "пур ожурдюи",
+  "Pour demain.": "пур дёмэн",
+  "Deux billets.": "дё бийэ",
+  "Le train de neuf heures ou de dix heures ?": "лё трэн дё нёв ёр у дё диз ёр?",
+  "Celui de neuf heures.": "сёлюи дё нёв ёр",
+  "Celui de dix heures.": "сёлюи дё диз ёр",
+  "Voilà votre billet. Bon voyage !": "вуала вотр бийэ. бон вуаяж!",
+  "Bonjour, qu’est-ce que vous voulez ?": "бонжур, кэскё ву вуле?",
+  "Une baguette, s’il vous plaît.": "юн багэт, силь ву плэ",
+  "Une chambre, s’il vous plaît.": "юн шамбр, силь ву плэ",
+  "Et avec ceci ?": "э авэк сёси?",
+  "Deux croissants, s’il vous plaît.": "дё круассан, силь ву плэ",
+  "Un croissant, s’il vous plaît.": "эн круассан, силь ву плэ",
+  "Ça fait quatre euros. Par carte ?": "са фэ катр ёро. пар карт?",
+  "En espèces, s’il vous plaît.": "ан нэспэс, силь ву плэ",
+  "Bonjour ! Qu’est-ce qui ne va pas ?": "бонжур! кэски нё ва па?",
+  "J’ai mal à la tête.": "жэ маль а ла тэт",
+  "J’ai faim.": "жэ фэн",
+  "Je suis en vacances.": "жё сюи зан ваканс",
+  "Vous avez besoin d’aide ?": "вуз аве бёзуэн дэд?",
+  "Je ne suis pas à Paris.": "жё нё сюи па за пари",
+  "Vous avez une question ?": "вуз аве юн кэстьон?",
+  "Où est la gare ?": "у э ла гар?",
+  "Voilà. Bonne journée !": "вуала. бон журне!"
+};
         try {
             const saved = JSON.parse(localStorage.getItem(DIALOGUE_KEY) || '[]');
             if (Array.isArray(saved)) dialogueFinished = new Set(saved.filter(id => dialogueScenarios.some(scene => scene.id === id)));
@@ -2367,6 +2472,7 @@
             stopAudio();
             dialogueState = { scene, index: 0, firstTry: 0, wrong: false, answered: false };
             dialogueTranslations = false;
+            dialoguePronunciationVisible = true;
             $('dialogue-selection').hidden = true;
             $('dialogue-play').hidden = false;
             $('dialogue-name').textContent = scene.icon + ' ' + scene.name + ' · ' + scene.fr;
@@ -2377,6 +2483,7 @@
             $('dialogue-progress').max = scene.turns.length;
             $('dialogue-progress').value = 0;
             updateDialogueTranslations();
+            updateDialoguePronunciation();
             renderDialogueTurn(false);
         }
         function updateDialogueTranslations() {
@@ -2385,6 +2492,21 @@
             $('dialogues').querySelectorAll('[data-dialogue-translation]').forEach(node => {
                 node.hidden = !dialogueTranslations;
             });
+        }
+        function updateDialoguePronunciation() {
+            $('dialogue-pronunciation-toggle').setAttribute('aria-pressed', String(dialoguePronunciationVisible));
+            $('dialogue-pronunciation-toggle').textContent = dialoguePronunciationVisible ? 'Скрыть транскрипцию' : 'Показать транскрипцию';
+            $('dialogues').querySelectorAll('[data-dialogue-pronunciation]').forEach(node => {
+                node.hidden = !dialoguePronunciationVisible;
+            });
+        }
+        function pronunciation(french) {
+            const value = dialoguePronunciations[french];
+            const node = make('span', value ? '[' + value + ']' : '', 'dialogue-pronunciation');
+            node.setAttribute('data-dialogue-pronunciation', '');
+            node.lang = 'ru';
+            node.hidden = !dialoguePronunciationVisible || !value;
+            return node;
         }
         function translation(text) {
             const node = make('span', text, 'dialogue-translation');
@@ -2474,7 +2596,7 @@
             const fr = make('span', french, 'dialogue-fr'); fr.lang = 'fr';
             const audioButton = button('🔊 Прослушать', 'dialogue-audio', () => speakDialogue(french));
             audioButton.setAttribute('aria-label', 'Прослушать реплику: ' + french);
-            bubble.append(make('span', speaker, 'dialogue-speaker'), fr, translation(russian), audioButton);
+            bubble.append(make('span', speaker, 'dialogue-speaker'), fr, pronunciation(french), translation(russian), audioButton);
             $('dialogue-chat').append(bubble);
             return bubble;
         }
@@ -2493,7 +2615,7 @@
             shuffle([correct, ...wrong]).forEach(pair => {
                 const option = button(undefined, 'option', () => answerDialogue(pair, option));
                 const text = make('span', pair[0]); text.lang = 'fr';
-                option.append(text, translation(pair[1])); options.append(option);
+                option.append(text, pronunciation(pair[0]), translation(pair[1])); options.append(option);
             });
             $('dialogue-task').focus({preventScroll:true});
             if (scroll) bubble.scrollIntoView({block:'nearest'});
@@ -2541,6 +2663,9 @@
                 finishDialogue();
                 dialogueState.answered = false;
             } else renderDialogueTurn(true);
+        });
+        $('dialogue-pronunciation-toggle').addEventListener('click', () => {
+            dialoguePronunciationVisible = !dialoguePronunciationVisible; updateDialoguePronunciation();
         });
         $('dialogue-translate').addEventListener('click', () => {
             dialogueTranslations = !dialogueTranslations; updateDialogueTranslations();
