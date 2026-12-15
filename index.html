@@ -258,6 +258,8 @@
         #dialogue-audio-note { margin: 5px 0; }
         #dialogue-audio-note:empty { display: none; }
 
+        .phrase-pronunciation { font-size: 13px; color: var(--wine); margin: 3px 0; }
+        .lesson-vocabulary-title { font-size: 18px; margin: 14px 0 8px; color: var(--navy); }
     </style>
 </head>
 
@@ -344,7 +346,7 @@
     <section id="dictionary" class="panel" aria-labelledby="dictionary-title" hidden>
         <button type="button" class="secondary back" data-home>← К урокам</button>
         <h2 id="dictionary-title">📖 Словарь</h2>
-        <p class="muted">Все 28 слов и фраз имеют французские аудиозаписи. Воспроизведение не зависит от голоса устройства.</p>
+        <p class="muted">Все 80 слов и фраз имеют французские аудиозаписи. Воспроизведение не зависит от голоса устройства.</p>
         <label for="dict-search">Поиск на французском или русском</label>
         <input id="dict-search" class="search" type="search" placeholder="Например, merci или спасибо" autocomplete="off">
         <p id="dict-count" class="muted" aria-live="polite"></p>
@@ -408,46 +410,25 @@
             <span class="lesson-icon" aria-hidden="true">👋</span>
             <span>
                 <span class="lesson-title">Урок 1. Приветствия</span>
-                <span class="lesson-description">5 фраз с переводом и озвучкой</span>
+                <span class="lesson-description">13 фраз с переводом и озвучкой</span>
                 <span class="lesson-status"></span>
             </span>
         </summary>
+        <h3 class="lesson-vocabulary-title">Слова и фразы · 13</h3>
         <ul class="phrase-list">
-            <li>
-                <div class="phrase-word" lang="fr">Bonjour</div>
-                <div class="phrase-translation">Здравствуйте / Добрый день</div>
-                <audio controls preload="none" aria-label="Произношение: Bonjour" src="audio/bonjour.mp3">
-                    <a href="audio/bonjour.mp3">Слушать Bonjour</a>
-                </audio>
-            </li>
-            <li>
-                <div class="phrase-word" lang="fr">Bonsoir</div>
-                <div class="phrase-translation">Добрый вечер</div>
-                <audio controls preload="none" aria-label="Произношение: Bonsoir" src="audio/bonsoir.mp3">
-                    <a href="audio/bonsoir.mp3">Слушать Bonsoir</a>
-                </audio>
-            </li>
-            <li>
-                <div class="phrase-word" lang="fr">Salut</div>
-                <div class="phrase-translation">Привет (неформально)</div>
-                <audio controls preload="none" aria-label="Произношение: Salut" src="audio/salut.mp3">
-                    <a href="audio/salut.mp3">Слушать Salut</a>
-                </audio>
-            </li>
-            <li>
-                <div class="phrase-word" lang="fr">Merci</div>
-                <div class="phrase-translation">Спасибо</div>
-                <audio controls preload="none" aria-label="Произношение: Merci" src="audio/merci.mp3">
-                    <a href="audio/merci.mp3">Слушать Merci</a>
-                </audio>
-            </li>
-            <li>
-                <div class="phrase-word" lang="fr">Au revoir</div>
-                <div class="phrase-translation">До свидания</div>
-                <audio controls preload="none" aria-label="Произношение: Au revoir" src="audio/au_revoir.mp3">
-                    <a href="audio/au_revoir.mp3">Слушать Au revoir</a>
-                </audio>
-            </li>
+            <li><div class="phrase-word" lang="fr">Bonjour</div><div class="phrase-pronunciation">[бонжур]</div><div class="phrase-translation">Здравствуйте / Добрый день</div><audio controls preload="none" aria-label="Произношение: Bonjour" src="audio/bonjour.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Bonsoir</div><div class="phrase-pronunciation">[бонсуар]</div><div class="phrase-translation">Добрый вечер</div><audio controls preload="none" aria-label="Произношение: Bonsoir" src="audio/bonsoir.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Salut</div><div class="phrase-pronunciation">[салю]</div><div class="phrase-translation">Привет (неформально)</div><audio controls preload="none" aria-label="Произношение: Salut" src="audio/salut.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Merci</div><div class="phrase-pronunciation">[мерси]</div><div class="phrase-translation">Спасибо</div><audio controls preload="none" aria-label="Произношение: Merci" src="audio/merci.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Au revoir</div><div class="phrase-pronunciation">[о рёвуар]</div><div class="phrase-translation">До свидания</div><audio controls preload="none" aria-label="Произношение: Au revoir" src="audio/au_revoir.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">S’il vous plaît</div><div class="phrase-pronunciation">[силь ву плэ]</div><div class="phrase-translation">Пожалуйста (просьба)</div><audio controls preload="none" aria-label="Произношение: S’il vous plaît" src="audio/vocab/extra_1_1.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Merci beaucoup</div><div class="phrase-pronunciation">[мерси боку]</div><div class="phrase-translation">Большое спасибо</div><audio controls preload="none" aria-label="Произношение: Merci beaucoup" src="audio/dialogues/metro_3_answer.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">De rien</div><div class="phrase-pronunciation">[дё рьен]</div><div class="phrase-translation">Не за что</div><audio controls preload="none" aria-label="Произношение: De rien" src="audio/vocab/extra_1_3.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Excusez-moi</div><div class="phrase-pronunciation">[экскюзе муа]</div><div class="phrase-translation">Извините</div><audio controls preload="none" aria-label="Произношение: Excusez-moi" src="audio/vocab/extra_1_4.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Bonne journée</div><div class="phrase-pronunciation">[бон журне]</div><div class="phrase-translation">Хорошего дня</div><audio controls preload="none" aria-label="Произношение: Bonne journée" src="audio/dialogues/metro_4_answer.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">À bientôt</div><div class="phrase-pronunciation">[а бьенто]</div><div class="phrase-translation">До скорого</div><audio controls preload="none" aria-label="Произношение: À bientôt" src="audio/vocab/extra_1_6.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Comment allez-vous ?</div><div class="phrase-pronunciation">[коман тале ву]</div><div class="phrase-translation">Как у вас дела?</div><audio controls preload="none" aria-label="Произношение: Comment allez-vous ?" src="audio/dialogues/meeting_2_reply.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Très bien, merci.</div><div class="phrase-pronunciation">[трэ бьен мерси]</div><div class="phrase-translation">Очень хорошо, спасибо</div><audio controls preload="none" aria-label="Произношение: Très bien, merci." src="audio/dialogues/meeting_2_answer.mp3"></audio></li>
         </ul>
         <button type="button" class="primary" data-quiz="0">🎧 Пройти тест</button>
     </details>
@@ -464,6 +445,24 @@
         <div class="lesson-note"><strong lang="fr">Il / elle</strong><p>Он / она.</p></div>
         <div class="lesson-note"><strong lang="fr">Nous / vous</strong><p>Мы / вы. Vous также означает вежливое «Вы».</p></div>
         <div class="lesson-note"><strong lang="fr">Ils / elles</strong><p>Они (мужская или смешанная группа / только женская группа).</p></div>
+        <h3 class="lesson-vocabulary-title">Слова и фразы · 15</h3>
+        <ul class="phrase-list">
+            <li><div class="phrase-word" lang="fr">Je</div><div class="phrase-pronunciation">[жё]</div><div class="phrase-translation">Я</div><audio controls preload="none" aria-label="Произношение: Je" src="audio/vocab/je.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Tu</div><div class="phrase-pronunciation">[тю]</div><div class="phrase-translation">Ты</div><audio controls preload="none" aria-label="Произношение: Tu" src="audio/vocab/tu.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Il</div><div class="phrase-pronunciation">[иль]</div><div class="phrase-translation">Он</div><audio controls preload="none" aria-label="Произношение: Il" src="audio/vocab/il.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Elle</div><div class="phrase-pronunciation">[эль]</div><div class="phrase-translation">Она</div><audio controls preload="none" aria-label="Произношение: Elle" src="audio/vocab/elle.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Nous</div><div class="phrase-pronunciation">[ну]</div><div class="phrase-translation">Мы</div><audio controls preload="none" aria-label="Произношение: Nous" src="audio/vocab/nous.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Vous</div><div class="phrase-pronunciation">[ву]</div><div class="phrase-translation">Вы</div><audio controls preload="none" aria-label="Произношение: Vous" src="audio/vocab/vous.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Ils</div><div class="phrase-pronunciation">[иль]</div><div class="phrase-translation">Они (м. р. или смешанная группа)</div><audio controls preload="none" aria-label="Произношение: Ils" src="audio/vocab/ils.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Elles</div><div class="phrase-pronunciation">[эль]</div><div class="phrase-translation">Они (ж. р.)</div><audio controls preload="none" aria-label="Произношение: Elles" src="audio/vocab/elles.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Moi</div><div class="phrase-pronunciation">[муа]</div><div class="phrase-translation">Я / меня (ударная форма)</div><audio controls preload="none" aria-label="Произношение: Moi" src="audio/vocab/extra_2_1.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Toi</div><div class="phrase-pronunciation">[туа]</div><div class="phrase-translation">Ты / тебя (ударная форма)</div><audio controls preload="none" aria-label="Произношение: Toi" src="audio/vocab/extra_2_2.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Lui</div><div class="phrase-pronunciation">[люи]</div><div class="phrase-translation">Он / ему (ударная форма)</div><audio controls preload="none" aria-label="Произношение: Lui" src="audio/vocab/extra_2_3.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Eux</div><div class="phrase-pronunciation">[ё]</div><div class="phrase-translation">Они (ударная форма, м. р.)</div><audio controls preload="none" aria-label="Произношение: Eux" src="audio/vocab/extra_2_4.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">On</div><div class="phrase-pronunciation">[он]</div><div class="phrase-translation">Мы / неопределённое лицо (разг.)</div><audio controls preload="none" aria-label="Произношение: On" src="audio/vocab/extra_2_5.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">C’est moi.</div><div class="phrase-pronunciation">[сэ муа]</div><div class="phrase-translation">Это я</div><audio controls preload="none" aria-label="Произношение: C’est moi." src="audio/vocab/extra_2_6.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Et vous ?</div><div class="phrase-pronunciation">[э ву]</div><div class="phrase-translation">А вы?</div><audio controls preload="none" aria-label="Произношение: Et vous ?" src="audio/vocab/extra_2_7.mp3"></audio></li>
+        </ul>
         <button type="button" class="primary" data-quiz="1">Пройти тест</button>
     </details>
 
@@ -482,6 +481,23 @@
         <div class="lesson-note"><strong lang="fr">Ils sont / elles sont</strong><p>Они есть.</p></div>
         <div class="lesson-note"><strong lang="fr">Je suis étudiant(e).</strong><p>Я студент(ка).</p></div>
         <div class="lesson-note"><strong lang="fr">Vous êtes prêt(e) ?</strong><p>Вы готовы?</p></div>
+        <h3 class="lesson-vocabulary-title">Слова и фразы · 14</h3>
+        <ul class="phrase-list">
+            <li><div class="phrase-word" lang="fr">Être</div><div class="phrase-pronunciation">[этр]</div><div class="phrase-translation">Быть</div><audio controls preload="none" aria-label="Произношение: Être" src="audio/vocab/etre.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Étudiant / étudiante</div><div class="phrase-pronunciation">[этюдьян / этюдьянт]</div><div class="phrase-translation">Студент / студентка</div><audio controls preload="none" aria-label="Произношение: Étudiant / étudiante" src="audio/vocab/etudiant_etudiante.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Prêt / prête</div><div class="phrase-pronunciation">[прэ / прэт]</div><div class="phrase-translation">Готов / готова</div><audio controls preload="none" aria-label="Произношение: Prêt / prête" src="audio/vocab/pret_prete.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Ici</div><div class="phrase-pronunciation">[иси]</div><div class="phrase-translation">Здесь</div><audio controls preload="none" aria-label="Произношение: Ici" src="audio/vocab/ici.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Là</div><div class="phrase-pronunciation">[ла]</div><div class="phrase-translation">Там</div><audio controls preload="none" aria-label="Произношение: Là" src="audio/vocab/la.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Je suis</div><div class="phrase-pronunciation">[жё сюи]</div><div class="phrase-translation">Я (есть)</div><audio controls preload="none" aria-label="Произношение: Je suis" src="audio/vocab/extra_3_1.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Tu es</div><div class="phrase-pronunciation">[тю э]</div><div class="phrase-translation">Ты (есть)</div><audio controls preload="none" aria-label="Произношение: Tu es" src="audio/vocab/extra_3_2.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Il est</div><div class="phrase-pronunciation">[иль э]</div><div class="phrase-translation">Он (есть)</div><audio controls preload="none" aria-label="Произношение: Il est" src="audio/vocab/extra_3_3.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Elle est</div><div class="phrase-pronunciation">[эль э]</div><div class="phrase-translation">Она (есть)</div><audio controls preload="none" aria-label="Произношение: Elle est" src="audio/vocab/extra_3_4.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Nous sommes</div><div class="phrase-pronunciation">[ну сом]</div><div class="phrase-translation">Мы (есть)</div><audio controls preload="none" aria-label="Произношение: Nous sommes" src="audio/vocab/extra_3_5.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Vous êtes</div><div class="phrase-pronunciation">[ву зэт]</div><div class="phrase-translation">Вы (есть)</div><audio controls preload="none" aria-label="Произношение: Vous êtes" src="audio/vocab/extra_3_6.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Ils sont</div><div class="phrase-pronunciation">[иль сон]</div><div class="phrase-translation">Они (есть, м. р.)</div><audio controls preload="none" aria-label="Произношение: Ils sont" src="audio/vocab/extra_3_7.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Elles sont</div><div class="phrase-pronunciation">[эль сон]</div><div class="phrase-translation">Они (есть, ж. р.)</div><audio controls preload="none" aria-label="Произношение: Elles sont" src="audio/vocab/extra_3_8.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Je suis à Paris.</div><div class="phrase-pronunciation">[жё сюи за пари]</div><div class="phrase-translation">Я в Париже</div><audio controls preload="none" aria-label="Произношение: Je suis à Paris." src="audio/vocab/extra_3_9.mp3"></audio></li>
+        </ul>
         <button type="button" class="primary" data-quiz="2">Пройти тест</button>
     </details>
 
@@ -500,6 +516,25 @@
         <div class="lesson-note"><strong lang="fr">Ils ont / elles ont</strong><p>У них есть.</p></div>
         <div class="lesson-note"><strong lang="fr">J’ai un livre.</strong><p>У меня есть книга.</p></div>
         <div class="lesson-note"><strong lang="fr">J’ai vingt ans.</strong><p>Мне двадцать лет. Возраст во французском выражается через avoir.</p></div>
+        <h3 class="lesson-vocabulary-title">Слова и фразы · 16</h3>
+        <ul class="phrase-list">
+            <li><div class="phrase-word" lang="fr">Avoir</div><div class="phrase-pronunciation">[авуар]</div><div class="phrase-translation">Иметь</div><audio controls preload="none" aria-label="Произношение: Avoir" src="audio/vocab/avoir.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Un livre</div><div class="phrase-pronunciation">[эн ливр]</div><div class="phrase-translation">Книга</div><audio controls preload="none" aria-label="Произношение: Un livre" src="audio/vocab/un_livre.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Un stylo</div><div class="phrase-pronunciation">[эн стило]</div><div class="phrase-translation">Ручка</div><audio controls preload="none" aria-label="Произношение: Un stylo" src="audio/vocab/un_stylo.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Un chien</div><div class="phrase-pronunciation">[эн шьен]</div><div class="phrase-translation">Собака</div><audio controls preload="none" aria-label="Произношение: Un chien" src="audio/vocab/un_chien.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Un chat</div><div class="phrase-pronunciation">[эн ша]</div><div class="phrase-translation">Кошка / кот</div><audio controls preload="none" aria-label="Произношение: Un chat" src="audio/vocab/un_chat.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Une question</div><div class="phrase-pronunciation">[юн кэстьон]</div><div class="phrase-translation">Вопрос</div><audio controls preload="none" aria-label="Произношение: Une question" src="audio/vocab/une_question.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">J’ai</div><div class="phrase-pronunciation">[жэ]</div><div class="phrase-translation">У меня есть</div><audio controls preload="none" aria-label="Произношение: J’ai" src="audio/vocab/extra_4_1.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Tu as</div><div class="phrase-pronunciation">[тю а]</div><div class="phrase-translation">У тебя есть</div><audio controls preload="none" aria-label="Произношение: Tu as" src="audio/vocab/extra_4_2.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Il a</div><div class="phrase-pronunciation">[иль а]</div><div class="phrase-translation">У него есть</div><audio controls preload="none" aria-label="Произношение: Il a" src="audio/vocab/extra_4_3.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Elle a</div><div class="phrase-pronunciation">[эль а]</div><div class="phrase-translation">У неё есть</div><audio controls preload="none" aria-label="Произношение: Elle a" src="audio/vocab/extra_4_4.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Nous avons</div><div class="phrase-pronunciation">[ну завон]</div><div class="phrase-translation">У нас есть</div><audio controls preload="none" aria-label="Произношение: Nous avons" src="audio/vocab/extra_4_5.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Vous avez</div><div class="phrase-pronunciation">[ву заве]</div><div class="phrase-translation">У вас есть</div><audio controls preload="none" aria-label="Произношение: Vous avez" src="audio/vocab/extra_4_6.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Ils ont</div><div class="phrase-pronunciation">[иль зон]</div><div class="phrase-translation">У них есть (м. р.)</div><audio controls preload="none" aria-label="Произношение: Ils ont" src="audio/vocab/extra_4_7.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Elles ont</div><div class="phrase-pronunciation">[эль зон]</div><div class="phrase-translation">У них есть (ж. р.)</div><audio controls preload="none" aria-label="Произношение: Elles ont" src="audio/vocab/extra_4_8.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">J’ai faim.</div><div class="phrase-pronunciation">[жэ фэн]</div><div class="phrase-translation">Я голоден / голодна</div><audio controls preload="none" aria-label="Произношение: J’ai faim." src="audio/vocab/extra_4_9.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">J’ai soif.</div><div class="phrase-pronunciation">[жэ суаф]</div><div class="phrase-translation">Я хочу пить</div><audio controls preload="none" aria-label="Произношение: J’ai soif." src="audio/vocab/extra_4_10.mp3"></audio></li>
+        </ul>
         <button type="button" class="primary" data-quiz="3">Пройти тест</button>
     </details>
 
@@ -516,6 +551,16 @@
         <div class="lesson-note"><strong lang="fr">Je ne parle pas.</strong><p>Я не говорю.</p></div>
         <div class="lesson-note"><strong lang="fr">Il n’est pas là.</strong><p>Его здесь нет. Перед гласной ne превращается в n’.</p></div>
         <div class="lesson-note"><strong lang="fr">Je n’ai pas de chat.</strong><p>У меня нет кошки. После отрицания неопределённые артикли часто заменяются на de.</p></div>
+        <h3 class="lesson-vocabulary-title">Слова и фразы · 7</h3>
+        <ul class="phrase-list">
+            <li><div class="phrase-word" lang="fr">Parler</div><div class="phrase-pronunciation">[парле]</div><div class="phrase-translation">Говорить</div><audio controls preload="none" aria-label="Произношение: Parler" src="audio/vocab/parler.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Je ne parle pas.</div><div class="phrase-pronunciation">[жё нё парль па]</div><div class="phrase-translation">Я не говорю</div><audio controls preload="none" aria-label="Произношение: Je ne parle pas." src="audio/vocab/extra_5_1.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Je ne comprends pas.</div><div class="phrase-pronunciation">[жё нё компран па]</div><div class="phrase-translation">Я не понимаю</div><audio controls preload="none" aria-label="Произношение: Je ne comprends pas." src="audio/vocab/extra_5_2.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Je ne sais pas.</div><div class="phrase-pronunciation">[жё нё сэ па]</div><div class="phrase-translation">Я не знаю</div><audio controls preload="none" aria-label="Произношение: Je ne sais pas." src="audio/vocab/extra_5_3.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Je n’ai pas de chat.</div><div class="phrase-pronunciation">[жё нэ па дё ша]</div><div class="phrase-translation">У меня нет кошки</div><audio controls preload="none" aria-label="Произношение: Je n’ai pas de chat." src="audio/vocab/extra_5_4.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Ce n’est pas loin.</div><div class="phrase-pronunciation">[сё нэ па луэн]</div><div class="phrase-translation">Это недалеко</div><audio controls preload="none" aria-label="Произношение: Ce n’est pas loin." src="audio/vocab/extra_5_5.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Pas maintenant</div><div class="phrase-pronunciation">[па мэнтнан]</div><div class="phrase-translation">Не сейчас</div><audio controls preload="none" aria-label="Произношение: Pas maintenant" src="audio/vocab/extra_5_6.mp3"></audio></li>
+        </ul>
         <button type="button" class="primary" data-quiz="4">Пройти тест</button>
     </details>
 
@@ -533,6 +578,30 @@
         <div class="lesson-note"><strong lang="fr">Les</strong><p>Определённый артикль множественного числа: les livres.</p></div>
         <div class="lesson-note"><strong lang="fr">Un / une</strong><p>Неопределённые артикли: un livre, une table.</p></div>
         <div class="lesson-note"><strong lang="fr">Des</strong><p>Неопределённый артикль во множественном числе: des livres.</p></div>
+        <div class="lesson-note"><strong lang="fr">Du / de la / de l’</strong><p>Частичные артикли для неопределённого количества: du pain, de la soupe, de l’eau.</p></div>
+        <h3 class="lesson-vocabulary-title">Слова и фразы · 20</h3>
+        <ul class="phrase-list">
+            <li><div class="phrase-word" lang="fr">Un livre</div><div class="phrase-pronunciation">[эн ливр]</div><div class="phrase-translation">Книга</div><audio controls preload="none" aria-label="Произношение: Un livre" src="audio/vocab/un_livre.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Un stylo</div><div class="phrase-pronunciation">[эн стило]</div><div class="phrase-translation">Ручка</div><audio controls preload="none" aria-label="Произношение: Un stylo" src="audio/vocab/un_stylo.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Un chien</div><div class="phrase-pronunciation">[эн шьен]</div><div class="phrase-translation">Собака</div><audio controls preload="none" aria-label="Произношение: Un chien" src="audio/vocab/un_chien.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Un chat</div><div class="phrase-pronunciation">[эн ша]</div><div class="phrase-translation">Кошка / кот</div><audio controls preload="none" aria-label="Произношение: Un chat" src="audio/vocab/un_chat.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Une question</div><div class="phrase-pronunciation">[юн кэстьон]</div><div class="phrase-translation">Вопрос</div><audio controls preload="none" aria-label="Произношение: Une question" src="audio/vocab/une_question.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Une table</div><div class="phrase-pronunciation">[юн табль]</div><div class="phrase-translation">Стол</div><audio controls preload="none" aria-label="Произношение: Une table" src="audio/vocab/une_table.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Une école</div><div class="phrase-pronunciation">[юн эколь]</div><div class="phrase-translation">Школа</div><audio controls preload="none" aria-label="Произношение: Une école" src="audio/vocab/une_ecole.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Un ami</div><div class="phrase-pronunciation">[эн нами]</div><div class="phrase-translation">Друг</div><audio controls preload="none" aria-label="Произношение: Un ami" src="audio/vocab/un_ami.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Un billet</div><div class="phrase-pronunciation">[эн бийэ]</div><div class="phrase-translation">Билет</div><audio controls preload="none" aria-label="Произношение: Un billet" src="audio/vocab/extra_6_1.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Une gare</div><div class="phrase-pronunciation">[юн гар]</div><div class="phrase-translation">Вокзал</div><audio controls preload="none" aria-label="Произношение: Une gare" src="audio/vocab/extra_6_2.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Un train</div><div class="phrase-pronunciation">[эн трэн]</div><div class="phrase-translation">Поезд</div><audio controls preload="none" aria-label="Произношение: Un train" src="audio/vocab/extra_6_3.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Une chambre</div><div class="phrase-pronunciation">[юн шамбр]</div><div class="phrase-translation">Комната / номер</div><audio controls preload="none" aria-label="Произношение: Une chambre" src="audio/vocab/extra_6_4.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Un hôtel</div><div class="phrase-pronunciation">[эн нотэль]</div><div class="phrase-translation">Отель</div><audio controls preload="none" aria-label="Произношение: Un hôtel" src="audio/vocab/extra_6_5.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Une clé</div><div class="phrase-pronunciation">[юн кле]</div><div class="phrase-translation">Ключ</div><audio controls preload="none" aria-label="Произношение: Une clé" src="audio/vocab/extra_6_6.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Une baguette</div><div class="phrase-pronunciation">[юн багэт]</div><div class="phrase-translation">Багет</div><audio controls preload="none" aria-label="Произношение: Une baguette" src="audio/vocab/extra_6_7.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Du pain</div><div class="phrase-pronunciation">[дю пэн]</div><div class="phrase-translation">Хлеб (некоторое количество)</div><audio controls preload="none" aria-label="Произношение: Du pain" src="audio/vocab/extra_6_8.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">De l’eau</div><div class="phrase-pronunciation">[дё ло]</div><div class="phrase-translation">Вода (некоторое количество)</div><audio controls preload="none" aria-label="Произношение: De l’eau" src="audio/vocab/extra_6_9.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Une pharmacie</div><div class="phrase-pronunciation">[юн фармаси]</div><div class="phrase-translation">Аптека</div><audio controls preload="none" aria-label="Произношение: Une pharmacie" src="audio/vocab/extra_6_10.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Une réservation</div><div class="phrase-pronunciation">[юн резервасьон]</div><div class="phrase-translation">Бронирование</div><audio controls preload="none" aria-label="Произношение: Une réservation" src="audio/vocab/extra_6_11.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Un médicament</div><div class="phrase-pronunciation">[эн медикаман]</div><div class="phrase-translation">Лекарство</div><audio controls preload="none" aria-label="Произношение: Un médicament" src="audio/vocab/extra_6_12.mp3"></audio></li>
+        </ul>
         <button type="button" class="primary" data-quiz="5">Пройти тест</button>
     </details>
     </section>
@@ -990,9 +1059,351 @@
     "Là",
     "Там",
     "vocab/la"
+  ],
+  [
+    "S’il vous plaît",
+    "Пожалуйста (просьба)",
+    "vocab/extra_1_1"
+  ],
+  [
+    "Merci beaucoup",
+    "Большое спасибо",
+    "dialogues/metro_3_answer"
+  ],
+  [
+    "De rien",
+    "Не за что",
+    "vocab/extra_1_3"
+  ],
+  [
+    "Excusez-moi",
+    "Извините",
+    "vocab/extra_1_4"
+  ],
+  [
+    "Bonne journée",
+    "Хорошего дня",
+    "dialogues/metro_4_answer"
+  ],
+  [
+    "À bientôt",
+    "До скорого",
+    "vocab/extra_1_6"
+  ],
+  [
+    "Comment allez-vous ?",
+    "Как у вас дела?",
+    "dialogues/meeting_2_reply"
+  ],
+  [
+    "Très bien, merci.",
+    "Очень хорошо, спасибо",
+    "dialogues/meeting_2_answer"
+  ],
+  [
+    "Moi",
+    "Я / меня (ударная форма)",
+    "vocab/extra_2_1"
+  ],
+  [
+    "Toi",
+    "Ты / тебя (ударная форма)",
+    "vocab/extra_2_2"
+  ],
+  [
+    "Lui",
+    "Он / ему (ударная форма)",
+    "vocab/extra_2_3"
+  ],
+  [
+    "Eux",
+    "Они (ударная форма, м. р.)",
+    "vocab/extra_2_4"
+  ],
+  [
+    "On",
+    "Мы / неопределённое лицо (разг.)",
+    "vocab/extra_2_5"
+  ],
+  [
+    "C’est moi.",
+    "Это я",
+    "vocab/extra_2_6"
+  ],
+  [
+    "Et vous ?",
+    "А вы?",
+    "vocab/extra_2_7"
+  ],
+  [
+    "Je suis",
+    "Я (есть)",
+    "vocab/extra_3_1"
+  ],
+  [
+    "Tu es",
+    "Ты (есть)",
+    "vocab/extra_3_2"
+  ],
+  [
+    "Il est",
+    "Он (есть)",
+    "vocab/extra_3_3"
+  ],
+  [
+    "Elle est",
+    "Она (есть)",
+    "vocab/extra_3_4"
+  ],
+  [
+    "Nous sommes",
+    "Мы (есть)",
+    "vocab/extra_3_5"
+  ],
+  [
+    "Vous êtes",
+    "Вы (есть)",
+    "vocab/extra_3_6"
+  ],
+  [
+    "Ils sont",
+    "Они (есть, м. р.)",
+    "vocab/extra_3_7"
+  ],
+  [
+    "Elles sont",
+    "Они (есть, ж. р.)",
+    "vocab/extra_3_8"
+  ],
+  [
+    "Je suis à Paris.",
+    "Я в Париже",
+    "vocab/extra_3_9"
+  ],
+  [
+    "J’ai",
+    "У меня есть",
+    "vocab/extra_4_1"
+  ],
+  [
+    "Tu as",
+    "У тебя есть",
+    "vocab/extra_4_2"
+  ],
+  [
+    "Il a",
+    "У него есть",
+    "vocab/extra_4_3"
+  ],
+  [
+    "Elle a",
+    "У неё есть",
+    "vocab/extra_4_4"
+  ],
+  [
+    "Nous avons",
+    "У нас есть",
+    "vocab/extra_4_5"
+  ],
+  [
+    "Vous avez",
+    "У вас есть",
+    "vocab/extra_4_6"
+  ],
+  [
+    "Ils ont",
+    "У них есть (м. р.)",
+    "vocab/extra_4_7"
+  ],
+  [
+    "Elles ont",
+    "У них есть (ж. р.)",
+    "vocab/extra_4_8"
+  ],
+  [
+    "J’ai faim.",
+    "Я голоден / голодна",
+    "vocab/extra_4_9"
+  ],
+  [
+    "J’ai soif.",
+    "Я хочу пить",
+    "vocab/extra_4_10"
+  ],
+  [
+    "Je ne parle pas.",
+    "Я не говорю",
+    "vocab/extra_5_1"
+  ],
+  [
+    "Je ne comprends pas.",
+    "Я не понимаю",
+    "vocab/extra_5_2"
+  ],
+  [
+    "Je ne sais pas.",
+    "Я не знаю",
+    "vocab/extra_5_3"
+  ],
+  [
+    "Je n’ai pas de chat.",
+    "У меня нет кошки",
+    "vocab/extra_5_4"
+  ],
+  [
+    "Ce n’est pas loin.",
+    "Это недалеко",
+    "vocab/extra_5_5"
+  ],
+  [
+    "Pas maintenant",
+    "Не сейчас",
+    "vocab/extra_5_6"
+  ],
+  [
+    "Un billet",
+    "Билет",
+    "vocab/extra_6_1"
+  ],
+  [
+    "Une gare",
+    "Вокзал",
+    "vocab/extra_6_2"
+  ],
+  [
+    "Un train",
+    "Поезд",
+    "vocab/extra_6_3"
+  ],
+  [
+    "Une chambre",
+    "Комната / номер",
+    "vocab/extra_6_4"
+  ],
+  [
+    "Un hôtel",
+    "Отель",
+    "vocab/extra_6_5"
+  ],
+  [
+    "Une clé",
+    "Ключ",
+    "vocab/extra_6_6"
+  ],
+  [
+    "Une baguette",
+    "Багет",
+    "vocab/extra_6_7"
+  ],
+  [
+    "Du pain",
+    "Хлеб (некоторое количество)",
+    "vocab/extra_6_8"
+  ],
+  [
+    "De l’eau",
+    "Вода (некоторое количество)",
+    "vocab/extra_6_9"
+  ],
+  [
+    "Une pharmacie",
+    "Аптека",
+    "vocab/extra_6_10"
+  ],
+  [
+    "Une réservation",
+    "Бронирование",
+    "vocab/extra_6_11"
+  ],
+  [
+    "Un médicament",
+    "Лекарство",
+    "vocab/extra_6_12"
   ]
 ];
 
+        const reviewPronunciations = {
+  "Bonjour": "бонжур",
+  "Bonsoir": "бонсуар",
+  "Salut": "салю",
+  "Merci": "мерси",
+  "Au revoir": "о рёвуар",
+  "Je": "жё",
+  "Tu": "тю",
+  "Il": "иль",
+  "Elle": "эль",
+  "Nous": "ну",
+  "Vous": "ву",
+  "Ils": "иль",
+  "Elles": "эль",
+  "Être": "этр",
+  "Avoir": "авуар",
+  "Un livre": "эн ливр",
+  "Un stylo": "эн стило",
+  "Un chien": "эн шьен",
+  "Un chat": "эн ша",
+  "Une question": "юн кэстьон",
+  "Une table": "юн табль",
+  "Une école": "юн эколь",
+  "Un ami": "эн нами",
+  "Étudiant / étudiante": "этюдьян / этюдьянт",
+  "Prêt / prête": "прэ / прэт",
+  "Parler": "парле",
+  "Ici": "иси",
+  "Là": "ла",
+  "S’il vous plaît": "силь ву плэ",
+  "Merci beaucoup": "мерси боку",
+  "De rien": "дё рьен",
+  "Excusez-moi": "экскюзе муа",
+  "Bonne journée": "бон журне",
+  "À bientôt": "а бьенто",
+  "Comment allez-vous ?": "коман тале ву",
+  "Très bien, merci.": "трэ бьен мерси",
+  "Moi": "муа",
+  "Toi": "туа",
+  "Lui": "люи",
+  "Eux": "ё",
+  "On": "он",
+  "C’est moi.": "сэ муа",
+  "Et vous ?": "э ву",
+  "Je suis": "жё сюи",
+  "Tu es": "тю э",
+  "Il est": "иль э",
+  "Elle est": "эль э",
+  "Nous sommes": "ну сом",
+  "Vous êtes": "ву зэт",
+  "Ils sont": "иль сон",
+  "Elles sont": "эль сон",
+  "Je suis à Paris.": "жё сюи за пари",
+  "J’ai": "жэ",
+  "Tu as": "тю а",
+  "Il a": "иль а",
+  "Elle a": "эль а",
+  "Nous avons": "ну завон",
+  "Vous avez": "ву заве",
+  "Ils ont": "иль зон",
+  "Elles ont": "эль зон",
+  "J’ai faim.": "жэ фэн",
+  "J’ai soif.": "жэ суаф",
+  "Je ne parle pas.": "жё нё парль па",
+  "Je ne comprends pas.": "жё нё компран па",
+  "Je ne sais pas.": "жё нё сэ па",
+  "Je n’ai pas de chat.": "жё нэ па дё ша",
+  "Ce n’est pas loin.": "сё нэ па луэн",
+  "Pas maintenant": "па мэнтнан",
+  "Un billet": "эн бийэ",
+  "Une gare": "юн гар",
+  "Un train": "эн трэн",
+  "Une chambre": "юн шамбр",
+  "Un hôtel": "эн нотэль",
+  "Une clé": "юн кле",
+  "Une baguette": "юн багэт",
+  "Du pain": "дю пэн",
+  "De l’eau": "дё ло",
+  "Une pharmacie": "юн фармаси",
+  "Une réservation": "юн резервасьон",
+  "Un médicament": "эн медикаман"
+};
         const $ = id => document.getElementById(id);
         const tg = window.Telegram?.WebApp;
         try { tg?.ready(); tg?.expand(); } catch (_) {}
@@ -1099,7 +1510,7 @@
             matches.forEach(([fr, ru, clip]) => {
                 const li = make('li', undefined, 'dict-entry');
                 const word = make('div', fr, 'phrase-word'); word.lang = 'fr';
-                li.append(word, make('div', ru, 'phrase-translation'));
+                li.append(word, make('div', '[' + reviewPronunciations[fr] + ']', 'phrase-pronunciation'), make('div', ru, 'phrase-translation'));
                 if (clip) {
                     const audio = make('audio');
                     audio.controls = true; audio.preload = 'none';
@@ -1251,36 +1662,6 @@
         renderProgress();
 
         // Spaced repetition: independent of quiz scores.
-        const reviewPronunciations = {
-  "Bonjour": "бонжур",
-  "Bonsoir": "бонсуар",
-  "Salut": "салю",
-  "Merci": "мерси",
-  "Au revoir": "о рёвуар",
-  "Je": "жё",
-  "Tu": "тю",
-  "Il": "иль",
-  "Elle": "эль",
-  "Nous": "ну",
-  "Vous": "ву",
-  "Ils": "иль",
-  "Elles": "эль",
-  "Être": "этр",
-  "Avoir": "авуар",
-  "Un livre": "эн ливр",
-  "Un stylo": "эн стило",
-  "Un chien": "эн шьен",
-  "Un chat": "эн ша",
-  "Une question": "юн кэстьон",
-  "Une table": "юн табль",
-  "Une école": "юн эколь",
-  "Un ami": "эн нами",
-  "Étudiant / étudiante": "этюдьян / этюдьянт",
-  "Prêt / prête": "прэ / прэт",
-  "Parler": "парле",
-  "Ici": "иси",
-  "Là": "ла"
-};
         const REVIEW_KEY = 'francais-facile-review-v1';
         const reviewIntervals = [600000,86400000,259200000,604800000,1209600000,2592000000];
         let reviewData = {}, reviewStorage = true, reviewCurrent = null, reviewAudio = null;
@@ -1690,6 +2071,266 @@
         ]
       ]
     ]
+  },
+  {
+    "id": "hotel",
+    "name": "В отеле",
+    "fr": "À l’hôtel",
+    "icon": "🏨",
+    "partner": "Администратор",
+    "intro": "Вы приехали в гостиницу. У вас забронирован номер на две ночи.",
+    "closing": [
+      "Voici votre clé. Bonne journée !",
+      "Вот ваш ключ. Хорошего дня!"
+    ],
+    "turns": [
+      [
+        "Bonsoir ! Vous avez une réservation ?",
+        "Добрый вечер! У вас есть бронь?",
+        "Подтвердите, что у вас есть бронь.",
+        [
+          "Oui, j’ai une réservation.",
+          "Да, у меня есть бронь."
+        ],
+        [
+          "Non, je n’ai pas de réservation.",
+          "Нет, у меня нет брони."
+        ],
+        [
+          "Je cherche la gare.",
+          "Я ищу вокзал."
+        ]
+      ],
+      [
+        "À quel nom ?",
+        "На какое имя?",
+        "Назовите фамилию Martin.",
+        [
+          "Au nom de Martin.",
+          "На имя Мартен."
+        ],
+        [
+          "À Paris.",
+          "В Париже."
+        ],
+        [
+          "Pour une personne.",
+          "На одного человека."
+        ]
+      ],
+      [
+        "Pour combien de nuits ?",
+        "На сколько ночей?",
+        "Ответьте, что на две ночи.",
+        [
+          "Pour deux nuits.",
+          "На две ночи."
+        ],
+        [
+          "Pour une nuit.",
+          "На одну ночь."
+        ],
+        [
+          "À deux heures.",
+          "В два часа."
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "train",
+    "name": "На вокзале",
+    "fr": "À la gare",
+    "icon": "🚆",
+    "partner": "Кассир",
+    "intro": "Купите билет до Лиона на поезд сегодня утром.",
+    "closing": [
+      "Voilà votre billet. Bon voyage !",
+      "Вот ваш билет. Хорошей поездки!"
+    ],
+    "turns": [
+      [
+        "Bonjour ! Vous allez où ?",
+        "Здравствуйте! Куда вы едете?",
+        "Скажите, что хотите билет до Лиона.",
+        [
+          "Un billet pour Lyon, s’il vous plaît.",
+          "Билет до Лиона, пожалуйста."
+        ],
+        [
+          "Un billet pour Nice, s’il vous plaît.",
+          "Билет до Ниццы, пожалуйста."
+        ],
+        [
+          "Je voudrais un café.",
+          "Я хотел бы кофе."
+        ]
+      ],
+      [
+        "Pour aujourd’hui ou demain ?",
+        "На сегодня или завтра?",
+        "Выберите сегодня.",
+        [
+          "Pour aujourd’hui.",
+          "На сегодня."
+        ],
+        [
+          "Pour demain.",
+          "На завтра."
+        ],
+        [
+          "Deux billets.",
+          "Два билета."
+        ]
+      ],
+      [
+        "Le train de neuf heures ou de dix heures ?",
+        "Поезд в девять или в десять часов?",
+        "Выберите поезд в девять часов.",
+        [
+          "Celui de neuf heures.",
+          "Тот, который в девять часов."
+        ],
+        [
+          "Celui de dix heures.",
+          "Тот, который в десять часов."
+        ],
+        [
+          "Je ne comprends pas.",
+          "Я не понимаю."
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "bakery",
+    "name": "В пекарне",
+    "fr": "À la boulangerie",
+    "icon": "🥖",
+    "partner": "Продавец",
+    "intro": "Купите свежий багет, два круассана и расплатитесь наличными.",
+    "closing": [
+      "Merci beaucoup !",
+      "Большое спасибо!"
+    ],
+    "turns": [
+      [
+        "Bonjour, qu’est-ce que vous voulez ?",
+        "Здравствуйте, что вы хотите?",
+        "Попросите багет.",
+        [
+          "Une baguette, s’il vous plaît.",
+          "Багет, пожалуйста."
+        ],
+        [
+          "Un café, s’il vous plaît.",
+          "Кофе, пожалуйста."
+        ],
+        [
+          "Une chambre, s’il vous plaît.",
+          "Комнату, пожалуйста."
+        ]
+      ],
+      [
+        "Et avec ceci ?",
+        "Что-нибудь ещё?",
+        "Попросите два круассана.",
+        [
+          "Deux croissants, s’il vous plaît.",
+          "Два круассана, пожалуйста."
+        ],
+        [
+          "Un croissant, s’il vous plaît.",
+          "Один круассан, пожалуйста."
+        ],
+        [
+          "Non, merci.",
+          "Нет, спасибо."
+        ]
+      ],
+      [
+        "Ça fait quatre euros. Par carte ?",
+        "Четыре евро. Картой?",
+        "Скажите, что оплатите наличными.",
+        [
+          "En espèces, s’il vous plaît.",
+          "Наличными, пожалуйста."
+        ],
+        [
+          "Par carte, s’il vous plaît.",
+          "Картой, пожалуйста."
+        ],
+        [
+          "Je suis à Paris.",
+          "Я в Париже."
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "pharmacy",
+    "name": "В аптеке",
+    "fr": "À la pharmacie",
+    "icon": "💊",
+    "partner": "Фармацевт",
+    "intro": "Обычная языковая ситуация: скажите, что болит голова, попросите помочь и уточните цену.",
+    "closing": [
+      "Voilà. Bonne journée !",
+      "Вот, пожалуйста. Хорошего дня!"
+    ],
+    "turns": [
+      [
+        "Bonjour ! Qu’est-ce qui ne va pas ?",
+        "Здравствуйте! Что случилось?",
+        "Скажите, что у вас болит голова.",
+        [
+          "J’ai mal à la tête.",
+          "У меня болит голова."
+        ],
+        [
+          "J’ai faim.",
+          "Я голоден / голодна."
+        ],
+        [
+          "Je suis en vacances.",
+          "Я в отпуске."
+        ]
+      ],
+      [
+        "Vous avez besoin d’aide ?",
+        "Вам нужна помощь?",
+        "Попросите помочь.",
+        [
+          "Oui, s’il vous plaît.",
+          "Да, пожалуйста."
+        ],
+        [
+          "Non, merci.",
+          "Нет, спасибо."
+        ],
+        [
+          "Je ne suis pas à Paris.",
+          "Я не в Париже."
+        ]
+      ],
+      [
+        "Vous avez une question ?",
+        "У вас есть вопрос?",
+        "Спросите, сколько это стоит.",
+        [
+          "Combien ça coûte ?",
+          "Сколько это стоит?"
+        ],
+        [
+          "Où est la gare ?",
+          "Где вокзал?"
+        ],
+        [
+          "Comment allez-vous ?",
+          "Как у вас дела?"
+        ]
+      ]
+    ]
   }
 ];
         const DIALOGUE_KEY = 'francais-facile-dialogues-v1';
@@ -1786,7 +2427,33 @@
   "Oui, s’il vous plaît.": "audio/dialogues/shop_3_answer.mp3",
   "Il coûte vingt euros.": "audio/dialogues/shop_4_reply.mp3",
   "Je le prends.": "audio/dialogues/shop_4_answer.mp3",
-  "Merci et à bientôt !": "audio/dialogues/shop_closing.mp3"
+  "Merci et à bientôt !": "audio/dialogues/shop_closing.mp3",
+  "Bonsoir ! Vous avez une réservation ?": "audio/dialogues/hotel_1_reply.mp3",
+  "Oui, j’ai une réservation.": "audio/dialogues/hotel_1_answer.mp3",
+  "À quel nom ?": "audio/dialogues/hotel_2_reply.mp3",
+  "Au nom de Martin.": "audio/dialogues/hotel_2_answer.mp3",
+  "Pour combien de nuits ?": "audio/dialogues/hotel_3_reply.mp3",
+  "Pour deux nuits.": "audio/dialogues/hotel_3_answer.mp3",
+  "Voici votre clé. Bonne journée !": "audio/dialogues/hotel_closing.mp3",
+  "Bonjour ! Vous allez où ?": "audio/dialogues/train_1_reply.mp3",
+  "Un billet pour Lyon, s’il vous plaît.": "audio/dialogues/train_1_answer.mp3",
+  "Pour aujourd’hui ou demain ?": "audio/dialogues/train_2_reply.mp3",
+  "Pour aujourd’hui.": "audio/dialogues/train_2_answer.mp3",
+  "Le train de neuf heures ou de dix heures ?": "audio/dialogues/train_3_reply.mp3",
+  "Celui de neuf heures.": "audio/dialogues/train_3_answer.mp3",
+  "Voilà votre billet. Bon voyage !": "audio/dialogues/train_closing.mp3",
+  "Bonjour, qu’est-ce que vous voulez ?": "audio/dialogues/bakery_1_reply.mp3",
+  "Une baguette, s’il vous plaît.": "audio/dialogues/bakery_1_answer.mp3",
+  "Et avec ceci ?": "audio/dialogues/bakery_2_reply.mp3",
+  "Deux croissants, s’il vous plaît.": "audio/dialogues/bakery_2_answer.mp3",
+  "Ça fait quatre euros. Par carte ?": "audio/dialogues/bakery_3_reply.mp3",
+  "En espèces, s’il vous plaît.": "audio/dialogues/bakery_3_answer.mp3",
+  "Bonjour ! Qu’est-ce qui ne va pas ?": "audio/dialogues/pharmacy_1_reply.mp3",
+  "J’ai mal à la tête.": "audio/dialogues/pharmacy_1_answer.mp3",
+  "Vous avez besoin d’aide ?": "audio/dialogues/pharmacy_2_reply.mp3",
+  "Vous avez une question ?": "audio/dialogues/pharmacy_3_reply.mp3",
+  "Combien ça coûte ?": "audio/dialogues/pharmacy_3_answer.mp3",
+  "Voilà. Bonne journée !": "audio/dialogues/pharmacy_closing.mp3"
 };
         function speakDialogue(text) {
             stopAudio();
