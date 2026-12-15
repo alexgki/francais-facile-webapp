@@ -291,6 +291,32 @@
             .screen-brand .flag { display: none; }
             .screen-button { padding: 7px; }
         }
+        .menu-builder { grid-column: 1 / -1; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; padding: 14px 16px; }
+        .menu-builder > span { width: 44px; height: 44px; font-size: 23px; flex-shrink: 0; }
+        .menu-builder strong { display: block; font-size: 16px; }
+        .menu-builder small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+        .menu-builder b { margin-left: auto; font-size: 25px; color: var(--wine); font-weight: 400; }
+        #builder-name { margin-top: 0; font-size: 25px; }
+        .builder-prompt { border: 1px solid var(--line); background: #f7ede1; border-radius: 12px; padding: 12px; margin: 15px 0; }
+        .builder-label { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+        #builder-russian { font-size: 23px; margin: 6px 0 0; }
+        .builder-row-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+        .builder-tiles { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 7px; padding: 10px 0; }
+        .builder-picked { background: #fbf3e8; border: 1px dashed #c8b49b; border-radius: 12px; min-height: 84px; padding: 10px; }
+        .builder-tile { background: var(--card); border: 1px solid #c8b49b; border-radius: 9px; color: var(--navy); font-size: 17px; font-family: var(--serif); min-height: 44px; padding: 8px 11px; max-width: 100%; overflow-wrap: anywhere; }
+        .builder-tile:hover:not(:disabled) { border-color: var(--wine); }
+        .builder-picked .builder-tile { background: var(--navy); border-color: var(--navy); color: var(--card); }
+        .builder-bank .builder-tile:disabled { opacity: .30; cursor: default; }
+        .builder-placeholder { color: var(--muted); font-size: 13px; align-self: center; }
+        .builder-instruction { margin: 6px 0 16px; font-size: 12px; }
+        .builder-actions button { min-width: 0; }
+        .builder-actions .primary:disabled, .builder-actions .secondary:disabled { opacity: .45; cursor: default; }
+        .builder-feedback { color: var(--wine); font-weight: 650; min-height: 22px; }
+        .builder-answer { background: #e9f0e9; border: 1px solid #aac2ad; padding: 14px; border-radius: 14px; margin-top: 12px; }
+        .builder-answer .phrase-word { margin-top: 6px; overflow-wrap: anywhere; }
+        #builder-next { width: 100%; }
+        #builder-result { text-align: center; }
+        #builder-audio-status:empty { display: none; }
     </style>
 </head>
 
@@ -314,6 +340,7 @@
     <h2 class="home-title" id="home-title">Куда отправимся сегодня?</h2>
     <nav class="menu" id="home-menu" aria-label="Главное меню">
         <button type="button" class="menu-item menu-lessons" data-section="lessons"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><div><strong>Мои уроки</strong><small>6 уроков · Français A1</small></div><b aria-hidden="true">›</b></button>
+        <button type="button" class="menu-item menu-builder" data-section="builder"><span aria-hidden="true">🧩</span><div><strong>Конструктор фраз</strong><small>24 упражнения · Соберите предложение</small></div><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item" data-section="dictionary"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span>Словарь</button>
         <button type="button" class="menu-item" data-section="tests"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4h4v5h-4a2 2 0 0 0 0 4h4v5h-5v-4h-5v4H4v-5h4a2 2 0 0 0 0-4H4V7h4z"/></svg></span>Тесты</button>
         <button type="button" class="menu-item" data-section="progress"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-6M12 17V4M18 17V8"/><path d="M5 10l6-6m1 0h3m-3 0v3" opacity=".6"/></svg></span>Мой прогресс</button>
@@ -326,6 +353,51 @@
         <div class="screen-brand"><span class="flag" aria-hidden="true"></span><span lang="fr">Français <em>Facile</em></span></div>
         <button type="button" class="screen-button screen-home-button" data-home aria-label="Главное меню">⌂ <span>Меню</span></button>
     </nav>
+
+    <section id="builder" class="panel" aria-labelledby="builder-title" hidden>
+        <h2 id="builder-title">🧩 Конструктор фраз</h2>
+        <div id="builder-selection">
+            <p class="muted">Собирайте французское предложение из перемешанных слов. Лишние слова оставляйте в банке. После проверки послушайте правильную фразу.</p>
+            <div class="dialogue-list" id="builder-list"></div>
+            <p class="muted" id="builder-overall" role="status"></p>
+        </div>
+        <div id="builder-play" hidden>
+            <h3 id="builder-name"></h3>
+            <p id="builder-step" class="muted"></p>
+            <progress id="builder-progress" class="progress-bar" max="8" value="0" aria-label="Прогресс темы"></progress>
+            <div id="builder-exercise">
+                <div class="builder-prompt"><span class="builder-label">Переведите на французский</span><h3 id="builder-russian" tabindex="-1"></h3></div>
+                <div class="builder-row-title"><strong>Ваше предложение</strong><span id="builder-slots" class="muted" role="status"></span></div>
+                <div id="builder-picked" class="builder-tiles builder-picked" aria-label="Составленное предложение"></div>
+                <p class="muted builder-instruction">Нажмите на выбранное слово, чтобы вернуть его в банк.</p>
+                <strong class="builder-label">Банк слов</strong>
+                <div id="builder-bank" class="builder-tiles builder-bank" aria-label="Перемешанные слова"></div>
+                <div class="row-actions builder-actions">
+                    <button id="builder-clear" type="button" class="secondary">Очистить</button>
+                    <button id="builder-hint" type="button" class="secondary">💡 Подсказка</button>
+                    <button id="builder-check" type="button" class="primary" disabled>Проверить</button>
+                </div>
+                <p class="builder-feedback" id="builder-feedback" role="status"></p>
+                <div id="builder-answer" class="builder-answer" hidden>
+                    <span class="builder-label">Правильная фраза</span>
+                    <div class="phrase-word" id="builder-french" lang="fr"></div>
+                    <div class="phrase-pronunciation" id="builder-pronunciation"></div>
+                    <button type="button" id="builder-audio" class="secondary">🔊 Прослушать</button>
+                    <audio id="builder-player" preload="none" hidden></audio>
+                    <p class="muted" id="builder-audio-status" role="status"></p>
+                    <button id="builder-next" type="button" class="primary">Следующая фраза →</button>
+                </div>
+            </div>
+            <div id="builder-result" class="builder-answer" hidden>
+                <h3 lang="fr">Bravo !</h3>
+                <p id="builder-summary" tabindex="-1"></p>
+                <div class="row-actions">
+                    <button type="button" id="builder-retry" class="primary">Повторить тему</button>
+                    <button type="button" id="builder-other" class="secondary">Все темы</button>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <section id="dialogues" class="panel" aria-labelledby="dialogue-title" hidden>
         
@@ -432,6 +504,7 @@
         <progress id="overall-progress" max="6" value="0" class="progress-bar" aria-label="Пройденные уроки"></progress>
         <p id="progress-summary" class="muted"></p>
         <div id="progress-list"></div>
+        <div class="progress-row"><strong>Конструктор фраз</strong><div id="builder-progress-total" class="muted"></div><button type="button" class="secondary" data-section="builder">Собирать фразы</button></div>
         <p id="storage-note" class="muted">Лучшие результаты сохраняются в этом браузере или приложении на устройстве.</p>
     </section>
 
@@ -1463,7 +1536,7 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['lessons', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
+        const sections = ['lessons', 'builder', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
         const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":13},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":15},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":14},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":16},{"icon":"🚫","desc":"Ne… pas","count":7},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":20}];
         let currentScreen = { section: null, detail: null };
         let historyDepth = 0, restoringScreen = false, historyEnabled = false;
@@ -1502,10 +1575,11 @@
         function showSection(name) {
             if (name && !sections.includes(name)) return;
             if (name === 'lessons') return showLessonList();
+            if (name === 'builder') return showBuilderList();
             if (name === 'tests') return showQuizList();
             if (name === 'dialogues') return showDialogueList();
             enterScreen(name);
-            if (name === 'progress') renderProgress();
+            if (name === 'progress') { renderProgress(); renderBuilderProgress(); }
             if (name === 'review') renderReview();
             if (!name) updateReviewCount();
         }
@@ -1552,6 +1626,7 @@
                 const route = state?.ffScreen;
                 historyDepth = Number.isInteger(state?.ffDepth) ? state.ffDepth : 0;
                 if (route?.section === 'lessons' && Number.isInteger(route.detail) && lessons[route.detail]) openLesson(route.detail);
+                else if (route?.section === 'builder' && typeof route.detail === 'string' && builderGroups.some(g => g.id === route.detail)) startBuilder(route.detail);
                 else if (route?.section === 'tests' && Number.isInteger(route.detail) && lessons[route.detail]) startQuiz(route.detail);
                 else if (route?.section === 'dialogues' && typeof route.detail === 'string' && dialogueScenarios.some(s => s.id === route.detail)) startDialogue(route.detail);
                 else showSection(route?.section && sections.includes(route.section) ? route.section : null);
@@ -2786,6 +2861,456 @@
         $('dialogue-retry').addEventListener('click', () => {
             if (dialogueState) startDialogue(dialogueState.scene.id);
         });
+        // Sentence construction uses existing French MP3s and independent saved exercise IDs.
+        const builderGroups = [
+  {
+    "id": "basics",
+    "name": "Первые фразы",
+    "fr": "Premières phrases",
+    "icon": "👋",
+    "desc": "Приветствия, вежливость, знакомство",
+    "exercises": [
+      {
+        "id": "basics-1",
+        "fr": "S’il vous plaît",
+        "ru": "Пожалуйста (просьба)",
+        "clip": "audio/vocab/extra_1_1.mp3",
+        "pron": "силь ву плэ",
+        "extra": [
+          "moi"
+        ]
+      },
+      {
+        "id": "basics-2",
+        "fr": "Merci beaucoup",
+        "ru": "Большое спасибо",
+        "clip": "audio/dialogues/metro_3_answer.mp3",
+        "pron": "мерси боку",
+        "extra": [
+          "pas"
+        ]
+      },
+      {
+        "id": "basics-3",
+        "fr": "De rien",
+        "ru": "Не за что",
+        "clip": "audio/vocab/extra_1_3.mp3",
+        "pron": "дё рьен",
+        "extra": [
+          "vous"
+        ]
+      },
+      {
+        "id": "basics-4",
+        "fr": "Bonne journée",
+        "ru": "Хорошего дня",
+        "clip": "audio/dialogues/metro_4_answer.mp3",
+        "pron": "бон журне",
+        "extra": [
+          "soir"
+        ]
+      },
+      {
+        "id": "basics-5",
+        "fr": "Comment allez-vous ?",
+        "ru": "Как у вас дела?",
+        "clip": "audio/dialogues/meeting_2_reply.mp3",
+        "pron": "коман тале ву?",
+        "extra": [
+          "très"
+        ]
+      },
+      {
+        "id": "basics-6",
+        "fr": "Très bien, merci.",
+        "ru": "Очень хорошо, спасибо.",
+        "clip": "audio/dialogues/meeting_2_answer.mp3",
+        "pron": "трэ бьен, мерси",
+        "extra": [
+          "non"
+        ]
+      },
+      {
+        "id": "basics-7",
+        "fr": "Je m’appelle Sam.",
+        "ru": "Меня зовут Сэм.",
+        "clip": "audio/dialogues/meeting_1_answer.mp3",
+        "pron": "жё мапэль сам",
+        "extra": [
+          "suis"
+        ]
+      },
+      {
+        "id": "basics-8",
+        "fr": "Oui, un peu.",
+        "ru": "Да, немного.",
+        "clip": "audio/dialogues/meeting_3_answer.mp3",
+        "pron": "уи, эн пё",
+        "extra": [
+          "vous"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grammar",
+    "name": "Грамматика в действии",
+    "fr": "La grammaire",
+    "icon": "✍️",
+    "desc": "Être, avoir, отрицание",
+    "exercises": [
+      {
+        "id": "grammar-1",
+        "fr": "Je suis à Paris.",
+        "ru": "Я в Париже",
+        "clip": "audio/vocab/extra_3_9.mp3",
+        "pron": "жё сюи за пари",
+        "extra": [
+          "ai",
+          "de"
+        ]
+      },
+      {
+        "id": "grammar-2",
+        "fr": "J’ai faim.",
+        "ru": "Я голоден / голодна",
+        "clip": "audio/vocab/extra_4_9.mp3",
+        "pron": "жэ фэн",
+        "extra": [
+          "suis"
+        ]
+      },
+      {
+        "id": "grammar-3",
+        "fr": "J’ai soif.",
+        "ru": "Я хочу пить",
+        "clip": "audio/vocab/extra_4_10.mp3",
+        "pron": "жэ суаф",
+        "extra": [
+          "est"
+        ]
+      },
+      {
+        "id": "grammar-4",
+        "fr": "Je ne parle pas.",
+        "ru": "Я не говорю",
+        "clip": "audio/vocab/extra_5_1.mp3",
+        "pron": "жё нё парль па",
+        "extra": [
+          "suis",
+          "vous"
+        ]
+      },
+      {
+        "id": "grammar-5",
+        "fr": "Je ne comprends pas.",
+        "ru": "Я не понимаю",
+        "clip": "audio/vocab/extra_5_2.mp3",
+        "pron": "жё нё компран па",
+        "extra": [
+          "ai",
+          "de"
+        ]
+      },
+      {
+        "id": "grammar-6",
+        "fr": "Je ne sais pas.",
+        "ru": "Я не знаю",
+        "clip": "audio/vocab/extra_5_3.mp3",
+        "pron": "жё нё сэ па",
+        "extra": [
+          "est",
+          "vous"
+        ]
+      },
+      {
+        "id": "grammar-7",
+        "fr": "Je n’ai pas de chat.",
+        "ru": "У меня нет кошки",
+        "clip": "audio/vocab/extra_5_4.mp3",
+        "pron": "жё нэ па дё ша",
+        "extra": [
+          "un",
+          "suis"
+        ]
+      },
+      {
+        "id": "grammar-8",
+        "fr": "Ce n’est pas loin.",
+        "ru": "Это недалеко",
+        "clip": "audio/vocab/extra_5_5.mp3",
+        "pron": "сё нэ па луэн",
+        "extra": [
+          "je",
+          "près"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "city",
+    "name": "В городе и поездке",
+    "fr": "En voyage",
+    "icon": "🚆",
+    "desc": "Кафе, покупки, отель, транспорт",
+    "exercises": [
+      {
+        "id": "city-1",
+        "fr": "Un café, s’il vous plaît.",
+        "ru": "Кофе, пожалуйста.",
+        "clip": "audio/dialogues/cafe_1_answer.mp3",
+        "pron": "эн кафе, силь ву плэ",
+        "extra": [
+          "une",
+          "moi"
+        ]
+      },
+      {
+        "id": "city-2",
+        "fr": "Par carte, s’il vous plaît.",
+        "ru": "Картой, пожалуйста.",
+        "clip": "audio/dialogues/cafe_4_answer.mp3",
+        "pron": "пар карт, силь ву плэ",
+        "extra": [
+          "en",
+          "moi"
+        ]
+      },
+      {
+        "id": "city-3",
+        "fr": "Je cherche un pull.",
+        "ru": "Я ищу свитер.",
+        "clip": "audio/dialogues/shop_1_answer.mp3",
+        "pron": "жё шерш эн пюль",
+        "extra": [
+          "une",
+          "suis"
+        ]
+      },
+      {
+        "id": "city-4",
+        "fr": "Où est le métro, s’il vous plaît ?",
+        "ru": "Где метро, пожалуйста?",
+        "clip": "audio/dialogues/metro_1_answer.mp3",
+        "pron": "у э лё метро, силь ву плэ?",
+        "extra": [
+          "la",
+          "suis"
+        ]
+      },
+      {
+        "id": "city-5",
+        "fr": "Oui, j’ai une réservation.",
+        "ru": "Да, у меня есть бронь.",
+        "clip": "audio/dialogues/hotel_1_answer.mp3",
+        "pron": "уи, жэ юн резервасьон",
+        "extra": [
+          "un",
+          "suis"
+        ]
+      },
+      {
+        "id": "city-6",
+        "fr": "Un billet pour Lyon, s’il vous plaît.",
+        "ru": "Билет до Лиона, пожалуйста.",
+        "clip": "audio/dialogues/train_1_answer.mp3",
+        "pron": "эн бийэ пур льон, силь ву плэ",
+        "extra": [
+          "une",
+          "à"
+        ]
+      },
+      {
+        "id": "city-7",
+        "fr": "Deux croissants, s’il vous plaît.",
+        "ru": "Два круассана, пожалуйста.",
+        "clip": "audio/dialogues/bakery_2_answer.mp3",
+        "pron": "дё круассан, силь ву плэ",
+        "extra": [
+          "un",
+          "moi"
+        ]
+      },
+      {
+        "id": "city-8",
+        "fr": "Combien ça coûte ?",
+        "ru": "Сколько это стоит?",
+        "clip": "audio/dialogues/pharmacy_3_answer.mp3",
+        "pron": "комбьен са кут?",
+        "extra": [
+          "est",
+          "où"
+        ]
+      }
+    ]
+  }
+];
+        const BUILDER_KEY = 'francais-facile-builder-v1';
+        const allBuilderIds = new Set(builderGroups.flatMap(g => g.exercises.map(e => e.id)));
+        let builderSolved = new Set(), builderStorage = true, builderState = null;
+        try {
+            const saved = JSON.parse(localStorage.getItem(BUILDER_KEY) || '[]');
+            if (Array.isArray(saved)) builderSolved = new Set(saved.filter(id => allBuilderIds.has(id)));
+        } catch (_) { builderStorage = false; }
+
+        function renderBuilderProgress() {
+            $('builder-progress-total').textContent = 'Собрано фраз: ' + builderSolved.size + ' из ' + allBuilderIds.size;
+        }
+        function showBuilderList() {
+            enterScreen('builder');
+            builderState = null;
+            $('builder-title').hidden = false;
+            $('builder-selection').hidden = false;
+            $('builder-play').hidden = true;
+            $('builder-overall').textContent = 'Собрано фраз: ' + builderSolved.size + ' из ' + allBuilderIds.size + '.' +
+                (builderStorage ? ' Прогресс хранится на устройстве.' : ' Сохранение на устройстве недоступно.');
+            const list = $('builder-list'); list.replaceChildren();
+            builderGroups.forEach(group => {
+                const done = group.exercises.filter(e => builderSolved.has(e.id)).length;
+                const card = button(undefined, 'dialogue-pick', () => startBuilder(group.id));
+                const icon = make('span', group.icon, 'dialogue-icon'); icon.setAttribute('aria-hidden', 'true');
+                const text = make('div');
+                text.append(make('strong', group.name), make('small', group.fr + ' · ' + group.desc),
+                    make('span', (done === group.exercises.length ? '✓ ' : '') + done + ' из ' + group.exercises.length + ' фраз', 'lesson-status'));
+                const arrow = make('span', '›', 'dialogue-arrow'); arrow.setAttribute('aria-hidden', 'true');
+                card.append(icon, text, arrow); list.append(card);
+            });
+        }
+        function builderWords(fr) {
+            return fr.replace(/[.,!?;:«»]/g, '').trim().split(/\s+/).map(word =>
+                ['Sam','Paris','Lyon'].includes(word) ? word : word.toLocaleLowerCase('fr'));
+        }
+        function startBuilder(id) {
+            const group = builderGroups.find(g => g.id === id);
+            if (!group) return;
+            enterScreen('builder', id);
+            builderState = {group, queue: shuffle(group.exercises), index: 0, firstTry: 0, complete: false};
+            $('builder-title').hidden = true;
+            $('builder-selection').hidden = true;
+            $('builder-play').hidden = false;
+            $('builder-name').textContent = group.icon + ' ' + group.name;
+            $('builder-exercise').hidden = false;
+            $('builder-result').hidden = true;
+            renderBuilderExercise();
+        }
+        function renderBuilderExercise() {
+            if (!builderState) return;
+            stopAudio();
+            const e = builderState.queue[builderState.index];
+            const words = builderWords(e.fr);
+            const tiles = [...words, ...e.extra].map((word,i) => ({word,id:i}));
+            let bank = shuffle(tiles);
+            if (bank.slice(0,words.length).every((tile,i) => tile.word === words[i])) bank = bank.slice(1).concat(bank[0]);
+            Object.assign(builderState, {exercise:e, words, bank, selected:[], attempted:false, hinted:false, correct:false});
+            $('builder-step').textContent = 'Фраза ' + (builderState.index + 1) + ' из ' + builderState.queue.length;
+            $('builder-progress').max = builderState.queue.length;
+            $('builder-progress').value = builderState.index;
+            $('builder-russian').textContent = e.ru;
+            $('builder-feedback').textContent = '';
+            $('builder-answer').hidden = true;
+            $('builder-audio-status').textContent = '';
+            renderBuilderTiles();
+            $('builder-russian').focus({preventScroll:true});
+        }
+        function renderBuilderTiles() {
+            if (!builderState) return;
+            const {words,bank,selected,correct} = builderState;
+            const picked = $('builder-picked'); picked.replaceChildren();
+            if (!selected.length) picked.append(make('span','Нажимайте на слова ниже','builder-placeholder'));
+            selected.forEach((tile,i) => {
+                const b = button(tile.word,'builder-tile',() => {
+                    if (builderState.correct) return;
+                    builderState.selected.splice(i,1);
+                    $('builder-feedback').textContent = '';
+                    renderBuilderTiles();
+                });
+                b.lang = 'fr'; b.setAttribute('aria-label','Убрать: ' + tile.word); b.disabled=correct; picked.append(b);
+            });
+            const bankNode = $('builder-bank'); bankNode.replaceChildren();
+            bank.forEach(tile => {
+                const b = button(tile.word,'builder-tile',() => {
+                    if (builderState.correct || builderState.selected.length >= words.length || builderState.selected.some(t => t.id === tile.id)) return;
+                    builderState.selected.push(tile);
+                    $('builder-feedback').textContent = '';
+                    renderBuilderTiles();
+                });
+                b.lang = 'fr'; b.setAttribute('aria-label','Добавить: ' + tile.word);
+                b.disabled = correct || selected.length >= words.length || selected.some(t => t.id === tile.id);
+                bankNode.append(b);
+            });
+            $('builder-slots').textContent = selected.length + ' / ' + words.length;
+            $('builder-check').disabled = correct || selected.length !== words.length;
+            $('builder-clear').disabled = correct || !selected.length;
+            $('builder-hint').disabled = correct;
+        }
+        function hintBuilder() {
+            if (!builderState || builderState.correct) return;
+            builderState.hinted = true;
+            const {selected,words} = builderState;
+            let position = 0;
+            while(position < selected.length && selected[position].word === words[position]) position++;
+            $('builder-feedback').textContent = position === words.length ? 'Всё собрано. Нажмите «Проверить».' :
+                'Подсказка: слово № ' + (position + 1) + ' — «' + words[position] + '».';
+        }
+        function checkBuilder() {
+            if (!builderState || builderState.correct || builderState.selected.length !== builderState.words.length) return;
+            if (!builderState.selected.every((tile,i) => tile.word === builderState.words[i])) {
+                builderState.attempted = true;
+                $('builder-feedback').textContent = 'Порядок не совпадает с учебным вариантом. Можно убрать слова и попробовать снова.';
+                return;
+            }
+            if (!builderState.attempted && !builderState.hinted) builderState.firstTry++;
+            builderState.correct = true;
+            const e = builderState.exercise;
+            builderSolved.add(e.id);
+            try { localStorage.setItem(BUILDER_KEY, JSON.stringify([...builderSolved])); }
+            catch (_) { builderStorage = false; }
+            $('builder-feedback').textContent = '✓ Отлично! Фраза собрана верно.';
+            $('builder-progress').value = builderState.index + 1;
+            $('builder-french').textContent = e.fr;
+            $('builder-pronunciation').textContent = '[' + e.pron + ']';
+            $('builder-answer').hidden = false;
+            $('builder-next').textContent = builderState.index === builderState.queue.length - 1 ? 'Завершить тему →' : 'Следующая фраза →';
+            renderBuilderTiles();
+            $('builder-answer').scrollIntoView({block:'nearest'});
+        }
+        function finishBuilder() {
+            stopAudio();
+            builderState.complete = true;
+            $('builder-exercise').hidden = true;
+            $('builder-result').hidden = false;
+            $('builder-step').textContent = 'Тема завершена';
+            $('builder-summary').textContent = 'Собрали ' + builderState.queue.length + ' фраз. С первого раза без подсказок: ' +
+                builderState.firstTry + ' из ' + builderState.queue.length + '.' +
+                (builderStorage ? ' Прогресс сохранён.' : ' Сохранение недоступно.');
+            $('builder-summary').focus({preventScroll:true});
+            $('builder-result').scrollIntoView({block:'nearest'});
+        }
+        $('builder-hint').addEventListener('click',hintBuilder);
+        $('builder-check').addEventListener('click',checkBuilder);
+        $('builder-clear').addEventListener('click',() => {
+            if(!builderState || builderState.correct) return;
+            builderState.selected = []; $('builder-feedback').textContent = ''; renderBuilderTiles();
+        });
+        $('builder-audio').addEventListener('click',() => {
+            if(!builderState?.correct) return;
+            stopAudio();
+            const player = $('builder-player');
+            player.src = builderState.exercise.clip;
+            $('builder-audio-status').textContent='';
+            player.play().catch(error => {
+                if(error.name !== 'AbortError') $('builder-audio-status').textContent='Не удалось воспроизвести запись. Попробуйте ещё раз.';
+            });
+        });
+        $('builder-next').addEventListener('click',() => {
+            if(!builderState?.correct || builderState.complete) return;
+            builderState.index++;
+            if(builderState.index >= builderState.queue.length) finishBuilder();
+            else renderBuilderExercise();
+        });
+        $('builder-retry').addEventListener('click',() => { if(builderState) startBuilder(builderState.group.id); });
+        $('builder-other').addEventListener('click',navigateBack);
+
         $('screen-back').addEventListener('click', navigateBack);
         try {
             window.history.replaceState({ ffScreen: currentScreen, ffDepth: 0 }, '', window.location.href);
