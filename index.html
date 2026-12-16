@@ -317,6 +317,31 @@
         #builder-next { width: 100%; }
         #builder-result { text-align: center; }
         #builder-audio-status:empty { display: none; }
+        .menu-builder, .menu-listening { grid-column: span 1; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:7px; padding: 14px 12px; }
+        .menu-listening > span, .menu-builder > span { width:36px;height:36px;font-size:21px; flex-shrink:0; }
+        .menu-listening strong,.menu-builder strong { display:block; font-size:15px; line-height:1.35; }
+        .menu-listening small,.menu-builder small { display:block; color:var(--muted); font-size:11px; font-weight:400; margin-top:3px; }
+        .menu-listening b,.menu-builder b { display:none; }
+        @media (min-width:600px) {
+            .menu {grid-template-columns: repeat(6,minmax(0,1fr));}
+            .menu-item {grid-column:span 2;}
+            .menu-lessons {grid-column:1/-1;}
+            .menu-builder,.menu-listening {grid-column:span 3;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;}
+            .menu-listening b,.menu-builder b {display:block;margin-left:auto;font-size:25px;color:var(--wine);font-weight:400;}
+        }
+        #listening-name {margin-top:0;font-size:25px;}
+        .listening-player-box {text-align:center; background:#f7ede1; border:1px solid var(--line);border-radius:16px;padding:16px 10px;margin:15px 0;}
+        .listening-record {display:grid;place-items:center; width:60px;height:60px;margin:0 auto 9px;border-radius:50%;background:var(--navy);color:#e4c59b;box-shadow:0 3px 12px #18344d25;font-size:31px;}
+        .listening-player-box h3 {margin:8px 0 0;font-size:22px;}
+        #listening-play-audio {min-width:150px;}
+        .listening-speed {display:flex;justify-content:center;flex-wrap:wrap;gap:7px;}
+        .listening-speed button {font-size:12px;padding:8px 10px; min-height:40px;}
+        .listening-speed button[aria-pressed="true"] {border-color:var(--wine); color:var(--wine); background:#f5e7df;}
+        #listening-audio-status:empty {display:none;}
+        .listening-accents {display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 0;}
+        .listening-accents button {min-width:38px;min-height:40px;padding:5px 7px;background:#fbf3e8;border:1px solid #c8b49b;border-radius:8px;color:var(--navy);font-size:16px;font-weight:650;}
+        #listening-next {width:100%;}
+        #listening-result {text-align:center;}
     </style>
 </head>
 
@@ -341,6 +366,7 @@
     <nav class="menu" id="home-menu" aria-label="Главное меню">
         <button type="button" class="menu-item menu-lessons" data-section="lessons"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><div><strong>Мои уроки</strong><small>6 уроков · Français A1</small></div><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item menu-builder" data-section="builder"><span aria-hidden="true">🧩</span><div><strong>Конструктор фраз</strong><small>24 упражнения · Соберите предложение</small></div><b aria-hidden="true">›</b></button>
+        <button type="button" class="menu-item menu-listening" data-section="listening"><span aria-hidden="true">🎧</span><div><strong>Аудирование</strong><small>30 заданий · Слушайте и записывайте</small></div><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item" data-section="dictionary"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span>Словарь</button>
         <button type="button" class="menu-item" data-section="tests"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4h4v5h-4a2 2 0 0 0 0 4h4v5h-5v-4h-5v4H4v-5h4a2 2 0 0 0 0-4H4V7h4z"/></svg></span>Тесты</button>
         <button type="button" class="menu-item" data-section="progress"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-6M12 17V4M18 17V8"/><path d="M5 10l6-6m1 0h3m-3 0v3" opacity=".6"/></svg></span>Мой прогресс</button>
@@ -353,6 +379,58 @@
         <div class="screen-brand"><span class="flag" aria-hidden="true"></span><span lang="fr">Français <em>Facile</em></span></div>
         <button type="button" class="screen-button screen-home-button" data-home aria-label="Главное меню">⌂ <span>Меню</span></button>
     </nav>
+
+    <section id="listening" class="panel" aria-labelledby="listening-title" hidden>
+        <h2 id="listening-title">🎧 Аудирование</h2>
+        <div id="listening-selection">
+            <p class="muted">Слушайте французскую речь без текста, угадывайте перевод или записывайте услышанное. Можно повторять запись и менять скорость.</p>
+            <div class="dialogue-list" id="listening-list"></div>
+            <p class="muted" id="listening-overall" role="status"></p>
+        </div>
+        <div id="listening-play" hidden>
+            <h3 id="listening-name"></h3>
+            <p id="listening-step" class="muted"></p>
+            <progress id="listening-progress" class="progress-bar" max="15" value="0" aria-label="Прогресс аудирования"></progress>
+            <div id="listening-exercise">
+                <div class="listening-player-box">
+                    <div class="listening-record"><span aria-hidden="true">♪</span></div>
+                    <h3 id="listening-task" tabindex="-1">Что вы услышали?</h3>
+                    <button id="listening-play-audio" type="button" class="primary">▶ Прослушать</button>
+                    <div class="listening-speed" aria-label="Скорость воспроизведения">
+                        <button id="listening-normal" type="button" class="secondary" aria-pressed="true">1× Обычная</button>
+                        <button id="listening-slow" type="button" class="secondary" aria-pressed="false">0,75× Медленно</button>
+                    </div>
+                    <audio id="listening-audio" preload="none" hidden></audio>
+                    <p id="listening-audio-status" class="muted" role="status"></p>
+                </div>
+                <div id="listening-options"></div>
+                <form id="listening-dictation" hidden>
+                    <label class="builder-label" for="listening-input">Запишите услышанное на французском</label>
+                    <input type="text" lang="fr" id="listening-input" class="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Напишите фразу…" aria-describedby="listening-spelling-note">
+                    <div id="listening-accents" class="listening-accents" aria-label="Французские символы"></div>
+                    <p class="muted" id="listening-spelling-note">Регистр и знаки препинания не учитываются. Акценты можно добавить кнопками.</p>
+                    <button type="submit" class="primary" id="listening-check">Проверить</button>
+                </form>
+                <p id="listening-feedback" class="builder-feedback" role="status"></p>
+                <button id="listening-reveal" type="button" class="secondary">Показать ответ</button>
+                <div id="listening-answer" class="builder-answer" hidden>
+                    <span class="builder-label">Правильный вариант</span>
+                    <div id="listening-french" class="phrase-word" lang="fr"></div>
+                    <div id="listening-pronunciation" class="phrase-pronunciation"></div>
+                    <div id="listening-russian" class="phrase-translation"></div>
+                    <button id="listening-next" class="primary" type="button">Следующее задание →</button>
+                </div>
+            </div>
+            <div id="listening-result" class="builder-answer" hidden>
+                <h3 lang="fr">Bravo !</h3>
+                <p id="listening-summary" tabindex="-1"></p>
+                <div class="row-actions">
+                    <button id="listening-retry" type="button" class="primary">Повторить</button>
+                    <button id="listening-other" type="button" class="secondary">Все режимы</button>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <section id="builder" class="panel" aria-labelledby="builder-title" hidden>
         <h2 id="builder-title">🧩 Конструктор фраз</h2>
@@ -504,6 +582,7 @@
         <progress id="overall-progress" max="6" value="0" class="progress-bar" aria-label="Пройденные уроки"></progress>
         <p id="progress-summary" class="muted"></p>
         <div id="progress-list"></div>
+        <div class="progress-row"><strong>Аудирование</strong><div id="listening-progress-total" class="muted"></div><button type="button" class="secondary" data-section="listening">Тренировать слух</button></div>
         <div class="progress-row"><strong>Конструктор фраз</strong><div id="builder-progress-total" class="muted"></div><button type="button" class="secondary" data-section="builder">Собирать фразы</button></div>
         <p id="storage-note" class="muted">Лучшие результаты сохраняются в этом браузере или приложении на устройстве.</p>
     </section>
@@ -1536,7 +1615,7 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['lessons', 'builder', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
+        const sections = ['lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
         const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":13},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":15},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":14},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":16},{"icon":"🚫","desc":"Ne… pas","count":7},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":20}];
         let currentScreen = { section: null, detail: null };
         let historyDepth = 0, restoringScreen = false, historyEnabled = false;
@@ -1576,10 +1655,11 @@
             if (name && !sections.includes(name)) return;
             if (name === 'lessons') return showLessonList();
             if (name === 'builder') return showBuilderList();
+            if (name === 'listening') return showListeningList();
             if (name === 'tests') return showQuizList();
             if (name === 'dialogues') return showDialogueList();
             enterScreen(name);
-            if (name === 'progress') { renderProgress(); renderBuilderProgress(); }
+            if (name === 'progress') { renderProgress(); renderBuilderProgress(); renderListeningProgress(); }
             if (name === 'review') renderReview();
             if (!name) updateReviewCount();
         }
@@ -1626,6 +1706,7 @@
                 const route = state?.ffScreen;
                 historyDepth = Number.isInteger(state?.ffDepth) ? state.ffDepth : 0;
                 if (route?.section === 'lessons' && Number.isInteger(route.detail) && lessons[route.detail]) openLesson(route.detail);
+                else if (route?.section === 'listening' && typeof route.detail === 'string' && listeningModes.some(m => m.id === route.detail)) startListening(route.detail);
                 else if (route?.section === 'builder' && typeof route.detail === 'string' && builderGroups.some(g => g.id === route.detail)) startBuilder(route.detail);
                 else if (route?.section === 'tests' && Number.isInteger(route.detail) && lessons[route.detail]) startQuiz(route.detail);
                 else if (route?.section === 'dialogues' && typeof route.detail === 'string' && dialogueScenarios.some(s => s.id === route.detail)) startDialogue(route.detail);
@@ -3310,6 +3391,510 @@
         });
         $('builder-retry').addEventListener('click',() => { if(builderState) startBuilder(builderState.group.id); });
         $('builder-other').addEventListener('click',navigateBack);
+
+        // Listening uses existing MP3 recordings, independent of the device's speech synthesis.
+        const listeningModes = [
+  {
+    "id": "meaning",
+    "title": "Угадай перевод",
+    "fr": "Compréhension",
+    "icon": "🎧",
+    "description": "Послушайте запись и выберите её значение",
+    "exercises": [
+      {
+        "id": "m1",
+        "fr": "Bonjour",
+        "ru": "Здравствуйте / Добрый день",
+        "clip": "audio/bonjour.mp3",
+        "pron": "бонжур",
+        "wrong": [
+          "Добрый вечер",
+          "До свидания",
+          "Спасибо"
+        ]
+      },
+      {
+        "id": "m2",
+        "fr": "Bonsoir",
+        "ru": "Добрый вечер",
+        "clip": "audio/bonsoir.mp3",
+        "pron": "бонсуар",
+        "wrong": [
+          "Здравствуйте / Добрый день",
+          "Привет (неформально)",
+          "До свидания"
+        ]
+      },
+      {
+        "id": "m3",
+        "fr": "Merci beaucoup",
+        "ru": "Большое спасибо",
+        "clip": "audio/dialogues/metro_3_answer.mp3",
+        "pron": "мерси боку",
+        "wrong": [
+          "Не за что",
+          "Хорошего дня",
+          "Извините"
+        ]
+      },
+      {
+        "id": "m4",
+        "fr": "Une gare",
+        "ru": "Вокзал",
+        "clip": "audio/vocab/extra_6_2.mp3",
+        "pron": "юн гар",
+        "wrong": [
+          "Поезд",
+          "Билет",
+          "Аптека"
+        ]
+      },
+      {
+        "id": "m5",
+        "fr": "Une chambre",
+        "ru": "Комната / номер",
+        "clip": "audio/vocab/extra_6_4.mp3",
+        "pron": "юн шамбр",
+        "wrong": [
+          "Ключ",
+          "Бронирование",
+          "Вокзал"
+        ]
+      },
+      {
+        "id": "m6",
+        "fr": "Un billet",
+        "ru": "Билет",
+        "clip": "audio/vocab/extra_6_1.mp3",
+        "pron": "эн бийэ",
+        "wrong": [
+          "Поезд",
+          "Отель",
+          "Комната"
+        ]
+      },
+      {
+        "id": "m7",
+        "fr": "Je suis à Paris.",
+        "ru": "Я в Париже",
+        "clip": "audio/vocab/extra_3_9.mp3",
+        "pron": "жё сюи за пари",
+        "wrong": [
+          "Я из Парижа",
+          "Я не в Париже",
+          "Я еду в Париж"
+        ]
+      },
+      {
+        "id": "m8",
+        "fr": "J’ai soif.",
+        "ru": "Я хочу пить",
+        "clip": "audio/vocab/extra_4_10.mp3",
+        "pron": "жэ суаф",
+        "wrong": [
+          "Я голоден / голодна",
+          "Я устал / устала",
+          "Я не понимаю"
+        ]
+      },
+      {
+        "id": "m9",
+        "fr": "Je ne comprends pas.",
+        "ru": "Я не понимаю",
+        "clip": "audio/vocab/extra_5_2.mp3",
+        "pron": "жё нё компран па",
+        "wrong": [
+          "Я не знаю",
+          "Я не говорю",
+          "Я хочу пить"
+        ]
+      },
+      {
+        "id": "m10",
+        "fr": "Ce n’est pas loin.",
+        "ru": "Это недалеко",
+        "clip": "audio/vocab/extra_5_5.mp3",
+        "pron": "сё нэ па луэн",
+        "wrong": [
+          "Это далеко",
+          "Это дорого",
+          "Это здесь"
+        ]
+      },
+      {
+        "id": "m11",
+        "fr": "Un café, s’il vous plaît.",
+        "ru": "Кофе, пожалуйста.",
+        "clip": "audio/dialogues/cafe_1_answer.mp3",
+        "pron": "эн кафе, силь ву плэ",
+        "wrong": [
+          "Круассан, пожалуйста",
+          "Воды, пожалуйста",
+          "Чай, пожалуйста"
+        ]
+      },
+      {
+        "id": "m12",
+        "fr": "Par carte, s’il vous plaît.",
+        "ru": "Картой, пожалуйста.",
+        "clip": "audio/dialogues/cafe_4_answer.mp3",
+        "pron": "пар карт, силь ву плэ",
+        "wrong": [
+          "Наличными, пожалуйста",
+          "Здесь, пожалуйста",
+          "С собой, пожалуйста"
+        ]
+      },
+      {
+        "id": "m13",
+        "fr": "Combien ça coûte ?",
+        "ru": "Сколько это стоит?",
+        "clip": "audio/dialogues/pharmacy_3_answer.mp3",
+        "pron": "комбьен са кут?",
+        "wrong": [
+          "Как у вас дела?",
+          "Который час?",
+          "Это далеко?"
+        ]
+      },
+      {
+        "id": "m14",
+        "fr": "Pour deux nuits.",
+        "ru": "На две ночи.",
+        "clip": "audio/dialogues/hotel_3_answer.mp3",
+        "pron": "пур дё нюи",
+        "wrong": [
+          "На одну ночь",
+          "На два часа",
+          "На две недели"
+        ]
+      },
+      {
+        "id": "m15",
+        "fr": "Allez tout droit, puis tournez à gauche.",
+        "ru": "Идите прямо, затем поверните налево.",
+        "clip": "audio/dialogues/metro_2_reply.mp3",
+        "pron": "але ту друа, пюи турне а гош",
+        "wrong": [
+          "Идите прямо, затем направо",
+          "Поверните налево, затем направо",
+          "Идите прямо до вокзала"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dictation",
+    "title": "Диктант",
+    "fr": "Dictée",
+    "icon": "✍️",
+    "description": "Запишите на французском то, что услышали",
+    "exercises": [
+      {
+        "id": "d1",
+        "fr": "Salut",
+        "ru": "Привет (неформально)",
+        "clip": "audio/salut.mp3",
+        "pron": "салю"
+      },
+      {
+        "id": "d2",
+        "fr": "Au revoir",
+        "ru": "До свидания",
+        "clip": "audio/au_revoir.mp3",
+        "pron": "о рёвуар"
+      },
+      {
+        "id": "d3",
+        "fr": "Excusez-moi",
+        "ru": "Извините",
+        "clip": "audio/vocab/extra_1_4.mp3",
+        "pron": "экскюзе муа"
+      },
+      {
+        "id": "d4",
+        "fr": "Une clé",
+        "ru": "Ключ",
+        "clip": "audio/vocab/extra_6_6.mp3",
+        "pron": "юн кле"
+      },
+      {
+        "id": "d5",
+        "fr": "Un train",
+        "ru": "Поезд",
+        "clip": "audio/vocab/extra_6_3.mp3",
+        "pron": "эн трэн"
+      },
+      {
+        "id": "d6",
+        "fr": "Une baguette",
+        "ru": "Багет",
+        "clip": "audio/vocab/extra_6_7.mp3",
+        "pron": "юн багэт"
+      },
+      {
+        "id": "d7",
+        "fr": "De l’eau",
+        "ru": "Вода (некоторое количество)",
+        "clip": "audio/vocab/extra_6_9.mp3",
+        "pron": "дё ло"
+      },
+      {
+        "id": "d8",
+        "fr": "S’il vous plaît",
+        "ru": "Пожалуйста (просьба)",
+        "clip": "audio/vocab/extra_1_1.mp3",
+        "pron": "силь ву плэ"
+      },
+      {
+        "id": "d9",
+        "fr": "Comment allez-vous ?",
+        "ru": "Как у вас дела?",
+        "clip": "audio/dialogues/meeting_2_reply.mp3",
+        "pron": "коман тале ву?"
+      },
+      {
+        "id": "d10",
+        "fr": "Je m’appelle Sam.",
+        "ru": "Меня зовут Сэм.",
+        "clip": "audio/dialogues/meeting_1_answer.mp3",
+        "pron": "жё мапэль сам"
+      },
+      {
+        "id": "d11",
+        "fr": "Je suis à Paris.",
+        "ru": "Я в Париже",
+        "clip": "audio/vocab/extra_3_9.mp3",
+        "pron": "жё сюи за пари"
+      },
+      {
+        "id": "d12",
+        "fr": "J’ai faim.",
+        "ru": "Я голоден / голодна",
+        "clip": "audio/vocab/extra_4_9.mp3",
+        "pron": "жэ фэн"
+      },
+      {
+        "id": "d13",
+        "fr": "Je ne comprends pas.",
+        "ru": "Я не понимаю",
+        "clip": "audio/vocab/extra_5_2.mp3",
+        "pron": "жё нё компран па"
+      },
+      {
+        "id": "d14",
+        "fr": "Un café, s’il vous plaît.",
+        "ru": "Кофе, пожалуйста.",
+        "clip": "audio/dialogues/cafe_1_answer.mp3",
+        "pron": "эн кафе, силь ву плэ"
+      },
+      {
+        "id": "d15",
+        "fr": "Une réservation",
+        "ru": "Бронирование",
+        "clip": "audio/vocab/extra_6_11.mp3",
+        "pron": "юн резервасьон"
+      }
+    ]
+  }
+];
+        const LISTENING_KEY = 'francais-facile-listening-v1';
+        const allListeningIds = new Set(listeningModes.flatMap(m => m.exercises.map(e => e.id)));
+        let listeningSolved = new Set(), listeningStorage = true, listeningState = null;
+        try {
+            const saved = JSON.parse(localStorage.getItem(LISTENING_KEY) || '[]');
+            if (Array.isArray(saved)) listeningSolved = new Set(saved.filter(id => allListeningIds.has(id)));
+        } catch (_) { listeningStorage = false; }
+
+        function renderListeningProgress() {
+            $('listening-progress-total').textContent = 'Выполнено заданий: ' + listeningSolved.size + ' из ' + allListeningIds.size;
+        }
+        function showListeningList() {
+            enterScreen('listening');
+            listeningState = null;
+            $('listening-title').hidden = false;
+            $('listening-selection').hidden = false;
+            $('listening-play').hidden = true;
+            $('listening-overall').textContent = 'Выполнено заданий: ' + listeningSolved.size + ' из ' + allListeningIds.size + '.' +
+                  (listeningStorage ? ' Прогресс хранится на устройстве.' : ' Сохранение на устройстве недоступно.');
+            const list = $('listening-list'); list.replaceChildren();
+            listeningModes.forEach(mode => {
+                const done = mode.exercises.filter(e => listeningSolved.has(e.id)).length;
+                const card = button(undefined, 'dialogue-pick', () => startListening(mode.id));
+                const icon = make('span', mode.icon, 'dialogue-icon'); icon.setAttribute('aria-hidden', 'true');
+                const text = make('div');
+                text.append(make('strong', mode.title), make('small', mode.fr + ' · ' + mode.description),
+                    make('span', (done === mode.exercises.length ? '✓ ' : '') + done + ' из ' + mode.exercises.length + ' заданий', 'lesson-status'));
+                const arrow = make('span','›','dialogue-arrow'); arrow.setAttribute('aria-hidden','true');
+                card.append(icon,text,arrow); list.append(card);
+            });
+        }
+        function startListening(id) {
+            const mode = listeningModes.find(m => m.id === id);
+            if (!mode) return;
+            enterScreen('listening', id);
+            listeningState = {mode, queue:shuffle(mode.exercises), index:0, speed:1, correct:0, firstTry:0, complete:false};
+            $('listening-title').hidden = true;
+            $('listening-selection').hidden = true;
+            $('listening-play').hidden = false;
+            $('listening-name').textContent = mode.icon + ' ' + mode.title;
+            $('listening-exercise').hidden = false;
+            $('listening-result').hidden = true;
+            setListeningSpeed(1);
+            renderListeningExercise();
+        }
+        function setListeningSpeed(speed) {
+            if (!listeningState) return;
+            listeningState.speed = speed;
+            const audio = $('listening-audio');
+            audio.defaultPlaybackRate = speed;
+            audio.playbackRate = speed;
+            $('listening-normal').setAttribute('aria-pressed',String(speed===1));
+            $('listening-slow').setAttribute('aria-pressed',String(speed===0.75));
+        }
+        function renderListeningExercise() {
+            if (!listeningState) return;
+            stopAudio();
+            const e = listeningState.queue[listeningState.index];
+            Object.assign(listeningState,{exercise:e,attempted:false,resolved:false,heard:false});
+            $('listening-step').textContent = 'Задание ' + (listeningState.index+1) + ' из ' + listeningState.queue.length;
+            $('listening-progress').max = listeningState.queue.length;
+            $('listening-progress').value = listeningState.index;
+            $('listening-task').textContent = listeningState.mode.id==='meaning' ? 'Что вы услышали?' : 'Запишите то, что услышали';
+            $('listening-audio-status').textContent = '';
+            $('listening-play-audio').textContent = '▶ Прослушать';
+            $('listening-feedback').textContent = '';
+            $('listening-answer').hidden = true;
+            $('listening-reveal').hidden = false;
+            const player = $('listening-audio');
+            player.removeAttribute('src'); player.load();
+            const options = $('listening-options'); options.replaceChildren();
+            const isMeaning = listeningState.mode.id === 'meaning';
+            options.hidden = !isMeaning;
+            $('listening-dictation').hidden = isMeaning;
+            $('listening-input').value = '';
+            $('listening-input').disabled = false;
+            $('listening-check').disabled = false;
+            $('listening-accents').querySelectorAll('button').forEach(b=>b.disabled=false);
+            if (isMeaning) shuffle([e.ru,...e.wrong]).forEach(value => {
+                const option = button(value,'option',()=>answerListeningMeaning(value,option));
+                options.append(option);
+            });
+            $('listening-task').focus({preventScroll:true});
+        }
+        function playListening() {
+            if(!listeningState || listeningState.complete) return;
+            const state = listeningState, e = state.exercise, audio = $('listening-audio');
+            stopAudio();
+            if(audio.getAttribute('src')!==e.clip) audio.src=e.clip;
+            try { audio.currentTime=0; } catch (_) {}
+            setListeningSpeed(state.speed);
+            $('listening-audio-status').textContent = 'Загрузка записи…';
+            audio.play().then(()=>{
+                if(listeningState!==state || state.exercise!==e || currentScreen.section!=='listening')return;
+                state.heard=true;
+                $('listening-play-audio').textContent = '↻ Прослушать ещё раз';
+                $('listening-audio-status').textContent='Запись воспроизводится';
+            }).catch(error=>{
+                if(error.name!=='AbortError' && listeningState===state && state.exercise===e && currentScreen.section==='listening')
+                    $('listening-audio-status').textContent='Не удалось воспроизвести запись. Попробуйте ещё раз.';
+            });
+        }
+        function ensureHeard() {
+            if(listeningState?.heard) return true;
+            $('listening-feedback').textContent = 'Сначала прослушайте запись.';
+            return false;
+        }
+        function answerListeningMeaning(value,option) {
+            if(!listeningState||listeningState.resolved||!ensureHeard()) return;
+            if(value!==listeningState.exercise.ru) {
+                listeningState.attempted=true; option.disabled=true; option.classList.add('wrong');
+                $('listening-feedback').textContent='Не совсем. Послушайте запись ещё раз и попробуйте другой вариант.';
+                return;
+            }
+            resolveListening(true,false);
+        }
+        function normalizeListening(text,ignoreAccents) {
+            let v=text.toLocaleLowerCase('fr').replace(/[’‘`´]/g,"'").replace(/[‐‑–—-]/g,' ')
+                 .replace(/[.,!?;:«»"“”]/g,' ').replace(/\s+/g,' ').trim();
+            if(ignoreAccents) v=v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
+            return v;
+        }
+        function checkDictation() {
+            if(!listeningState || listeningState.resolved || !ensureHeard())return;
+            const raw=$('listening-input').value, e=listeningState.exercise;
+            if(!raw.trim()) { $('listening-feedback').textContent='Введите услышанное слово или фразу.'; return; }
+            if(normalizeListening(raw,true)===normalizeListening(e.fr,true)) {
+                resolveListening(true,normalizeListening(raw,false)!==normalizeListening(e.fr,false));
+            } else {
+                listeningState.attempted=true;
+                $('listening-feedback').textContent='Пока не совпадает. Прослушайте ещё раз и проверьте написание.';
+            }
+        }
+        function resolveListening(correct,accentNote=false) {
+            if(!listeningState||listeningState.resolved)return;
+            listeningState.resolved=true;
+            const e=listeningState.exercise;
+            if(correct){
+                listeningState.correct++;
+                if(!listeningState.attempted)listeningState.firstTry++;
+                listeningSolved.add(e.id);
+                try { localStorage.setItem(LISTENING_KEY,JSON.stringify([...listeningSolved])); }
+                catch(_) { listeningStorage=false; }
+            }
+            $('listening-feedback').textContent=correct ?
+                (accentNote ? '✓ Верно по смыслу! Обратите внимание на диакритические знаки.' : '✓ Отлично! Правильный ответ.') :
+                'Ответ открыт. Это задание не засчитано, но его можно повторить.';
+            $('listening-progress').value=listeningState.index+1;
+            $('listening-options').querySelectorAll('button').forEach(b=>{
+                b.disabled=true;
+                if(b.textContent===e.ru)b.classList.add('correct');
+            });
+            $('listening-input').disabled=true;
+            $('listening-check').disabled=true;
+            $('listening-accents').querySelectorAll('button').forEach(b=>b.disabled=true);
+            $('listening-reveal').hidden=true;
+            $('listening-french').textContent=e.fr;
+            $('listening-pronunciation').textContent='['+e.pron+']';
+            $('listening-russian').textContent=e.ru;
+            $('listening-answer').hidden=false;
+            $('listening-next').textContent=listeningState.index===listeningState.queue.length-1?'Завершить →':'Следующее задание →';
+            $('listening-answer').scrollIntoView({block:'nearest'});
+        }
+        function finishListening() {
+            stopAudio(); listeningState.complete=true;
+            $('listening-exercise').hidden=true;
+            $('listening-result').hidden=false;
+            $('listening-step').textContent='Тренировка завершена';
+            $('listening-summary').textContent='Правильных ответов: '+listeningState.correct+' из '+listeningState.queue.length+
+               '. С первого раза: '+listeningState.firstTry+'.'+(listeningStorage?' Прогресс сохранён.':' Постоянное сохранение недоступно.');
+            $('listening-summary').focus({preventScroll:true});
+            $('listening-result').scrollIntoView({block:'nearest'});
+        }
+        ['é','è','ê','ë','à','â','ç','î','ï','ô','ù','û','œ','’'].forEach(char=>{
+            const b=button(char,'listening-char',()=>{
+                if(!listeningState||listeningState.resolved)return;
+                const input=$('listening-input'), start=input.selectionStart ?? input.value.length,end=input.selectionEnd ?? start;
+                input.setRangeText(char,start,end,'end');input.focus();
+            });
+            b.setAttribute('aria-label','Вставить '+char);$('listening-accents').append(b);
+        });
+        $('listening-play-audio').addEventListener('click',playListening);
+        $('listening-normal').addEventListener('click',()=>setListeningSpeed(1));
+        $('listening-slow').addEventListener('click',()=>setListeningSpeed(0.75));
+        $('listening-audio').addEventListener('ended',()=>{
+            if(currentScreen.section==='listening')$('listening-audio-status').textContent='Запись завершилась. Можно прослушать ещё раз.';
+        });
+        $('listening-dictation').addEventListener('submit',event=>{event.preventDefault();checkDictation();});
+        $('listening-reveal').addEventListener('click',()=>{if(ensureHeard())resolveListening(false);});
+        $('listening-next').addEventListener('click',()=>{
+            if(!listeningState?.resolved || listeningState.complete)return;
+            listeningState.index++;
+            if(listeningState.index>=listeningState.queue.length)finishListening();
+            else renderListeningExercise();
+        });
+        $('listening-retry').addEventListener('click',()=>{if(listeningState)startListening(listeningState.mode.id);});
+        $('listening-other').addEventListener('click',navigateBack);
 
         $('screen-back').addEventListener('click', navigateBack);
         try {
