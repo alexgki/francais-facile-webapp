@@ -329,6 +329,8 @@
             .menu-builder,.menu-listening {grid-column:span 3;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;}
             .menu-listening b,.menu-builder b {display:block;margin-left:auto;font-size:25px;color:var(--wine);font-weight:400;}
         }
+        .menu-daily {grid-column:1/-1;min-width:0;}
+        #daily-theme, #daily-word {overflow-wrap:anywhere;}
         #listening-name {margin-top:0;font-size:25px;}
         .listening-player-box {text-align:center; background:#f7ede1; border:1px solid var(--line);border-radius:16px;padding:16px 10px;margin:15px 0;}
         .listening-record {display:grid;place-items:center; width:60px;height:60px;margin:0 auto 9px;border-radius:50%;background:var(--navy);color:#e4c59b;box-shadow:0 3px 12px #18344d25;font-size:31px;}
@@ -366,6 +368,7 @@
     <nav class="menu" id="home-menu" aria-label="Главное меню">
         <button type="button" class="menu-item menu-lessons" data-section="lessons"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><div><strong>Мои уроки</strong><small>6 уроков · Français A1</small></div><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item menu-builder" data-section="builder"><span aria-hidden="true">🧩</span><div><strong>Конструктор фраз</strong><small>24 упражнения · Соберите предложение</small></div><b aria-hidden="true">›</b></button>
+        <button type="button" class="menu-item menu-daily" data-section="daily"><span aria-hidden="true">🗓</span><div><strong>Ежедневное занятие</strong><small id="daily-home">Три коротких задания</small></div><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item menu-listening" data-section="listening"><span aria-hidden="true">🎧</span><div><strong>Аудирование</strong><small>30 заданий · Слушайте и записывайте</small></div><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item" data-section="dictionary"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span>Словарь</button>
         <button type="button" class="menu-item" data-section="tests"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4h4v5h-4a2 2 0 0 0 0 4h4v5h-5v-4h-5v4H4v-5h4a2 2 0 0 0 0-4H4V7h4z"/></svg></span>Тесты</button>
@@ -380,6 +383,29 @@
         <button type="button" class="screen-button screen-home-button" data-home aria-label="Главное меню">⌂ <span>Меню</span></button>
     </nav>
 
+    <section id="daily" class="panel" aria-labelledby="daily-title" hidden>
+        <h2 id="daily-title" tabindex="-1">🗓 Ежедневное занятие</h2>
+        <p id="daily-date" class="muted"></p>
+        <div class="builder-prompt">
+            <h3 id="daily-theme"></h3>
+            <p id="daily-summary" role="status"></p>
+            <progress id="daily-bar" class="progress-bar" max="3" value="0" aria-label="Прогресс занятия"></progress>
+            <p id="daily-streak" class="muted"></p>
+        </div>
+        <div id="daily-steps" class="dialogue-list"></div>
+        <div id="daily-vocab" class="builder-answer" hidden>
+            <h3 id="daily-word" lang="fr" tabindex="-1"></h3>
+            <p class="muted">Выберите перевод.</p>
+            <div id="daily-choices"></div>
+            <p id="daily-feedback" role="status"></p>
+            <div id="daily-word-answer" hidden>
+                <p id="daily-word-pron" class="phrase-pronunciation"></p>
+                <button id="daily-word-audio" type="button" class="secondary">🔊 Прослушать</button>
+                <audio id="daily-player" preload="none" hidden></audio>
+                <p id="daily-audio-status" class="muted" role="status"></p>
+            </div>
+        </div>
+    </section>
     <section id="listening" class="panel" aria-labelledby="listening-title" hidden>
         <h2 id="listening-title">🎧 Аудирование</h2>
         <div id="listening-selection">
@@ -582,6 +608,7 @@
         <progress id="overall-progress" max="6" value="0" class="progress-bar" aria-label="Пройденные уроки"></progress>
         <p id="progress-summary" class="muted"></p>
         <div id="progress-list"></div>
+        <div class="progress-row"><strong>Ежедневные занятия</strong><div id="daily-progress-total" class="muted"></div><button type="button" class="secondary" data-section="daily">К занятию</button></div>
         <div class="progress-row"><strong>Аудирование</strong><div id="listening-progress-total" class="muted"></div><button type="button" class="secondary" data-section="listening">Тренировать слух</button></div>
         <div class="progress-row"><strong>Конструктор фраз</strong><div id="builder-progress-total" class="muted"></div><button type="button" class="secondary" data-section="builder">Собирать фразы</button></div>
         <p id="storage-note" class="muted">Лучшие результаты сохраняются в этом браузере или приложении на устройстве.</p>
@@ -1615,7 +1642,7 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
+        const sections = ['daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
         const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":13},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":15},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":14},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":16},{"icon":"🚫","desc":"Ne… pas","count":7},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":20}];
         let currentScreen = { section: null, detail: null };
         let historyDepth = 0, restoringScreen = false, historyEnabled = false;
@@ -1655,13 +1682,14 @@
             if (name && !sections.includes(name)) return;
             if (name === 'lessons') return showLessonList();
             if (name === 'builder') return showBuilderList();
+            if (name === 'daily') return showDaily();
             if (name === 'listening') return showListeningList();
             if (name === 'tests') return showQuizList();
             if (name === 'dialogues') return showDialogueList();
             enterScreen(name);
-            if (name === 'progress') { renderProgress(); renderBuilderProgress(); renderListeningProgress(); }
+            if (name === 'progress') { renderProgress(); renderBuilderProgress(); renderListeningProgress(); renderDailyStats(); }
             if (name === 'review') renderReview();
-            if (!name) updateReviewCount();
+            if (!name) { updateReviewCount(); renderDailyStats(); }
         }
         function showLessonList() {
             enterScreen('lessons');
@@ -1697,7 +1725,8 @@
                 window.history.back();
                 return;
             }
-            if (currentScreen.detail !== null) showSection(currentScreen.section);
+            if (isDailyRoute(currentScreen.detail)) showDaily();
+            else if (currentScreen.detail !== null) showSection(currentScreen.section);
             else showSection(null);
         }
         function restoreScreen(state) {
@@ -1706,6 +1735,11 @@
                 const route = state?.ffScreen;
                 historyDepth = Number.isInteger(state?.ffDepth) ? state.ffDepth : 0;
                 if (route?.section === 'lessons' && Number.isInteger(route.detail) && lessons[route.detail]) openLesson(route.detail);
+                else if (['listening','builder'].includes(route?.section) && isDailyRoute(route.detail)) {
+                    const day = Number(route.detail.slice(6));
+                    if (day === dailyDay()) openDailyStep(route.section, day);
+                    else showDaily();
+                }
                 else if (route?.section === 'listening' && typeof route.detail === 'string' && listeningModes.some(m => m.id === route.detail)) startListening(route.detail);
                 else if (route?.section === 'builder' && typeof route.detail === 'string' && builderGroups.some(g => g.id === route.detail)) startBuilder(route.detail);
                 else if (route?.section === 'tests' && Number.isInteger(route.detail) && lessons[route.detail]) startQuiz(route.detail);
@@ -3261,15 +3295,15 @@
             return fr.replace(/[.,!?;:«»]/g, '').trim().split(/\s+/).map(word =>
                 ['Sam','Paris','Lyon'].includes(word) ? word : word.toLocaleLowerCase('fr'));
         }
-        function startBuilder(id) {
+        function startBuilder(id, daily = null, exercise = null) {
             const group = builderGroups.find(g => g.id === id);
             if (!group) return;
-            enterScreen('builder', id);
-            builderState = {group, queue: shuffle(group.exercises), index: 0, firstTry: 0, complete: false};
+            enterScreen('builder', daily === null ? id : 'daily:' + daily);
+            builderState = {group, daily, queue: exercise ? [exercise] : shuffle(group.exercises), index: 0, firstTry: 0, complete: false};
             $('builder-title').hidden = true;
             $('builder-selection').hidden = true;
             $('builder-play').hidden = false;
-            $('builder-name').textContent = group.icon + ' ' + group.name;
+            $('builder-name').textContent = daily === null ? group.icon + ' ' + group.name : '🧩 Занятие дня · Соберите фразу';
             $('builder-exercise').hidden = false;
             $('builder-result').hidden = true;
             renderBuilderExercise();
@@ -3343,6 +3377,7 @@
             if (!builderState.attempted && !builderState.hinted) builderState.firstTry++;
             builderState.correct = true;
             const e = builderState.exercise;
+            if (builderState.daily !== null) markDaily(builderState.daily, 2);
             builderSolved.add(e.id);
             try { localStorage.setItem(BUILDER_KEY, JSON.stringify([...builderSolved])); }
             catch (_) { builderStorage = false; }
@@ -3351,7 +3386,7 @@
             $('builder-french').textContent = e.fr;
             $('builder-pronunciation').textContent = '[' + e.pron + ']';
             $('builder-answer').hidden = false;
-            $('builder-next').textContent = builderState.index === builderState.queue.length - 1 ? 'Завершить тему →' : 'Следующая фраза →';
+            $('builder-next').textContent = builderState.daily !== null ? 'К занятию →' : builderState.index === builderState.queue.length - 1 ? 'Завершить тему →' : 'Следующая фраза →';
             renderBuilderTiles();
             $('builder-answer').scrollIntoView({block:'nearest'});
         }
@@ -3385,6 +3420,7 @@
         });
         $('builder-next').addEventListener('click',() => {
             if(!builderState?.correct || builderState.complete) return;
+            if(builderState.daily !== null) return navigateBack();
             builderState.index++;
             if(builderState.index >= builderState.queue.length) finishBuilder();
             else renderBuilderExercise();
@@ -3729,15 +3765,15 @@
                 card.append(icon,text,arrow); list.append(card);
             });
         }
-        function startListening(id) {
+        function startListening(id, daily = null, exercise = null) {
             const mode = listeningModes.find(m => m.id === id);
             if (!mode) return;
-            enterScreen('listening', id);
-            listeningState = {mode, queue:shuffle(mode.exercises), index:0, speed:1, correct:0, firstTry:0, complete:false};
+            enterScreen('listening', daily === null ? id : 'daily:' + daily);
+            listeningState = {mode, daily, queue:exercise ? [exercise] : shuffle(mode.exercises), index:0, speed:1, correct:0, firstTry:0, complete:false};
             $('listening-title').hidden = true;
             $('listening-selection').hidden = true;
             $('listening-play').hidden = false;
-            $('listening-name').textContent = mode.icon + ' ' + mode.title;
+            $('listening-name').textContent = daily === null ? mode.icon + ' ' + mode.title : '🎧 Занятие дня · ' + mode.title;
             $('listening-exercise').hidden = false;
             $('listening-result').hidden = true;
             setListeningSpeed(1);
@@ -3834,10 +3870,12 @@
         function resolveListening(correct,accentNote=false) {
             if(!listeningState||listeningState.resolved)return;
             listeningState.resolved=true;
+            listeningState.resolvedCorrect=correct;
             const e=listeningState.exercise;
             if(correct){
                 listeningState.correct++;
                 if(!listeningState.attempted)listeningState.firstTry++;
+                if (listeningState.daily !== null) markDaily(listeningState.daily, 4);
                 listeningSolved.add(e.id);
                 try { localStorage.setItem(LISTENING_KEY,JSON.stringify([...listeningSolved])); }
                 catch(_) { listeningStorage=false; }
@@ -3858,7 +3896,7 @@
             $('listening-pronunciation').textContent='['+e.pron+']';
             $('listening-russian').textContent=e.ru;
             $('listening-answer').hidden=false;
-            $('listening-next').textContent=listeningState.index===listeningState.queue.length-1?'Завершить →':'Следующее задание →';
+            $('listening-next').textContent=listeningState.daily!==null?(correct?'К занятию →':'Попробовать ещё раз') : listeningState.index===listeningState.queue.length-1?'Завершить →':'Следующее задание →';
             $('listening-answer').scrollIntoView({block:'nearest'});
         }
         function finishListening() {
@@ -3889,12 +3927,149 @@
         $('listening-reveal').addEventListener('click',()=>{if(ensureHeard())resolveListening(false);});
         $('listening-next').addEventListener('click',()=>{
             if(!listeningState?.resolved || listeningState.complete)return;
+            if(listeningState.daily!==null) {
+                if(listeningState.resolvedCorrect) return navigateBack();
+                return renderListeningExercise();
+            }
             listeningState.index++;
             if(listeningState.index>=listeningState.queue.length)finishListening();
             else renderListeningExercise();
         });
         $('listening-retry').addEventListener('click',()=>{if(listeningState)startListening(listeningState.mode.id);});
         $('listening-other').addEventListener('click',navigateBack);
+
+        // Daily practice is keyed by local calendar day, independent of DST and lesson progress.
+        const DAILY_KEY = 'francais-facile-daily-v1';
+        const dailyPlans = [["Приветствие","basics-1","m1",[2,3,4,0]],["Жажда","grammar-3","d7",[14,60,52,61]],["В кафе","city-1","d6",[75,76,74,20]],["Благодарность","basics-2","d8",[30,31,29,33]],["Где вы?","grammar-1","m10",[26,27,19,21]],["Оплата","city-2","m13",[15,16,20,19]],["Вежливость","basics-3","m3",[28,31,32,33]],["Голод","grammar-2","m8",[75,74,76,60]],["Покупки","city-3","m12",[15,16,18,19]],["Прощание","basics-4","d2",[32,33,1,3]],["Говорим по-французски","grammar-4","d3",[25,13,14,19]],["Пройти к метро","city-4","m15",[26,27,69,77]],["Как дела?","basics-5","m2",[35,30,1,2]],["Не поняли?","grammar-5","d9",[62,64,67,66]],["В отеле","city-5","m14",[71,72,73,78]],["Короткие ответы","basics-6","d1",[34,42,41,33]],["Не знаю","grammar-6","m9",[63,62,64,67]],["На вокзале","city-6","d5",[68,69,73,71]],["Знакомство","basics-7","d11",[22,23,42,24]],["Что у вас есть?","grammar-7","d12",[18,17,15,16]],["В пекарне","city-7","m11",[74,75,76,20]],["Вопрос и ответ","basics-8","d10",[42,34,41,35]],["Далеко или близко?","grammar-8","m4",[26,27,72,77]],["Сколько стоит?","city-8","m6",[68,70,69,73]]];
+        const DAY_MS = 86400000;
+        const dailyDay = (now = new Date()) => Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY_MS;
+        const dailyPlan = day => dailyPlans[((day - 20804) % dailyPlans.length + dailyPlans.length) % dailyPlans.length];
+        const isDailyRoute = detail => typeof detail === 'string' && /^daily:-?\d+$/.test(detail);
+        let dailyRecord = {}, dailyPersistent = true, dailyVisible = null;
+        function readDaily() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(DAILY_KEY) || '{}');
+                for (const [day, mask] of Object.entries(saved || {})) {
+                    if (/^-?\d+$/.test(day) && Number.isInteger(mask) && mask > 0 && mask <= 7)
+                        dailyRecord[day] = (dailyRecord[day] || 0) | mask;
+                }
+            } catch (_) { dailyPersistent = false; }
+        }
+        const dailyMask = day => dailyRecord[day] || 0;
+        const dailyCount = day => [1,2,4].filter(flag => dailyMask(day) & flag).length;
+        function markDaily(day, flag) {
+            readDaily();
+            dailyRecord[day] = dailyMask(day) | flag;
+            try { localStorage.setItem(DAILY_KEY, JSON.stringify(dailyRecord)); }
+            catch (_) { dailyPersistent = false; }
+        }
+        function dailyStats(day) {
+            const completed = Object.keys(dailyRecord).filter(key => Number(key) <= day && dailyRecord[key] === 7).length;
+            let end = dailyMask(day) === 7 ? day : day - 1;
+            let streak = 0;
+            while (dailyMask(end--) === 7) streak++;
+            return {completed, streak};
+        }
+        function renderDailyStats() {
+            readDaily();
+            const day = dailyDay();
+            const count = dailyCount(day);
+            const {completed, streak} = dailyStats(day);
+            $('daily-home').textContent = count === 3 ? '✓ На сегодня готово' : 'Сегодня: ' + count + ' из 3 заданий';
+            $('daily-progress-total').textContent = 'Занятий завершено: ' + completed + ' · Серия: ' + streak;
+        }
+        function showDaily() {
+            enterScreen('daily');
+            dailyVisible = dailyDay();
+            $('daily-date').textContent = new Date().toLocaleDateString('ru-RU', {weekday:'long', day:'numeric', month:'long'});
+            $('daily-theme').textContent = dailyPlan(dailyVisible)[0];
+            $('daily-vocab').hidden = true;
+            renderDaily();
+        }
+        function renderDaily() {
+            renderDailyStats();
+            const day = dailyVisible;
+            const count = dailyCount(day);
+            const {streak} = dailyStats(day);
+            $('daily-summary').textContent = count === 3 ? '✓ Занятие завершено! Завтра вас ждёт новый набор.' : 'Выполнено ' + count + ' из 3 заданий';
+            $('daily-bar').value = count;
+            $('daily-streak').textContent = 'Серия дней подряд: ' + streak + (dailyPersistent ? '' : ' · Сохранение на устройстве недоступно.');
+            const steps = $('daily-steps');
+            steps.replaceChildren();
+            for (const [section,flag,icon,label,desc] of [
+                ['vocab',1,'📖','Вспомните слово','Выберите перевод'],
+                ['builder',2,'🧩','Соберите фразу','Расставьте слова по порядку'],
+                ['listening',4,'🎧','Послушайте запись','Угадайте перевод или запишите услышанное']
+            ]) {
+                const done = Boolean(dailyMask(day) & flag);
+                const card = button(undefined, 'dialogue-pick', () => openDailyStep(section, day));
+                const badge = make('span',done?'✓':icon,'dialogue-icon');
+                badge.setAttribute('aria-hidden','true');
+                const body = make('div');
+                body.append(make('strong',label),make('small',done?'Выполнено · можно повторить':desc));
+                card.append(badge,body,make('span','›','dialogue-arrow'));
+                steps.append(card);
+            }
+        }
+        function openDailyStep(section, day) {
+            if (day !== dailyDay()) return showDaily();
+            const [,builderId,listenId,wordIds] = dailyPlan(day);
+            if (section === 'builder') {
+                const group = builderGroups.find(g => g.exercises.some(e => e.id === builderId));
+                return startBuilder(group.id, day, group.exercises.find(e => e.id === builderId));
+            }
+            if (section === 'listening') {
+                const mode = listeningModes.find(m => m.exercises.some(e => e.id === listenId));
+                return startListening(mode.id, day, mode.exercises.find(e => e.id === listenId));
+            }
+            if (section !== 'vocab') return;
+            stopAudio();
+            const [fr, ru, clip] = dictionary[wordIds[0]];
+            $('daily-word').textContent = fr;
+            $('daily-feedback').textContent = '';
+            $('daily-audio-status').textContent = '';
+            $('daily-word-answer').hidden = true;
+            $('daily-vocab').hidden = false;
+            const choices = $('daily-choices');
+            choices.replaceChildren();
+            const options = shuffle(wordIds.map(id => dictionary[id][1]));
+            for (const value of options) {
+                const option = button(value,'option',()=>{
+                    if (day !== dailyDay()) return showDaily();
+                    if (value !== ru) {
+                        option.disabled = true; option.classList.add('wrong');
+                        $('daily-feedback').textContent = 'Не совсем. Попробуйте ещё раз.';
+                        return;
+                    }
+                    markDaily(day,1);
+                    choices.querySelectorAll('button').forEach(b => b.disabled = true);
+                    option.classList.add('correct');
+                    $('daily-feedback').textContent = '✓ Верно!';
+                    const pron = reviewPronunciations[fr];
+                    $('daily-word-pron').textContent = pron ? '[' + pron + ']' : '';
+                    $('daily-player').src = 'audio/' + clip + '.mp3';
+                    $('daily-word-answer').hidden = false;
+                    renderDaily();
+                });
+                choices.append(option);
+            }
+            $('daily-word').focus({preventScroll:true});
+            $('daily-vocab').scrollIntoView({block:'nearest'});
+        }
+        $('daily-word-audio').addEventListener('click',()=>{
+            stopAudio();
+            $('daily-audio-status').textContent = '';
+            $('daily-player').play().catch(error=>{
+                if (error.name !== 'AbortError') $('daily-audio-status').textContent = 'Не удалось воспроизвести запись. Попробуйте ещё раз.';
+            });
+        });
+        function refreshDailyDate() {
+            if (currentScreen.section === 'daily' && dailyVisible !== dailyDay()) showDaily();
+            else if (!currentScreen.section || currentScreen.section === 'progress') renderDailyStats();
+        }
+        window.addEventListener('focus', refreshDailyDate);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDailyDate(); });
+        window.setInterval(refreshDailyDate, 60000);
 
         $('screen-back').addEventListener('click', navigateBack);
         try {
