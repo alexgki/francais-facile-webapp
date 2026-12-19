@@ -373,6 +373,45 @@
         .lesson-speak { min-height:44px; margin-top:.6rem; }
         .lesson-speak-status { font-size:13px; margin:.4rem 0 0; overflow-wrap:anywhere; }
         .lesson-speak-status:empty { display:none; }
+        /* Give labels room on phones without changing any of the section destinations. */
+        #home-menu .menu-item { min-width: 0; line-height: 1.28; }
+        #home-menu .menu-item > span[aria-hidden="true"] { flex-shrink: 0; }
+        #home-menu .menu-item > .menu-copy {
+            display: block; min-width: 0; max-width: 100%; width: auto; height: auto;
+            border-radius: 0; color: inherit; background: none;
+            text-align: left; overflow-wrap: anywhere; letter-spacing: normal;
+        }
+        #home-menu .menu-copy strong, #home-menu .menu-copy small { display: block; line-height: 1.28; }
+        #home-menu .menu-copy small { margin-top: 3px; }
+        #review-count:empty { display: none; }
+        #home-menu .menu-item > b { flex-shrink: 0; }
+        #guide-topic-number { margin: 0 0 3px; font-size: .88rem; line-height: 1.3; }
+        #guide-heading { letter-spacing: normal; font-size: clamp(1.3rem, 5.6vw, 1.65rem); overflow-wrap: anywhere; }
+        #guide-list .guide-topic { grid-template-columns: 2rem minmax(0, 1fr);
+            gap: 10px; min-height: 58px; padding: 9px 10px; }
+        #guide-list .guide-topic:disabled { opacity: .8; cursor: default; }
+        #guide-list .guide-topic[aria-current="step"] { border-color: var(--gold); background: #f5e7df; }
+        .guide-topic-badge { display: grid; place-items: center; min-height: 32px;
+            border-radius: 9px; color: var(--wine); background: #f1e4dc; font-weight: 700; }
+        .guide-topic-copy { min-width: 0; }
+        #guide-list .guide-topic-copy strong, #guide-list .guide-topic-copy small {
+            line-height: 1.3; letter-spacing: normal; overflow-wrap: anywhere;
+        }
+        @media (max-width: 599px) {
+            #home-menu .menu-item { display: grid; grid-template-columns: auto minmax(0, 1fr);
+                align-content: center; align-items: center; gap: 9px; padding: 9px; min-height: 54px; }
+            #home-menu .menu-item > span[aria-hidden="true"] { width: 30px; height: 30px; }
+            #home-menu .menu-item > b { display: none; }
+            #home-menu :is(.menu-lessons,.menu-builder,.menu-listening,.menu-daily,.menu-mistakes) {
+                grid-column: 1 / -1; padding-inline: 12px; }
+            #home-menu .menu-lessons > span[aria-hidden="true"] { width: 36px; height: 36px; }
+            #home-menu .menu-lessons strong { font-size: 19px; }
+            #guide-start .row-actions > button { flex-basis: 100%; min-height: 44px;
+                white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+        }
+        @media (max-width: 359px) {
+            #home-menu { grid-template-columns: minmax(0, 1fr); }
+        }
     </style>
 </head>
 
@@ -403,17 +442,17 @@
     </section>
     <h2 class="home-title" id="home-title">Все разделы</h2>
     <nav class="menu" id="home-menu" aria-label="Главное меню">
-        <button type="button" class="menu-item menu-lessons" data-section="lessons"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><div><strong>Мои уроки</strong><small>6 уроков · Français A1</small></div><b aria-hidden="true">›</b></button>
-        <button type="button" class="menu-item menu-builder" data-section="builder"><span aria-hidden="true">🧩</span><div><strong>Конструктор фраз</strong><small>24 упражнения · Соберите предложение</small></div><b aria-hidden="true">›</b></button>
-        <button type="button" class="menu-item menu-daily" data-section="daily"><span aria-hidden="true">🗓</span><div><strong>Ежедневное занятие</strong><small id="daily-home">Три коротких задания</small></div><b aria-hidden="true">›</b></button>
-        <button type="button" class="menu-item menu-listening" data-section="listening"><span aria-hidden="true">🎧</span><div><strong>Аудирование</strong><small>30 заданий и 8 разговоров</small></div><b aria-hidden="true">›</b></button>
-        <button type="button" class="menu-item menu-mistakes" data-section="mistakes"><span aria-hidden="true">↻</span><div><strong>Работа над ошибками</strong><small id="mistakes-home">Повторите задания, в которых ошиблись</small></div><b aria-hidden="true">›</b></button>
-        <button type="button" class="menu-item" data-section="dictionary"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span>Словарь</button>
-        <button type="button" class="menu-item" data-section="tests"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4h4v5h-4a2 2 0 0 0 0 4h4v5h-5v-4h-5v4H4v-5h4a2 2 0 0 0 0-4H4V7h4z"/></svg></span>Тесты</button>
-        <button type="button" class="menu-item" data-section="progress"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-6M12 17V4M18 17V8"/><path d="M5 10l6-6m1 0h3m-3 0v3" opacity=".6"/></svg></span>Мой прогресс</button>
-        <button type="button" class="menu-item" data-section="about"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></span>О боте</button>
-        <button type="button" class="menu-item" data-section="review"><span aria-hidden="true">↻</span>Повторение <small id="review-count"></small></button>
-        <button type="button" class="menu-item" data-section="dialogues"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M18 10h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-4-3h-5a2 2 0 0 1-2-2v-1"/></svg></span>Диалоги</button>
+        <button type="button" class="menu-item menu-lessons" data-section="lessons"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><span class="menu-copy"><strong>Мои уроки</strong><small>6 уроков · Français A1</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="menu-item menu-builder" data-section="builder"><span aria-hidden="true">🧩</span><span class="menu-copy"><strong>Конструктор фраз</strong><small>24 упражнения · Соберите предложение</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="menu-item menu-daily" data-section="daily"><span aria-hidden="true">🗓</span><span class="menu-copy"><strong>Ежедневное занятие</strong><small id="daily-home">Три коротких задания</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="menu-item menu-listening" data-section="listening"><span aria-hidden="true">🎧</span><span class="menu-copy"><strong>Аудирование</strong><small>30 заданий и 8 разговоров</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="menu-item menu-mistakes" data-section="mistakes"><span aria-hidden="true">↻</span><span class="menu-copy"><strong>Работа над ошибками</strong><small id="mistakes-home">Повторите задания, в которых ошиблись</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="menu-item" data-section="dictionary"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><span class="menu-copy"><strong>Словарь</strong></span></button>
+        <button type="button" class="menu-item" data-section="tests"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4h4v5h-4a2 2 0 0 0 0 4h4v5h-5v-4h-5v4H4v-5h4a2 2 0 0 0 0-4H4V7h4z"/></svg></span><span class="menu-copy"><strong>Тесты</strong></span></button>
+        <button type="button" class="menu-item" data-section="progress"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-6M12 17V4M18 17V8"/><path d="M5 10l6-6m1 0h3m-3 0v3" opacity=".6"/></svg></span><span class="menu-copy"><strong>Мой прогресс</strong></span></button>
+        <button type="button" class="menu-item" data-section="about"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></span><span class="menu-copy"><strong>О боте</strong></span></button>
+        <button type="button" class="menu-item" data-section="review"><span aria-hidden="true">↻</span><span class="menu-copy"><strong>Повторение</strong><small id="review-count"></small></span></button>
+        <button type="button" class="menu-item" data-section="dialogues"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M18 10h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-4-3h-5a2 2 0 0 1-2-2v-1"/></svg></span><span class="menu-copy"><strong>Диалоги</strong></span></button>
     </nav>
     <nav class="screen-bar" id="screen-bar" aria-label="Навигация по экрану" hidden>
         <button type="button" id="screen-back" class="screen-button" aria-label="Назад">← Назад</button>
@@ -422,6 +461,7 @@
     </nav>
 
     <section id="guide" class="panel guide-panel" aria-labelledby="guide-heading" hidden>
+        <p id="guide-topic-number" class="muted" hidden></p>
         <h2 id="guide-heading" tabindex="-1">Мой маршрут</h2>
         <div id="guide-overview">
             <p id="guide-overview-text" class="muted"></p>
@@ -4765,6 +4805,7 @@
         function showGuideMap() {
             enterScreen('guide');
             const next = firstGuideTodo();
+            $('guide-topic-number').hidden = true;
             $('guide-heading').textContent = 'Мой маршрут';
             $('guide-overview').hidden = false;
             $('guide-lesson').hidden = true;
@@ -4774,11 +4815,12 @@
             list.replaceChildren();
             lessons.forEach((lesson, i) => {
                 const done = guidePassed(i);
-                const card = button(undefined, 'dialogue-pick lesson-pick', () => openGuide(i, done ? 0 : undefined));
-                const text = make('div');
-                text.append(make('strong', (i + 1) + '. ' + lesson.title),
+                const card = button(undefined, 'dialogue-pick guide-topic', () => openGuide(i, done ? 0 : undefined));
+                const number = make('span', String(i + 1), 'guide-topic-badge');
+                const text = make('span', undefined, 'guide-topic-copy');
+                text.append(make('strong', lesson.title),
                     make('small', done ? 'Пройдено · Можно повторить' : i === next ? 'Следующая тема' : 'После предыдущих тем'));
-                card.append(text);
+                card.append(number, text);
                 card.disabled = !done && i !== next;
                 if (i === next) card.setAttribute('aria-current','step');
                 list.append(card);
@@ -4802,7 +4844,9 @@
             if (!lessons[id]) return showGuideMap();
             enterScreen('guide', id);
             guideId = id;
-            $('guide-heading').textContent = 'Тема ' + (id + 1) + ' из ' + lessons.length + ' · ' + lessons[id].title;
+            $('guide-topic-number').hidden = false;
+            $('guide-topic-number').textContent = 'Тема ' + (id + 1) + ' из ' + lessons.length;
+            $('guide-heading').textContent = lessons[id].title;
             $('guide-goal').textContent = guideCurriculum[id].goal;
             $('guide-overview').hidden = true;
             $('guide-lesson').hidden = false;
