@@ -354,6 +354,8 @@
         #story-feedback p { margin: .45rem 0; }
         #story-transcript { margin-top: .75rem; }
         #story-view .listening-speeds { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+        .menu-mistakes { grid-column:1/-1; min-width:0; }
+        #mistake-list .dialogue-pick { min-width:0; overflow-wrap:anywhere; }
     </style>
 </head>
 
@@ -380,6 +382,7 @@
         <button type="button" class="menu-item menu-builder" data-section="builder"><span aria-hidden="true">🧩</span><div><strong>Конструктор фраз</strong><small>24 упражнения · Соберите предложение</small></div><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item menu-daily" data-section="daily"><span aria-hidden="true">🗓</span><div><strong>Ежедневное занятие</strong><small id="daily-home">Три коротких задания</small></div><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item menu-listening" data-section="listening"><span aria-hidden="true">🎧</span><div><strong>Аудирование</strong><small>30 заданий и 8 разговоров</small></div><b aria-hidden="true">›</b></button>
+        <button type="button" class="menu-item menu-mistakes" data-section="mistakes"><span aria-hidden="true">↻</span><div><strong>Работа над ошибками</strong><small id="mistakes-home">Повторите задания, в которых ошиблись</small></div><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item" data-section="dictionary"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span>Словарь</button>
         <button type="button" class="menu-item" data-section="tests"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4h4v5h-4a2 2 0 0 0 0 4h4v5h-5v-4h-5v4H4v-5h4a2 2 0 0 0 0-4H4V7h4z"/></svg></span>Тесты</button>
         <button type="button" class="menu-item" data-section="progress"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-6M12 17V4M18 17V8"/><path d="M5 10l6-6m1 0h3m-3 0v3" opacity=".6"/></svg></span>Мой прогресс</button>
@@ -393,6 +396,16 @@
         <button type="button" class="screen-button screen-home-button" data-home aria-label="Главное меню">⌂ <span>Меню</span></button>
     </nav>
 
+    <section id="mistakes" class="panel" aria-labelledby="mistakes-title" hidden>
+        <h2 id="mistakes-title" tabindex="-1">↻ Работа над ошибками</h2>
+        <p class="muted">Здесь появляются ошибки из тестов, аудирования и диктантов. Ответьте правильно с первой попытки, чтобы убрать задание из списка.</p>
+        <p id="mistakes-summary" role="status"></p>
+        <div class="dialogue-list" id="mistake-list"></div>
+        <div class="listening-speeds" id="mistakes-empty">
+            <button type="button" class="secondary" data-section="tests">К тестам</button>
+            <button type="button" class="secondary" data-section="listening">К аудированию</button>
+        </div>
+    </section>
     <section id="daily" class="panel" aria-labelledby="daily-title" hidden>
         <h2 id="daily-title" tabindex="-1">🗓 Ежедневное занятие</h2>
         <p id="daily-date" class="muted"></p>
@@ -431,7 +444,7 @@
         <div id="story-view" hidden>
             <h3 id="story-title" tabindex="-1"></h3>
             <div class="listening-prompt">
-                <p class="muted">Послушайте разговор до конца. Запись можно повторить или замедлить.</p>
+                <p class="muted" id="story-instructions">Послушайте разговор до конца. Запись можно повторить или замедлить.</p>
                 <audio id="story-audio" controls preload="metadata" style="width:100%;max-width:420px" aria-label="Запись разговора"></audio>
                 <div class="listening-speeds">
                     <button id="story-normal" type="button" class="secondary" aria-pressed="true">1× Обычная</button>
@@ -655,6 +668,7 @@
         <div class="progress-row"><strong>Ежедневные занятия</strong><div id="daily-progress-total" class="muted"></div><button type="button" class="secondary" data-section="daily">К занятию</button></div>
         <div class="progress-row"><strong>Аудирование</strong><div id="listening-progress-total" class="muted"></div><button type="button" class="secondary" data-section="listening">Тренировать слух</button></div>
         <div class="progress-row"><strong>Конструктор фраз</strong><div id="builder-progress-total" class="muted"></div><button type="button" class="secondary" data-section="builder">Собирать фразы</button></div>
+        <div class="progress-row"><strong>Работа над ошибками</strong><div id="mistakes-progress" class="muted"></div><button type="button" class="secondary" data-section="mistakes">Повторить ошибки</button></div>
         <p id="storage-note" class="muted">Лучшие результаты сохраняются в этом браузере или приложении на устройстве.</p>
     </section>
 
@@ -1686,7 +1700,7 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
+        const sections = ['mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
         const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":13},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":15},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":14},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":16},{"icon":"🚫","desc":"Ne… pas","count":7},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":20}];
         let currentScreen = { section: null, detail: null };
         let historyDepth = 0, restoringScreen = false, historyEnabled = false;
@@ -1727,13 +1741,14 @@
             if (name === 'lessons') return showLessonList();
             if (name === 'builder') return showBuilderList();
             if (name === 'daily') return showDaily();
+            if (name === 'mistakes') return showMistakes();
             if (name === 'listening') return showListeningList();
             if (name === 'tests') return showQuizList();
             if (name === 'dialogues') return showDialogueList();
             enterScreen(name);
-            if (name === 'progress') { renderProgress(); renderBuilderProgress(); renderListeningProgress(); renderDailyStats(); }
+            if (name === 'progress') { renderProgress(); renderBuilderProgress(); renderListeningProgress(); renderDailyStats(); renderMistakeCounts(); }
             if (name === 'review') renderReview();
-            if (!name) { updateReviewCount(); renderDailyStats(); }
+            if (!name) { updateReviewCount(); renderDailyStats(); renderMistakeCounts(); }
         }
         function showLessonList() {
             enterScreen('lessons');
@@ -1769,7 +1784,8 @@
                 window.history.back();
                 return;
             }
-            if (isDailyRoute(currentScreen.detail)) showDaily();
+            if (isMistakeRoute(currentScreen.detail)) showMistakes();
+            else if (isDailyRoute(currentScreen.detail)) showDaily();
             else if (currentScreen.section === 'listening' && currentScreen.detail?.startsWith('story:')) showStoryList();
             else if (currentScreen.detail !== null) showSection(currentScreen.section);
             else showSection(null);
@@ -1780,6 +1796,7 @@
                 const route = state?.ffScreen;
                 historyDepth = Number.isInteger(state?.ffDepth) ? state.ffDepth : 0;
                 if (route?.section === 'lessons' && Number.isInteger(route.detail) && lessons[route.detail]) openLesson(route.detail);
+                else if (['tests','listening'].includes(route?.section) && isMistakeRoute(route.detail)) openMistake(route.detail.slice(8));
                 else if (['listening','builder'].includes(route?.section) && isDailyRoute(route.detail)) {
                     const day = Number(route.detail.slice(6));
                     if (day === dailyDay()) openDailyStep(route.section, day);
@@ -1894,17 +1911,17 @@
                     'secondary quiz-pick', () => startQuiz(i)));
             });
         }
-        function startQuiz(id) {
-            if (!Number.isInteger(id) || !lessons[id]) return;
-            enterScreen('tests', id);
+        function startQuiz(id, single = null, mistake = null) {
+            if (!Number.isInteger(id) || !lessons[id] || (single !== null && !lessons[id].qs[single])) return;
+            enterScreen('tests', mistake ? 'mistake:' + mistake : id);
             $('tests-title').hidden = true;
             $('test-intro').hidden = true;
-            quiz = { id, index: 0, correct: 0, answered: false };
+            quiz = { id, index: single ?? 0, correct: 0, answered: false, mistake };
             $('test-list').hidden = true;
             $('quiz').hidden = false;
             $('quiz-body').hidden = false;
             $('quiz-result').hidden = true;
-            $('quiz-title').textContent = 'Урок ' + (id + 1) + '. ' + lessons[id].title;
+            $('quiz-title').textContent = (mistake ? 'Работа над ошибками · ' : '') + 'Урок ' + (id + 1) + '. ' + lessons[id].title;
             renderQuestion();
         }
         function renderQuestion() {
@@ -1912,9 +1929,9 @@
             const questions = lessons[quiz.id].qs;
             const [prompt, answer, wrong, clip, word] = questions[quiz.index];
             quiz.answered = false;
-            $('quiz-step').textContent = 'Вопрос ' + (quiz.index + 1) + ' из ' + questions.length;
-            $('quiz-progress').max = questions.length;
-            $('quiz-progress').value = quiz.index;
+            $('quiz-step').textContent = quiz.mistake ? 'Один вопрос для повторения' : 'Вопрос ' + (quiz.index + 1) + ' из ' + questions.length;
+            $('quiz-progress').max = quiz.mistake ? 1 : questions.length;
+            $('quiz-progress').value = quiz.mistake ? 0 : quiz.index;
             $('quiz-question').textContent = prompt;
             $('quiz-listen').hidden = !clip;
             const audio = $('quiz-audio');
@@ -1923,10 +1940,10 @@
             audio.load();
             $('revealed-word').hidden = true;
             $('revealed-word').textContent = word || '';
-            $('reveal-word').hidden = !word;
+            $('reveal-word').hidden = !word || !!quiz.mistake;
             $('quiz-feedback').textContent = '';
             $('quiz-next').hidden = true;
-            $('quiz-next').textContent = quiz.index === questions.length - 1 ? 'Показать результат →' : 'Следующий вопрос →';
+            $('quiz-next').textContent = quiz.mistake ? 'К списку ошибок →' : quiz.index === questions.length - 1 ? 'Показать результат →' : 'Следующий вопрос →';
             const options = $('quiz-options'); options.replaceChildren();
             shuffle([answer, ...wrong]).forEach(value => {
                 const node = button(value, 'option', () => answerQuiz(value));
@@ -1940,6 +1957,9 @@
             const [, answer, , , word] = lessons[quiz.id].qs[quiz.index];
             const correct = value === answer;
             if (correct) quiz.correct++;
+            const key = 'q:' + quiz.id + ':' + quiz.index;
+            if (quiz.mistake && correct) removeMistake(key);
+            else if (!correct) recordMistake(key);
             $('quiz-options').querySelectorAll('button').forEach(option => {
                 option.disabled = true;
                 if (option.textContent === answer) option.classList.add('correct');
@@ -1947,7 +1967,8 @@
             });
             $('quiz-feedback').textContent = (correct ? '✅ Верно!' : '❌ Правильный ответ: ' + answer + '.') +
                 (word ? ' Французская фраза: ' + word + '.' : '');
-            $('quiz-progress').value = quiz.index + 1;
+            if (quiz.mistake) $('quiz-feedback').textContent += ' ' + mistakeResult(correct);
+            $('quiz-progress').value = quiz.mistake ? 1 : quiz.index + 1;
             $('quiz-next').hidden = false;
         }
         function completeQuiz() {
@@ -1972,6 +1993,7 @@
         }
         $('quiz-next').addEventListener('click', () => {
             if (!quiz || !quiz.answered) return;
+            if (quiz.mistake) return navigateBack();
             quiz.index++;
             if (quiz.index >= lessons[quiz.id].qs.length) completeQuiz();
             else renderQuestion();
@@ -3788,7 +3810,7 @@
       "Что заказали?",
       [
         1,
-        3
+        5
       ],
       "Кофе и круассан",
       "Чай и круассан",
@@ -4021,11 +4043,16 @@
             $('story-normal').setAttribute('aria-pressed',String(speed === 1));
             $('story-slow').setAttribute('aria-pressed',String(speed === 0.75));
         }
-        function openStory(id) {
+        function openStory(id, single = null, mistake = null) {
             const scene = dialogueScenarios.find(s => s.id === id);
-            if (!scene || !Object.hasOwn(storyQuestions, id)) return;
-            enterScreen('listening', 'story:' + id); listeningState = null;
-            storyState = {scene, heard:false, graded:false, picks:[]};
+            if (!scene || !Object.hasOwn(storyQuestions, id) || (single !== null && !storyQuestions[id][single])) return;
+            const route = mistake ? 'mistake:' + mistake : 'story:' + id;
+            enterScreen('listening', route); listeningState = null;
+            storyState = {scene, heard:false, graded:false, picks:[], questions:single === null ? [0,1,2] : [single], route, mistake};
+            $('story-instructions').textContent = mistake ? 'Прослушайте запись ещё раз и ответьте на один вопрос.' : 'Послушайте разговор до конца. Запись можно повторить или замедлить.';
+            $('story-back').textContent = mistake ? 'К списку ошибок' : 'Все диалоги';
+            $('story-retry').hidden = false;
+            $('story-retry').textContent = mistake ? 'Попробовать ещё раз' : 'Повторить диалог';
             listeningView('story-view');
             const player=$('story-audio');
             player.src='audio/dialogues/full-' + id + '.mp3'; setStorySpeed(1);
@@ -4037,37 +4064,42 @@
             $('story-title').focus({preventScroll:true});
         }
         function showStoryQuestions() {
-            if (!storyState || storyState.heard || currentScreen.detail !== 'story:' + storyState.scene.id) return;
+            if (!storyState || storyState.heard || currentScreen.detail !== storyState.route) return;
             const state = storyState; state.heard = true;
             const questions = $('story-questions');
-            storyQuestions[state.scene.id].forEach(([question,,...options], i) => {
+            state.questions.forEach((i, order) => {
+                const [question,,...options] = storyQuestions[state.scene.id][i];
                 const field=make('fieldset', undefined, 'story-question');
-                field.append(make('legend', (i+1) + '. ' + question));
+                field.append(make('legend', (order+1) + '. ' + question));
                 for (const option of shuffle(options)) {
                     const label = make('label', undefined, 'option');
                     const radio = make('input'); radio.type='radio'; radio.name='story-q'+i;
                     if (option === options[0]) radio.required=true;
                     radio.addEventListener('change', () => {
                         state.picks[i]=option;
-                        $('story-check').disabled = ![0,1,2].every(j => state.picks[j] !== undefined);
+                        $('story-check').disabled = !state.questions.every(j => state.picks[j] !== undefined);
                     });
                     label.append(radio, make('span', option)); field.append(label);
                 }
                 questions.append(field);
             });
             $('story-form').hidden=false;
-            $('story-audio-status').textContent='Теперь ответьте на три вопроса. Запись можно включить ещё раз.';
+            $('story-audio-status').textContent=state.mistake ? 'Ответьте на вопрос. Запись можно включить ещё раз.' : 'Теперь ответьте на три вопроса. Запись можно включить ещё раз.';
         }
         function checkStory(event) {
             event.preventDefault();
             const state=storyState;
-            if (!state?.heard || state.graded || ![0,1,2].every(i => state.picks[i] !== undefined)) return;
+            if (!state?.heard || state.graded || !state.questions.every(i => state.picks[i] !== undefined)) return;
             state.graded=true;
             const lines = storyLines(state.scene);
             let score=0;
-            storyQuestions[state.scene.id].forEach(([question,proof,answer], i) => {
-                const yes=state.picks[i]===answer;
-                if (yes) score++;
+            state.questions.forEach(i => {
+                const [question,proof,answer] = storyQuestions[state.scene.id][i];
+                const yes=state.picks[i]===answer, key='s:'+state.scene.id+':'+i;
+                if (yes) {
+                    score++;
+                    if(state.mistake) removeMistake(key);
+                } else recordMistake(key);
                 const item=make('p');
                 const lead=make('strong', (yes?'✓ ':'✗ ') + question);
                 const fr=make('span', [proof].flat().map(j => lines[j][1]).join(' '));
@@ -4076,8 +4108,10 @@
                 $('story-feedback').append(item);
             });
             const id=state.scene.id;
-            storyBest[id]=Math.max(storyBest[id] ?? 0,score);
-            try { localStorage.setItem(STORY_KEY, JSON.stringify(storyBest)); } catch (_) { storyStorage=false; }
+            if (!state.mistake) {
+                storyBest[id]=Math.max(storyBest[id] ?? 0,score);
+                try { localStorage.setItem(STORY_KEY, JSON.stringify(storyBest)); } catch (_) { storyStorage=false; }
+            }
             for (const [speaker,french,russian] of lines) {
                 const bubble = make('div', undefined, 'dialogue-bubble');
                 const fr=make('span', french, 'dialogue-fr'); fr.lang='fr';
@@ -4088,22 +4122,29 @@
             }
             $('story-form').hidden=true;
             $('story-result').hidden=false;
-            $('story-score').textContent='Правильных ответов: '+score+' из 3';
-            if (!storyStorage) $('story-feedback').append(make('p','Сохранение на устройстве недоступно.','muted'));
+            $('story-score').textContent=state.mistake ? (score ? '✓ Верно!' : 'Пока не получилось') : 'Правильных ответов: '+score+' из 3';
+            if (state.mistake) {
+                $('story-feedback').append(make('p',mistakeResult(score>0),'muted'));
+                $('story-retry').hidden=score>0;
+            } else if (!storyStorage) $('story-feedback').append(make('p','Сохранение на устройстве недоступно.','muted'));
             $('story-score').focus();
         }
         $('story-normal').addEventListener('click',()=>setStorySpeed(1));
         $('story-slow').addEventListener('click',()=>setStorySpeed(0.75));
         $('story-audio').addEventListener('ended',showStoryQuestions);
         $('story-audio').addEventListener('error',()=>{
-            if(storyState && currentScreen.detail === 'story:'+storyState.scene.id) {
+            if(storyState && currentScreen.detail === storyState.route) {
                 $('story-audio-status').textContent='Не удалось загрузить запись. Проверьте подключение и попробуйте ещё раз.';
                 $('story-reload').hidden=false;
             }
         });
-        $('story-reload').addEventListener('click',()=>{if(storyState)openStory(storyState.scene.id);});
+        function reopenStory() {
+            if (storyState?.mistake) openMistake(storyState.mistake);
+            else if (storyState) openStory(storyState.scene.id);
+        }
+        $('story-reload').addEventListener('click',reopenStory);
         $('story-form').addEventListener('submit',checkStory);
-        $('story-retry').addEventListener('click',()=>{if(storyState)openStory(storyState.scene.id);});
+        $('story-retry').addEventListener('click',reopenStory);
         $('story-back').addEventListener('click',navigateBack);
 
         const LISTENING_KEY = 'francais-facile-listening-v1';
@@ -4136,13 +4177,13 @@
                 card.append(icon,text,arrow); list.append(card);
             });
         }
-        function startListening(id, daily = null, exercise = null) {
+        function startListening(id, daily = null, exercise = null, mistake = null) {
             const mode = listeningModes.find(m => m.id === id);
             if (!mode) return;
-            enterScreen('listening', daily === null ? id : 'daily:' + daily);
-            listeningState = {mode, daily, queue:exercise ? [exercise] : shuffle(mode.exercises), index:0, speed:1, correct:0, firstTry:0, complete:false};
+            enterScreen('listening', mistake ? 'mistake:' + mistake : daily === null ? id : 'daily:' + daily);
+            listeningState = {mode, daily, mistake, queue:exercise ? [exercise] : shuffle(mode.exercises), index:0, speed:1, correct:0, firstTry:0, complete:false};
             listeningView('listening-play');
-            $('listening-name').textContent = daily === null ? mode.icon + ' ' + mode.title : '🎧 Занятие дня · ' + mode.title;
+            $('listening-name').textContent = mistake ? '↻ Работа над ошибками · ' + mode.title : daily === null ? mode.icon + ' ' + mode.title : '🎧 Занятие дня · ' + mode.title;
             $('listening-exercise').hidden = false;
             $('listening-result').hidden = true;
             setListeningSpeed(1);
@@ -4213,6 +4254,7 @@
         function answerListeningMeaning(value,option) {
             if(!listeningState||listeningState.resolved||!ensureHeard()) return;
             if(value!==listeningState.exercise.ru) {
+                recordMistake('l:' + listeningState.exercise.id);
                 listeningState.attempted=true; option.disabled=true; option.classList.add('wrong');
                 $('listening-feedback').textContent='Не совсем. Послушайте запись ещё раз и попробуйте другой вариант.';
                 return;
@@ -4232,6 +4274,7 @@
             if(normalizeListening(raw,true)===normalizeListening(e.fr,true)) {
                 resolveListening(true,normalizeListening(raw,false)!==normalizeListening(e.fr,false));
             } else {
+                recordMistake('l:' + e.id);
                 listeningState.attempted=true;
                 $('listening-feedback').textContent='Пока не совпадает. Прослушайте ещё раз и проверьте написание.';
             }
@@ -4241,7 +4284,10 @@
             listeningState.resolved=true;
             listeningState.resolvedCorrect=correct;
             const e=listeningState.exercise;
-            if(correct){
+            const clean = correct && !listeningState.attempted;
+            if (!correct) recordMistake('l:' + e.id);
+            if (listeningState.mistake && clean) removeMistake(listeningState.mistake);
+            if(correct && !listeningState.mistake){
                 listeningState.correct++;
                 if(!listeningState.attempted)listeningState.firstTry++;
                 if (listeningState.daily !== null) markDaily(listeningState.daily, 4);
@@ -4252,6 +4298,7 @@
             $('listening-feedback').textContent=correct ?
                 (accentNote ? '✓ Верно по смыслу! Обратите внимание на диакритические знаки.' : '✓ Отлично! Правильный ответ.') :
                 'Ответ открыт. Это задание не засчитано, но его можно повторить.';
+            if (listeningState.mistake) $('listening-feedback').textContent += ' ' + mistakeResult(clean);
             $('listening-progress').value=listeningState.index+1;
             $('listening-options').querySelectorAll('button').forEach(b=>{
                 b.disabled=true;
@@ -4265,7 +4312,7 @@
             $('listening-pronunciation').textContent='['+e.pron+']';
             $('listening-russian').textContent=e.ru;
             $('listening-answer').hidden=false;
-            $('listening-next').textContent=listeningState.daily!==null?(correct?'К занятию →':'Попробовать ещё раз') : listeningState.index===listeningState.queue.length-1?'Завершить →':'Следующее задание →';
+            $('listening-next').textContent=listeningState.mistake ? 'К списку ошибок →' : listeningState.daily!==null?(correct?'К занятию →':'Попробовать ещё раз') : listeningState.index===listeningState.queue.length-1?'Завершить →':'Следующее задание →';
             $('listening-answer').scrollIntoView({block:'nearest'});
         }
         function finishListening() {
@@ -4296,6 +4343,7 @@
         $('listening-reveal').addEventListener('click',()=>{if(ensureHeard())resolveListening(false);});
         $('listening-next').addEventListener('click',()=>{
             if(!listeningState?.resolved || listeningState.complete)return;
+            if(listeningState.mistake) return navigateBack();
             if(listeningState.daily!==null) {
                 if(listeningState.resolvedCorrect) return navigateBack();
                 return renderListeningExercise();
@@ -4440,6 +4488,89 @@
         document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDailyDate(); });
         window.setInterval(refreshDailyDate, 60000);
 
+
+        // Keep retry items by exercise identity, not answer text or shuffled order.
+        const MISTAKE_KEY = 'francais-facile-mistakes-v1';
+        const isMistakeRoute = detail => typeof detail === 'string' && detail.startsWith('mistake:');
+        let mistakeQueue = [], mistakesPersistent = true;
+
+        function mistakeInfo(key) {
+            if (typeof key !== 'string') return null;
+            const parts=key.split(':');
+            if (parts[0]==='q' && parts.length===3 && parts.slice(1).every(p=>/^\d+$/.test(p))) {
+                const id=Number(parts[1]), pos=Number(parts[2]), lesson=lessons[id], q=lesson?.qs[pos];
+                if (!q) return null;
+                return {icon:'📝',title:'Тест · ' + lesson.title,desc:q[0]+' (вопрос '+(pos+1)+')',
+                    run:()=>startQuiz(id,pos,key)};
+            }
+            if (parts[0]==='l' && parts.length===2) {
+                for (const mode of listeningModes) {
+                    const pos=mode.exercises.findIndex(e=>e.id===parts[1]);
+                    if (pos>=0) return {icon:mode.icon,title:mode.title,desc:'Аудирование · задание '+(pos+1),
+                        run:()=>startListening(mode.id,null,mode.exercises[pos],key)};
+                }
+            }
+            if (parts[0]==='s' && parts.length===3 && /^\d+$/.test(parts[2])) {
+                const id=parts[1], pos=Number(parts[2]), scene=dialogueScenarios.find(e=>e.id===id);
+                const q=scene && storyQuestions[id]?.[pos];
+                if (q) return {icon:scene.icon,title:'Диалог · '+scene.name,desc:q[0],run:()=>openStory(id,pos,key)};
+            }
+            return null;
+        }
+        function loadMistakes() {
+            if (!mistakesPersistent) return;
+            try {
+                const saved=JSON.parse(localStorage.getItem(MISTAKE_KEY) || '[]');
+                if (Array.isArray(saved)) mistakeQueue=[...new Set(saved.filter(key=>mistakeInfo(key)))];
+            } catch (_) { mistakesPersistent=false; }
+        }
+        function saveMistakes() {
+            if (mistakesPersistent) {
+                try { localStorage.setItem(MISTAKE_KEY,JSON.stringify(mistakeQueue)); }
+                catch (_) { mistakesPersistent=false; }
+            }
+            renderMistakeCounts();
+        }
+        function recordMistake(key) {
+            if (!mistakeInfo(key)) return;
+            loadMistakes();
+            mistakeQueue=[key,...mistakeQueue.filter(other=>other!==key)];
+            saveMistakes();
+        }
+        function removeMistake(key) {
+            loadMistakes();
+            mistakeQueue=mistakeQueue.filter(other=>other!==key);
+            saveMistakes();
+        }
+        function mistakeResult(correct) {
+            return correct ? 'Задание убрано из списка ошибок.' : 'Задание осталось в списке. Попробуйте ещё раз без ошибки.';
+        }
+        function renderMistakeCounts() {
+            const count=mistakeQueue.length;
+            $('mistakes-home').textContent=count ? 'К повторению: '+count : 'Пока нет заданий для повторения';
+            $('mistakes-progress').textContent='К повторению: '+count;
+        }
+        function showMistakes() {
+            enterScreen('mistakes');
+            loadMistakes();
+            renderMistakeCounts();
+            const count=mistakeQueue.length;
+            $('mistakes-summary').textContent=(count ? 'К повторению: '+count+'.' : 'Пока нет заданий для повторения.') +
+                (mistakesPersistent ? '' : ' Список сохраняется только до закрытия страницы.');
+            $('mistakes-empty').hidden=!!count;
+            const list=$('mistake-list'); list.replaceChildren();
+            for (const key of mistakeQueue) {
+                const item=mistakeInfo(key);
+                if (item) list.append(storyCard(item.icon,item.title,item.desc,'Повторить',()=>openMistake(key)));
+            }
+            $('mistakes-title').focus({preventScroll:true});
+        }
+        function openMistake(key) {
+            loadMistakes();
+            if (!mistakeQueue.includes(key)) return showMistakes();
+            return mistakeInfo(key)?.run();
+        }
+        loadMistakes();
         $('screen-back').addEventListener('click', navigateBack);
         try {
             window.history.replaceState({ ffScreen: currentScreen, ffDepth: 0 }, '', window.location.href);
