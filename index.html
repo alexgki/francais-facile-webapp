@@ -262,6 +262,20 @@
         .phrase-pronunciation { font-size: 13px; color: var(--wine); margin: 3px 0; }
         .lesson-vocabulary-title { font-size: 18px; margin: 14px 0 8px; color: var(--navy); }
         /* One view at a time; the home dashboard and study screens are independent. */
+        .guide-start { margin: 14px 0 0; padding: 16px; border-radius: 16px; }
+        .guide-start h2 { font-size: 25px; margin: 0 0 6px; }
+        .guide-start p { margin: 0 0 12px; }
+        .guide-start .row-actions, .guide-panel .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        #guide-cta, #guide-next { min-height: 48px; }
+        #guide-cta { flex: 1 1 210px; text-align: center; }
+        #guide-map { flex: 1 1 110px; }
+        #guide-card { background: #fbf3e8; border: 1px solid var(--line); border-radius: 13px;
+            padding: 15px; margin: 12px 0; overflow-wrap: anywhere; }
+        #guide-card .phrase-word { font-size: 29px; margin: 0 0 7px; }
+        #guide-card .phrase-translation { font-size: 16px; color: var(--navy); margin: 7px 0 0; }
+        #guide-card .guide-tip { border-top: 1px solid var(--line); margin: 12px 0 0; padding-top: 10px; }
+        .guide-panel .secondary { min-height: 44px; }
+        #guide-heading:focus, #guide-card-title:focus { outline-offset: 3px; }
         .home-title { margin: 20px 0 10px; font-size: 23px; }
         .menu { margin-top: 10px; }
         .menu-item { min-height: 86px; }
@@ -379,7 +393,15 @@
         <div class="header-caption" aria-hidden="true"></div>
     </div>
 
-    <h2 class="home-title" id="home-title">Куда отправимся сегодня?</h2>
+    <section class="guide-start panel" style="min-height:auto" id="guide-start" aria-labelledby="guide-start-title">
+        <h2 id="guide-start-title">Французский с нуля</h2>
+        <p id="guide-summary" class="muted">Шесть тем: слушайте, повторяйте и проверяйте себя.</p>
+        <div class="row-actions">
+            <button type="button" class="primary" id="guide-cta">Начать с нуля →</button>
+            <button type="button" class="secondary" id="guide-map" data-section="guide">Мой маршрут</button>
+        </div>
+    </section>
+    <h2 class="home-title" id="home-title">Все разделы</h2>
     <nav class="menu" id="home-menu" aria-label="Главное меню">
         <button type="button" class="menu-item menu-lessons" data-section="lessons"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><div><strong>Мои уроки</strong><small>6 уроков · Français A1</small></div><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item menu-builder" data-section="builder"><span aria-hidden="true">🧩</span><div><strong>Конструктор фраз</strong><small>24 упражнения · Соберите предложение</small></div><b aria-hidden="true">›</b></button>
@@ -398,6 +420,25 @@
         <div class="screen-brand"><span class="flag" aria-hidden="true"></span><span lang="fr">Français <em>Facile</em></span></div>
         <button type="button" class="screen-button screen-home-button" data-home aria-label="Главное меню">⌂ <span>Меню</span></button>
     </nav>
+
+    <section id="guide" class="panel guide-panel" aria-labelledby="guide-heading" hidden>
+        <h2 id="guide-heading" tabindex="-1">Мой маршрут</h2>
+        <div id="guide-overview">
+            <p id="guide-overview-text" class="muted"></p>
+            <div class="dialogue-list" id="guide-list"></div>
+        </div>
+        <div id="guide-lesson" hidden>
+            <p id="guide-goal"></p>
+            <p id="guide-steps" class="muted"></p>
+            <progress id="guide-progress" class="progress-bar" aria-label="Карточки урока"></progress>
+            <div id="guide-card"></div>
+            <div class="row-actions">
+                <button type="button" class="primary" id="guide-next">Следующая карточка →</button>
+                <button type="button" class="secondary" id="guide-prev">← Предыдущая</button>
+                <button type="button" class="secondary" data-section="guide">Мой маршрут</button>
+            </div>
+        </div>
+    </section>
 
     <section id="mistakes" class="panel" aria-labelledby="mistakes-title" hidden>
         <h2 id="mistakes-title" tabindex="-1">↻ Работа над ошибками</h2>
@@ -654,6 +695,7 @@
                 <p id="result-summary" class="progress-value" tabindex="-1"></p>
                 <p id="result-message"></p>
                 <div class="row-actions">
+                    <button type="button" class="primary" id="guide-after-quiz" hidden></button>
                     <button type="button" class="primary" id="quiz-retry">Повторить тест</button>
                     <button type="button" class="secondary" data-section="progress">Мой прогресс</button>
                 </div>
@@ -1727,7 +1769,7 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
+        const sections = ['guide', 'mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
         const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":17},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":19},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":18},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":20},{"icon":"🚫","desc":"Ne… pas","count":11},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":24}];
         let currentScreen = { section: null, detail: null };
         let historyDepth = 0, restoringScreen = false, historyEnabled = false;
@@ -1757,6 +1799,7 @@
             }
             $('home-hero').hidden = !!name;
             $('home-title').hidden = !!name;
+            $('guide-start').hidden = !!name;
             $('home-menu').hidden = !!name;
             $('screen-bar').hidden = !name;
             sections.forEach(id => { $(id).hidden = id !== name; });
@@ -1766,6 +1809,7 @@
         function showSection(name) {
             if (name && !sections.includes(name)) return;
             if (name === 'lessons') return showLessonList();
+            if (name === 'guide') return showGuideMap();
             if (name === 'builder') return showBuilderList();
             if (name === 'daily') return showDaily();
             if (name === 'mistakes') return showMistakes();
@@ -1775,7 +1819,7 @@
             enterScreen(name);
             if (name === 'progress') { renderProgress(); renderBuilderProgress(); renderListeningProgress(); renderDailyStats(); renderMistakeCounts(); }
             if (name === 'review') renderReview();
-            if (!name) { updateReviewCount(); renderDailyStats(); renderMistakeCounts(); }
+            if (!name) { renderGuideHome(); updateReviewCount(); renderDailyStats(); renderMistakeCounts(); }
         }
         function showLessonList() {
             enterScreen('lessons');
@@ -1811,7 +1855,8 @@
                 window.history.back();
                 return;
             }
-            if (isMistakeRoute(currentScreen.detail)) showMistakes();
+            if (currentScreen.section === 'tests' && isGuideQuiz(currentScreen.detail)) openGuide(Number(currentScreen.detail.slice(6)));
+            else if (isMistakeRoute(currentScreen.detail)) showMistakes();
             else if (isDailyRoute(currentScreen.detail)) showDaily();
             else if (currentScreen.section === 'listening' && currentScreen.detail?.startsWith('story:')) showStoryList();
             else if (currentScreen.detail !== null) showSection(currentScreen.section);
@@ -1823,6 +1868,8 @@
                 const route = state?.ffScreen;
                 historyDepth = Number.isInteger(state?.ffDepth) ? state.ffDepth : 0;
                 if (route?.section === 'lessons' && Number.isInteger(route.detail) && lessons[route.detail]) openLesson(route.detail);
+                else if (route?.section === 'guide' && Number.isInteger(route.detail) && lessons[route.detail]) openGuide(route.detail);
+                else if (route?.section === 'tests' && isGuideQuiz(route.detail)) startQuiz(Number(route.detail.slice(6)), null, null, true);
                 else if (['tests','listening'].includes(route?.section) && isMistakeRoute(route.detail)) openMistake(route.detail.slice(8));
                 else if (['listening','builder'].includes(route?.section) && isDailyRoute(route.detail)) {
                     const day = Number(route.detail.slice(6));
@@ -1938,17 +1985,17 @@
                     'secondary quiz-pick', () => startQuiz(i)));
             });
         }
-        function startQuiz(id, single = null, mistake = null) {
+        function startQuiz(id, single = null, mistake = null, guided = false) {
             if (!Number.isInteger(id) || !lessons[id] || (single !== null && !lessons[id].qs[single])) return;
-            enterScreen('tests', mistake ? 'mistake:' + mistake : id);
+            enterScreen('tests', mistake ? 'mistake:' + mistake : guided ? 'guide:' + id : id);
             $('tests-title').hidden = true;
             $('test-intro').hidden = true;
-            quiz = { id, index: single ?? 0, correct: 0, answered: false, mistake };
+            quiz = { id, index: single ?? 0, correct: 0, answered: false, mistake, guided };
             $('test-list').hidden = true;
             $('quiz').hidden = false;
             $('quiz-body').hidden = false;
             $('quiz-result').hidden = true;
-            $('quiz-title').textContent = (mistake ? 'Работа над ошибками · ' : '') + 'Урок ' + (id + 1) + '. ' + lessons[id].title;
+            $('quiz-title').textContent = (mistake ? 'Работа над ошибками · ' : guided ? 'Проверка · ' : '') + 'Урок ' + (id + 1) + '. ' + lessons[id].title;
             renderQuestion();
         }
         function renderQuestion() {
@@ -2015,6 +2062,11 @@
                 '🎉 Отлично! Урок засчитан. Лучший результат сохранён.' :
                 'Хорошая попытка! Для зачёта нужно не менее 80%. Повторите урок и попробуйте ещё раз.';
             if (!storageAvailable) $('result-message').textContent += ' Постоянное сохранение на этом устройстве недоступно.';
+            if (quiz.guided && percent >= 80) {
+                delete guidePositions[quiz.id];
+                saveGuide();
+            }
+            renderGuideResult(percent);
             renderProgress();
             $('result-summary').focus({preventScroll: true});
         }
@@ -2025,7 +2077,7 @@
             if (quiz.index >= lessons[quiz.id].qs.length) completeQuiz();
             else renderQuestion();
         });
-        $('quiz-retry').addEventListener('click', () => { if (quiz) startQuiz(quiz.id); });
+        $('quiz-retry').addEventListener('click', () => { if (quiz) startQuiz(quiz.id, null, null, quiz.guided); });
         $('reveal-word').addEventListener('click', () => {
             $('revealed-word').hidden = false;
             $('reveal-word').hidden = true;
@@ -4600,7 +4652,7 @@
         loadMistakes();
 
         // Use the same MP3 playback control for vocabulary cards and opening examples.
-        document.querySelectorAll('.lesson-page .phrase-list li, .lesson-page .lesson-note').forEach(card => {
+        function setupLessonAudio(card) {
             const audio = card.querySelector('audio');
             const french = audio?.dataset.lessonSpoken || card.querySelector('.phrase-word')?.textContent;
             if (!audio || !french) return;
@@ -4639,7 +4691,175 @@
             audio.controls = false;
             audio.hidden = true;
             card.append(control, status);
+        }
+        document.querySelectorAll('.lesson-page .phrase-list li, .lesson-page .lesson-note').forEach(setupLessonAudio);
+
+        // A short, resumable route built from the existing lesson cards and quizzes.
+        const GUIDE_KEY = 'francais-facile-guide-v1';
+        const guideCurriculum = [
+            {goal:'Научитесь поздороваться, поблагодарить и попрощаться.', cards:[
+                ['Bonjour','Универсальное приветствие днём. Подходит и для незнакомого человека.'],
+                ['Bonsoir','Так здороваются вечером.'],
+                ['Salut','Неформальное приветствие. Используйте с друзьями.'],
+                ['Merci','Простое «спасибо» в любой ситуации.'],
+                ['Au revoir','Нейтральное «до свидания».']]},
+            {goal:'Разберитесь, как сказать «я», «ты», «мы» и «вы».', cards:[
+                ['Je','Перед гласной je часто превращается в j’ (например, j’ai).'],
+                ['Tu','Обращение к одному человеку на «ты».'],
+                ['Il','Обычно «он».'],
+                ['Elle','Обычно «она».'],
+                ['Nous','Означает «мы».'],
+                ['Vous','Означает «вы» для нескольких людей или вежливое «Вы» для одного.'],
+                ['Ils','«Они», если группа мужская или смешанная.'],
+                ['Elles','«Они», если речь только о женщинах.']]},
+            {goal:'Научитесь говорить, кто вы, где вы и готовы ли вы, с глаголом être («быть»).', cards:[
+                ['Je suis','Je suis étudiant. = Я студент.'],
+                ['Tu es','Tu es prêt. = Ты готов.'],
+                ['Elle est','Elle est à Paris. = Она в Париже. С il используется та же форма: il est.'],
+                ['Nous sommes','Nous sommes ici. = Мы здесь.'],
+                ['Vous êtes','Vous êtes prêts ? = Вы готовы?'],
+                ['Ils sont','С elles форма такая же: elles sont.']]},
+            {goal:'Научитесь говорить, что у кого-то есть, и называть возраст с avoir («иметь»).', cards:[
+                ['J’ai','J’ai un livre. = У меня есть книга.'],
+                ['Tu as','Tu as un stylo. = У тебя есть ручка.'],
+                ['Il a','Il a vingt ans. = Ему двадцать лет. Для возраста тоже нужен avoir.'],
+                ['Nous avons','Nous avons un chien. = У нас есть собака.'],
+                ['Vous avez','Vous avez une question ? = У вас есть вопрос?'],
+                ['Ils ont','С elles форма такая же: elles ont.']]},
+            {goal:'Поставьте ne перед глаголом, а pas после него.', cards:[
+                ['Je ne parle pas.','Ne и pas окружают parle.'],
+                ['Il n’est pas là.','Перед гласной ne превращается в n’ (n’est).'],
+                ['Je n’ai pas de chat.','После отрицания un chat здесь превращается в de chat.'],
+                ['Nous n’avons pas de voiture.','Тот же порядок у être: Nous ne sommes pas prêts. = Мы не готовы.']]},
+            {goal:'Разберитесь, когда нужны le, la, l’, les, un и une.', cards:[
+                {note:'Le / la', fr:'Le livre / La table', phon:'[лё ливр / ла табль]', ru:'Книга / стол', tip:'Le с мужским родом, la с женским. Род французского слова не всегда совпадает с русским.'},
+                {note:'L’', fr:'L’ami / L’école', phon:'[лами / леколь]', ru:'Друг / школа', tip:'Перед гласной или немым h вместо le и la пишут l’.'},
+                {note:'Les', fr:'Les livres', phon:'[ле ливр]', ru:'Книги', tip:'Les употребляется во множественном числе независимо от рода.'},
+                {note:'Un / une', fr:'Un livre / Une table', phon:'[эн ливр / юн табль]', ru:'Одна книга / один стол', tip:'Когда предмет не конкретный, используйте un для мужского рода, une для женского.'},
+                {note:'Des', fr:'Des livres', phon:'[дэ ливр]', ru:'Несколько книг', tip:'Des подходит для неопределённого множества.'}]}
+        ];
+        let guidePositions = {};
+        let guideId = 0, guideIndex = 0;
+        try {
+            const saved = JSON.parse(localStorage.getItem(GUIDE_KEY) || '{}');
+            guideCurriculum.forEach(({cards}, i) => {
+                if (Number.isInteger(saved?.[i]) && saved[i] >= 0 && saved[i] < cards.length) guidePositions[i] = saved[i];
+            });
+        } catch (_) {}
+        function saveGuide() {
+            try { localStorage.setItem(GUIDE_KEY, JSON.stringify(guidePositions)); } catch (_) {}
+        }
+        function guidePassed(i) { return (scores[i] ?? 0) / lessons[i].qs.length >= 0.8; }
+        function firstGuideTodo() { return lessons.findIndex((_, i) => !guidePassed(i)); }
+        function guideNumberDone() { return lessons.filter((_, i) => guidePassed(i)).length; }
+        function isGuideQuiz(detail) { return typeof detail === 'string' && /^guide:[0-5]$/.test(detail); }
+
+        function renderGuideHome() {
+            const next = firstGuideTodo();
+            const started = next !== 0 || Object.keys(guidePositions).length > 0 || Object.keys(scores).length > 0;
+            $('guide-cta').textContent = next < 0 ? 'К ежедневному занятию →' : started ? 'Продолжить обучение →' : 'Начать с нуля →';
+            $('guide-summary').textContent = next < 0 ? 'Все 6 тем пройдены. Закрепите их на коротком занятии.' :
+                (started ? 'Пройдено ' + guideNumberDone() + ' из ' + lessons.length + ' · Далее: ' + lessons[next].title :
+                    'Начните с приветствий: одна карточка за раз, затем короткий тест.');
+        }
+        function showGuideMap() {
+            enterScreen('guide');
+            const next = firstGuideTodo();
+            $('guide-heading').textContent = 'Мой маршрут';
+            $('guide-overview').hidden = false;
+            $('guide-lesson').hidden = true;
+            $('guide-overview-text').textContent = 'Пройдено ' + guideNumberDone() + ' из ' + lessons.length +
+                '. Тему засчитывает тест: минимум 4 ответа из 5.';
+            const list = $('guide-list');
+            list.replaceChildren();
+            lessons.forEach((lesson, i) => {
+                const done = guidePassed(i);
+                const card = button(undefined, 'dialogue-pick lesson-pick', () => openGuide(i, done ? 0 : undefined));
+                const text = make('div');
+                text.append(make('strong', (i + 1) + '. ' + lesson.title),
+                    make('small', done ? 'Пройдено · Можно повторить' : i === next ? 'Следующая тема' : 'После предыдущих тем'));
+                card.append(text);
+                card.disabled = !done && i !== next;
+                if (i === next) card.setAttribute('aria-current','step');
+                list.append(card);
+            });
+            $('guide-heading').focus({preventScroll: true});
+        }
+        function guideSource(id, item) {
+            const page = document.querySelector('.lesson-page[data-lesson="' + id + '"]');
+            if (Array.isArray(item)) {
+                const [fr, tip] = item;
+                const word = Array.from(page.querySelectorAll('.phrase-word')).find(node => node.textContent === fr);
+                const card = word.closest('li');
+                return {fr, tip, phon:card.querySelector('.phrase-pronunciation').textContent,
+                    ru:card.querySelector('.phrase-translation').textContent,
+                    src:card.querySelector('audio').getAttribute('src')};
+            }
+            const note = Array.from(page.querySelectorAll('.lesson-note')).find(el => el.querySelector('strong')?.textContent === item.note);
+            return {...item, src:note.querySelector('audio').getAttribute('src')};
+        }
+        function openGuide(id, position = guidePositions[id] ?? 0) {
+            if (!lessons[id]) return showGuideMap();
+            enterScreen('guide', id);
+            guideId = id;
+            $('guide-heading').textContent = 'Тема ' + (id + 1) + ' из ' + lessons.length + ' · ' + lessons[id].title;
+            $('guide-goal').textContent = guideCurriculum[id].goal;
+            $('guide-overview').hidden = true;
+            $('guide-lesson').hidden = false;
+            renderGuideCard(position, false);
+            $('guide-heading').focus({preventScroll: true});
+        }
+        function renderGuideCard(index, focus) {
+            const cards = guideCurriculum[guideId].cards;
+            if (index < 0 || index >= cards.length) return;
+            stopAudio();
+            guideIndex = index;
+            guidePositions[guideId] = index;
+            saveGuide();
+            const {fr, phon, ru, tip, src} = guideSource(guideId,cards[index]);
+            const card = $('guide-card');
+            const word = make('h3',fr,'phrase-word');
+            word.id = 'guide-card-title'; word.lang = 'fr'; word.tabIndex = -1;
+            const audio = make('audio');
+            audio.controls = true; audio.preload = 'none';
+            audio.setAttribute('src',src);
+            audio.setAttribute('aria-label','Произношение: ' + fr);
+            card.replaceChildren(word,make('div',phon,'phrase-pronunciation'),make('div',ru,'phrase-translation'),audio);
+            setupLessonAudio(card);
+            card.append(make('p',tip,'guide-tip'));
+            $('guide-steps').textContent = 'Карточка ' + (index + 1) + ' из ' + cards.length + ' · Послушайте и повторите';
+            $('guide-progress').max = cards.length;
+            $('guide-progress').value = index + 1;
+            $('guide-prev').hidden = index === 0;
+            $('guide-next').textContent = index === cards.length - 1 ? 'К тесту: 5 вопросов →' : 'Следующая карточка →';
+            if (focus) word.focus();
+        }
+        function renderGuideResult(percent) {
+            const action = $('guide-after-quiz');
+            const retry = $('quiz-retry');
+            action.hidden = !quiz.guided;
+            action.className = 'primary';
+            retry.className = quiz.guided ? 'secondary' : 'primary';
+            if (!quiz.guided) return;
+            const next = firstGuideTodo();
+            action.textContent = percent < 80 ? 'Повторить карточки' : next >= 0 ?
+                'Дальше: ' + lessons[next].title + ' →' : 'К ежедневному занятию →';
+            action.onclick = () => {
+                if (percent < 80) openGuide(quiz.id, 0);
+                else if (next >= 0) openGuide(next);
+                else showSection('daily');
+            };
+        }
+        $('guide-cta').addEventListener('click', () => {
+            const next = firstGuideTodo();
+            if (next >= 0) openGuide(next); else showSection('daily');
         });
+        $('guide-next').addEventListener('click', () => {
+            if (guideIndex + 1 === guideCurriculum[guideId].cards.length) startQuiz(guideId, null, null, true);
+            else renderGuideCard(guideIndex + 1, true);
+        });
+        $('guide-prev').addEventListener('click', () => renderGuideCard(guideIndex - 1, true));
+
         $('screen-back').addEventListener('click', navigateBack);
         try {
             window.history.replaceState({ ffScreen: currentScreen, ffDepth: 0 }, '', window.location.href);
