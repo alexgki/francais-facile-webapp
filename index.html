@@ -180,6 +180,8 @@
             padding: 12px; min-height: 44px; border-radius: 12px; margin: 4px 0 12px;
             font-size: 16px;
         }
+        .dict-filter { display: flex; align-items: center; gap: .55rem; min-height: 44px; margin-top: .35rem; cursor: pointer; }
+        .dict-filter input { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--wine, #792f43); }
         .search::placeholder { color: #796e62; }
         .dict-entry audio { margin: 6px 0; }
         .dict-entry .secondary { font-size: 14px; margin: 4px 0; }
@@ -702,9 +704,10 @@
     <section id="dictionary" class="panel" aria-labelledby="dictionary-title" hidden>
         
         <h2 id="dictionary-title">📖 Словарь</h2>
-        <p class="muted">Все 80 слов и фраз имеют французские аудиозаписи. Воспроизведение не зависит от голоса устройства.</p>
+        <p class="muted">У каждого слова и фразы есть перевод, подсказка по произношению и французская аудиозапись.</p>
         <label for="dict-search">Поиск на французском или русском</label>
         <input id="dict-search" class="search" type="search" placeholder="Например, merci или спасибо" autocomplete="off">
+        <label class="dict-filter"><input id="dict-lessons-only" type="checkbox"> Только новые фразы из уроков</label>
         <p id="dict-count" class="muted" aria-live="polite"></p>
         <p id="dict-message" role="status" class="muted"></p>
         <ul id="dictionary-list" class="phrase-list"></ul>
@@ -1974,20 +1977,50 @@
             speechSynthesis.speak(speech);
         }
 
+        // Search-only additions; the original dictionary remains the review and daily set.
+        const extraLessonEntries = [
+            ["Bienvenue !","Добро пожаловать!","vocab/lesson_1_plus_1","бьенвёню"],
+            ["Enchanté !","Приятно познакомиться!","vocab/lesson_1_plus_2","аншанте"],
+            ["Bonne soirée !","Хорошего вечера!","vocab/lesson_1_plus_3","бон суаре"],
+            ["À demain !","До завтра!","vocab/lesson_1_plus_4","а дёмэн"],
+            ["Elle et moi","Она и я","vocab/lesson_2_plus_1","эль э муа"],
+            ["Toi et moi","Ты и я","vocab/lesson_2_plus_2","туа э муа"],
+            ["Et toi ?","А ты?","vocab/lesson_2_plus_3","э туа"],
+            ["Qui est là ?","Кто там?","vocab/lesson_2_plus_4","ки э ла"],
+            ["Je suis à la maison.","Я дома.","vocab/lesson_3_plus_1","жё сюи за ла мэзон"],
+            ["Tu es en avance.","Ты пришёл / пришла заранее.","vocab/lesson_3_plus_2","тю э ан наванс"],
+            ["Elle est en retard.","Она опаздывает.","vocab/lesson_3_plus_3","эль э ан рётар"],
+            ["Nous sommes ensemble.","Мы вместе.","vocab/lesson_3_plus_4","ну сом ансанбль"],
+            ["J’ai vingt ans.","Мне двадцать лет.","vocab/lesson_4_plus_1","жэ вэн тан"],
+            ["Tu as le temps ?","У тебя есть время?","vocab/lesson_4_plus_2","тю а лё тан"],
+            ["Nous avons un problème.","У нас проблема.","vocab/lesson_4_plus_3","ну завон эн проблем"],
+            ["Vous avez raison.","Вы правы.","vocab/lesson_4_plus_4","ву заве рэзон"],
+            ["Je ne travaille pas aujourd’hui.","Я сегодня не работаю.","vocab/lesson_5_plus_1","жё нё травай па ожурдюи"],
+            ["Il n’est pas là.","Его здесь нет.","vocab/lesson_5_plus_2","иль нэ па ла"],
+            ["Nous n’avons pas de voiture.","У нас нет машины.","vocab/lesson_5_plus_3","ну навон па дё вуатюр"],
+            ["Je ne bois pas de café.","Я не пью кофе.","vocab/lesson_5_plus_4","жё нё буа па дё кафе"],
+            ["Le ticket","Билет (например, на автобус)","vocab/lesson_6_plus_1","лё тикэ"],
+            ["La carte","Карта / меню","vocab/lesson_6_plus_2","ла карт"],
+            ["L’addition","Счёт в кафе или ресторане","vocab/lesson_6_plus_3","ладисьон"],
+            ["Des fruits","Фрукты (неопределённое количество)","vocab/lesson_6_plus_4","дэ фрюи"]
+        ];
+        const searchableDictionary = [...dictionary, ...extraLessonEntries];
+
         function renderDictionary() {
             stopAudio();
             $('dict-message').textContent = '';
             const query = normalize($('dict-search').value);
-            const matches = dictionary.filter(([fr, ru]) =>
+            const source = $('dict-lessons-only').checked ? extraLessonEntries : searchableDictionary;
+            const matches = source.filter(([fr, ru]) =>
                 normalize(fr).includes(query) || normalize(ru).includes(query));
-            $('dict-count').textContent = 'Найдено: ' + matches.length + ' из ' + dictionary.length;
+            $('dict-count').textContent = 'Найдено: ' + matches.length + ' из ' + source.length;
             const list = $('dictionary-list');
             list.replaceChildren();
             if (!matches.length) list.append(make('li', 'Ничего не найдено. Попробуйте другое слово.'));
-            matches.forEach(([fr, ru, clip]) => {
+            matches.forEach(([fr, ru, clip, pronunciation = reviewPronunciations[fr]]) => {
                 const li = make('li', undefined, 'dict-entry');
                 const word = make('div', fr, 'phrase-word'); word.lang = 'fr';
-                li.append(word, make('div', '[' + reviewPronunciations[fr] + ']', 'phrase-pronunciation'), make('div', ru, 'phrase-translation'));
+                li.append(word, make('div', '[' + pronunciation + ']', 'phrase-pronunciation'), make('div', ru, 'phrase-translation'));
                 if (clip) {
                     const audio = make('audio');
                     audio.controls = true; audio.preload = 'none';
@@ -2001,6 +2034,7 @@
             });
         }
         $('dict-search').addEventListener('input', renderDictionary);
+        $('dict-lessons-only').addEventListener('change', renderDictionary);
         renderDictionary();
 
         function shuffle(items) {
