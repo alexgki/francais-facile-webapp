@@ -172,6 +172,11 @@
         .option:disabled { cursor: default; opacity: 1; }
         .quiz-top { margin-bottom: 12px; }
         #quiz-audio { margin: 12px 0; }
+        .quiz-fixes { margin-top: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+        .quiz-fixes > h4 { margin: 0 0 8px; }
+        .quiz-fixes audio { width: 100%; max-width: 420px; }
+        .quiz-fixes .option { min-height: 44px; overflow-wrap: anywhere; }
+        #quiz-fixes-start, #quiz-fixes-next, #quiz-fixes-close { min-height: 44px; }
         #quiz-feedback { min-height: 24px; line-height: 1.45; margin: 10px 0; }
         #quiz-question { line-height: 1.4; font-size: 21px; margin: 13px 0; }
         .quiz-pick { display: block; text-align: left; width: 100%; margin-top: 8px; }
@@ -739,9 +744,22 @@
                 <p id="result-message"></p>
                 <div class="row-actions">
                     <button type="button" class="primary" id="guide-after-quiz" hidden></button>
+                    <button type="button" class="secondary" id="quiz-fixes-start" aria-controls="quiz-fixes" aria-expanded="false" hidden>Разобрать ошибки</button>
                     <button type="button" class="primary" id="quiz-retry">Повторить тест</button>
                     <button type="button" class="secondary" data-section="progress">Мой прогресс</button>
                 </div>
+                <section id="quiz-fixes" class="quiz-fixes" aria-labelledby="quiz-fixes-title" hidden>
+                    <h4 id="quiz-fixes-title" tabindex="-1">Ошибки этого теста</h4>
+                    <p id="quiz-fixes-summary" class="muted" role="status"></p>
+                    <h4 id="quiz-fixes-prompt" tabindex="-1"></h4>
+                    <audio id="quiz-fixes-audio" controls preload="none" aria-label="Прослушать французскую фразу" hidden></audio>
+                    <div id="quiz-fixes-options"></div>
+                    <p id="quiz-fixes-feedback" role="status" hidden></p>
+                    <div class="row-actions">
+                        <button type="button" class="primary" id="quiz-fixes-next" hidden></button>
+                        <button type="button" class="secondary" id="quiz-fixes-close">К результату</button>
+                    </div>
+                </section>
             </div>
         </div>
     </section>
@@ -2064,7 +2082,7 @@
             enterScreen('tests', mistake ? 'mistake:' + mistake : guided ? 'guide:' + id : id);
             $('tests-title').hidden = true;
             $('test-intro').hidden = true;
-            quiz = { id, index: single ?? 0, correct: 0, answered: false, mistake, guided };
+            quiz = { id, index: single ?? 0, correct: 0, answered: false, mistake, guided, missed: [] };
             $('test-list').hidden = true;
             $('quiz').hidden = false;
             $('quiz-body').hidden = false;
@@ -2107,7 +2125,10 @@
             if (correct) quiz.correct++;
             const key = 'q:' + quiz.id + ':' + quiz.index;
             if (quiz.mistake && correct) removeMistake(key);
-            else if (!correct) recordMistake(key);
+            else if (!correct) {
+                recordMistake(key);
+                if (quiz.guided) quiz.missed.push(quiz.index);
+            }
             $('quiz-options').querySelectorAll('button').forEach(option => {
                 option.disabled = true;
                 if (option.textContent === answer) option.classList.add('correct');
@@ -2141,8 +2162,98 @@
                 saveGuide();
             }
             renderGuideResult(percent);
+            setupQuizFixes(quiz);
             renderProgress();
             $('result-summary').focus({preventScroll: true});
+        }
+        // Practice belongs to this result, never to the score or the full mistakes list.
+        function setupQuizFixes(attempt) {
+            const start = $('quiz-fixes-start'), panel = $('quiz-fixes');
+            const title = $('quiz-fixes-title'), summary = $('quiz-fixes-summary');
+            const prompt = $('quiz-fixes-prompt'), options = $('quiz-fixes-options');
+            const audio = $('quiz-fixes-audio'), feedback = $('quiz-fixes-feedback');
+            const next = $('quiz-fixes-next'), close = $('quiz-fixes-close');
+            const remaining = new Set(attempt.missed);
+            const total = remaining.size;
+            panel.hidden = true;
+            start.setAttribute('aria-expanded', 'false');
+            resetQuestion();
+
+            function updateStart() {
+                start.hidden = remaining.size === 0;
+                start.textContent = 'Разобрать ошибки (' + remaining.size + ')';
+            }
+            function resetQuestion() {
+                stopAudio();
+                audio.removeAttribute('src');
+                audio.load();
+                audio.hidden = true;
+                prompt.hidden = true;
+                options.replaceChildren();
+                feedback.hidden = true;
+                feedback.textContent = '';
+                next.hidden = true;
+                next.onclick = null;
+            }
+            function returnToResult() {
+                resetQuestion();
+                panel.hidden = true;
+                start.setAttribute('aria-expanded', 'false');
+                updateStart();
+                (start.hidden ? $('result-summary') : start).focus();
+            }
+            function showQuestion(batch, step) {
+                resetQuestion();
+                const index = batch[step];
+                if (index === undefined) {
+                    summary.textContent = remaining.size === 0 ?
+                        'Все ошибки этого теста разобраны. Оценка не изменилась.' :
+                        'Разобрано ' + (total - remaining.size) + ' из ' + total + '. Остальные вопросы можно повторить ещё раз.';
+                    title.focus();
+                    return;
+                }
+                const [question, answer, wrong, clip, word] = lessons[attempt.id].qs[index];
+                summary.textContent = 'Повторение ' + (step + 1) + ' из ' + batch.length + ' · На оценку не влияет';
+                prompt.textContent = question;
+                prompt.hidden = false;
+                if (clip) {
+                    audio.src = 'audio/' + clip + '.mp3';
+                    audio.hidden = false;
+                }
+                let answered = false;
+                for (const value of shuffle([answer, ...wrong])) {
+                    const option = button(value, 'option', () => {
+                        if (answered) return;
+                        answered = true;
+                        const correct = value === answer;
+                        if (correct) {
+                            remaining.delete(index);
+                            removeMistake('q:' + attempt.id + ':' + index);
+                        }
+                        options.querySelectorAll('button').forEach(choice => {
+                            choice.disabled = true;
+                            if (choice.textContent === answer) choice.classList.add('correct');
+                            else if (choice === option) choice.classList.add('wrong');
+                        });
+                        feedback.textContent = (correct ? '✓ Верно!' : 'Правильный ответ: ' + answer + '.') +
+                            (word ? ' Французская фраза: ' + word + '.' : '');
+                        feedback.hidden = false;
+                        next.textContent = step + 1 < batch.length ? 'Следующая ошибка →' : 'Завершить повторение';
+                        next.hidden = false;
+                    });
+                    options.append(option);
+                }
+                next.onclick = () => showQuestion(batch, step + 1);
+                prompt.focus();
+            }
+            start.onclick = () => {
+                if (!panel.hidden) return returnToResult();
+                panel.hidden = false;
+                start.setAttribute('aria-expanded', 'true');
+                showQuestion([...remaining], 0);
+            };
+            close.onclick = returnToResult;
+            updateStart();
         }
         $('quiz-next').addEventListener('click', () => {
             if (!quiz || !quiz.answered) return;
