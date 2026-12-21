@@ -44,6 +44,19 @@
         button:focus-visible, input:focus-visible, summary:focus-visible {
             outline: 3px solid #aa674c; outline-offset: 3px;
         }
+        .basics-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 18px; }
+        .basics-nav button { min-height: 44px; margin: 0; overflow-wrap: anywhere; }
+        .basics-nav button[aria-pressed="true"] { background: var(--wine); color: white; }
+        .basics-letters { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 8px; }
+        .basics-letters .basics-letter { display: grid; gap: 2px; min-height: 58px; min-width: 0; margin: 0; padding: 8px 3px; }
+        .basics-letter strong { font-size: 19px; }
+        .basics-letter small { font-size: 15px; margin-left: .25em; }
+        .basics-letter span { font-size: 12px; }
+        .basics-note h4, .basics-note p { margin: 6px 0; }
+        .basics-route { display: block; min-height: 44px; width: 100%; margin-bottom: 12px; text-align: left; }
+        .basics-course { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+        #basics audio { width: 100%; max-width: 420px; }
+        #basics .row-actions button, #basics .option { min-height: 44px; }
         [hidden] { display: none !important; }
         .header {
             position: relative; isolation: isolate; overflow: hidden;
@@ -441,9 +454,10 @@
 
     <section class="guide-start panel" style="min-height:auto" id="guide-start" aria-labelledby="guide-start-title">
         <h2 id="guide-start-title">Французский с нуля</h2>
-        <p id="guide-summary" class="muted">Шесть тем: слушайте, повторяйте и проверяйте себя.</p>
+        <p id="guide-summary" class="muted">Начните с алфавита и первых правил или сразу переходите к урокам.</p>
         <div class="row-actions">
-            <button type="button" class="primary" id="guide-cta">Начать с нуля →</button>
+            <button type="button" class="primary" id="basics-home" data-section="basics">Основы французского →</button>
+            <button type="button" class="secondary" id="guide-cta">Начать с нуля →</button>
             <button type="button" class="secondary" id="guide-map" data-section="guide">Мой маршрут</button>
         </div>
     </section>
@@ -467,11 +481,95 @@
         <button type="button" class="screen-button screen-home-button" data-home aria-label="Главное меню">⌂ <span>Меню</span></button>
     </nav>
 
+    <section id="basics" class="panel" aria-labelledby="basics-heading" hidden>
+        <p class="muted">Перед первым уроком · можно пропустить</p>
+        <h2 id="basics-heading" tabindex="-1">Основы французского</h2>
+        <nav class="basics-nav" aria-label="Шаги вводного модуля">
+            <button type="button" class="secondary" data-basics-step="letters" aria-controls="basics-letters" aria-pressed="false">1. Алфавит</button>
+            <button type="button" class="secondary" data-basics-step="grammar" aria-controls="basics-grammar" aria-pressed="false">2. Грамматика</button>
+            <button type="button" class="secondary" data-basics-step="spelling" aria-controls="basics-spelling" aria-pressed="false">3. Орфография</button>
+            <button type="button" class="secondary" data-basics-step="check" aria-controls="basics-check" aria-pressed="false">4. Самопроверка</button>
+        </nav>
+        <div id="basics-letters" data-basics-panel hidden>
+            <h3 tabindex="-1">Алфавит: 26 букв</h3>
+            <p>Нажмите на букву и повторите за записью. Кириллица передаёт звучание приблизительно. Например, для французской U попробуйте произнести «и», округлив губы как для «у».</p>
+            <p class="muted">На записи сначала звучит <span lang="fr">la lettre</span> («буква»), затем её название. Название буквы и её звук в слове не всегда совпадают.</p>
+            <div class="basics-letters">
+                <button type="button" class="secondary basics-letter" data-basics-letter="A" aria-label="Прослушать A"><strong lang="fr">A<small>a</small></strong><span>а</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="B" aria-label="Прослушать B"><strong lang="fr">B<small>b</small></strong><span>бэ</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="C" aria-label="Прослушать C"><strong lang="fr">C<small>c</small></strong><span>сэ</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="D" aria-label="Прослушать D"><strong lang="fr">D<small>d</small></strong><span>дэ</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="E" aria-label="Прослушать E"><strong lang="fr">E<small>e</small></strong><span>ё</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="F" aria-label="Прослушать F"><strong lang="fr">F<small>f</small></strong><span>эф</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="G" aria-label="Прослушать G"><strong lang="fr">G<small>g</small></strong><span>жэ</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="H" aria-label="Прослушать H"><strong lang="fr">H<small>h</small></strong><span>аш</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="I" aria-label="Прослушать I"><strong lang="fr">I<small>i</small></strong><span>и</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="J" aria-label="Прослушать J"><strong lang="fr">J<small>j</small></strong><span>жи</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="K" aria-label="Прослушать K"><strong lang="fr">K<small>k</small></strong><span>ка</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="L" aria-label="Прослушать L"><strong lang="fr">L<small>l</small></strong><span>эль</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="M" aria-label="Прослушать M"><strong lang="fr">M<small>m</small></strong><span>эм</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="N" aria-label="Прослушать N"><strong lang="fr">N<small>n</small></strong><span>эн</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="O" aria-label="Прослушать O"><strong lang="fr">O<small>o</small></strong><span>о</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="P" aria-label="Прослушать P"><strong lang="fr">P<small>p</small></strong><span>пэ</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="Q" aria-label="Прослушать Q"><strong lang="fr">Q<small>q</small></strong><span>кю</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="R" aria-label="Прослушать R"><strong lang="fr">R<small>r</small></strong><span>эр</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="S" aria-label="Прослушать S"><strong lang="fr">S<small>s</small></strong><span>эс</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="T" aria-label="Прослушать T"><strong lang="fr">T<small>t</small></strong><span>тэ</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="U" aria-label="Прослушать U"><strong lang="fr">U<small>u</small></strong><span>ю</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="V" aria-label="Прослушать V"><strong lang="fr">V<small>v</small></strong><span>вэ</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="W" aria-label="Прослушать W"><strong lang="fr">W<small>w</small></strong><span>дубль вэ</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="X" aria-label="Прослушать X"><strong lang="fr">X<small>x</small></strong><span>икс</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="Y" aria-label="Прослушать Y"><strong lang="fr">Y<small>y</small></strong><span>игрек</span></button>
+                <button type="button" class="secondary basics-letter" data-basics-letter="Z" aria-label="Прослушать Z"><strong lang="fr">Z<small>z</small></strong><span>зэд</span></button>
+            </div>
+            <audio id="basics-letter-audio" preload="none"></audio>
+            <p id="basics-audio-status" class="muted" role="status"></p>
+            <p class="muted">Дополнительно: <a href="https://apprendre.tv5monde.com/fr/aides/prononciation-les-lettres-de-lalphabet" target="_blank" rel="noopener noreferrer">алфавит на TV5MONDE</a>.</p>
+            <div class="row-actions"><button type="button" class="primary" data-basics-step="grammar">Дальше: грамматика →</button></div>
+        </div>
+        <div id="basics-grammar" data-basics-panel hidden>
+            <h3 tabindex="-1">Первые предложения</h3>
+                <article class="lesson-note basics-note"><h4>Порядок слов</h4><p>В простом утверждении начните с того, кто действует, затем поставьте глагол. Остальное обычно идёт после него.</p><p><strong lang="fr">Je parle français.</strong><br><span class="muted">Я говорю по-французски.</span></p></article>
+                <article class="lesson-note basics-note"><h4>Местоимения</h4><p>Je — я, tu — ты, vous — вы. К незнакомому взрослому обычно обращаются на vous.</p><p><strong lang="fr">Vous parlez français.</strong><br><span class="muted">Вы говорите по-французски.</span></p></article>
+                <article class="lesson-note basics-note"><h4>Слова учим с артиклем</h4><p>Un и une — неопределённые артикли. Un ставят перед существительным мужского рода, une — женского. Род не всегда совпадает с русским.</p><p><strong lang="fr">un livre · une table</strong><br><span class="muted">книга · стол</span></p></article>
+                <article class="lesson-note basics-note"><h4>Быть и иметь</h4><p>Être — быть, avoir — иметь. В русском «есть» часто не произносится, а во французском глагол остаётся.</p><p><strong lang="fr">Je suis à Paris. · J’ai un livre.</strong><br><span class="muted">Я в Париже. · У меня есть книга.</span></p></article>
+                <article class="lesson-note basics-note"><h4>Отрицание</h4><p>В простом предложении ne ставят перед глаголом, pas после него. Перед гласной ne превращается в n’.</p><p><strong lang="fr">Je ne parle pas. · Je n’ai pas de livre.</strong><br><span class="muted">Я не говорю. · У меня нет книги.</span></p></article>
+                <article class="lesson-note basics-note"><h4>Простой вопрос</h4><p>В разговоре можно сохранить порядок слов и произнести фразу с вопросительной интонацией. На письме ставится вопросительный знак.</p><p><strong lang="fr">Vous parlez français ?</strong><br><span class="muted">Вы говорите по-французски?</span></p></article>
+            <div class="row-actions"><button type="button" class="primary" data-basics-step="spelling">Дальше: орфография →</button></div>
+        </div>
+        <div id="basics-spelling" data-basics-panel hidden>
+            <h3 tabindex="-1">Как писать слова</h3>
+                <article class="lesson-note basics-note"><h4>Акценты: é, è, ê</h4><p>Значки над буквами нельзя просто отбрасывать. У é и è звучание разное. Буква ê встречается, например, в être.</p><p><strong lang="fr">école · mère · être</strong><br><span class="muted">школа · мать · быть</span></p></article>
+                <article class="lesson-note basics-note"><h4>Различайте à и a, où и ou</h4><p>À — предлог («в», «к» в зависимости от контекста), a — форма глагола avoir. Où значит «где» или «куда», ou значит «или».</p><p><strong lang="fr">Je vais à Paris. · Où est le métro ?</strong><br><span class="muted">Я еду в Париж. · Где метро?</span></p></article>
+                <article class="lesson-note basics-note"><h4>Седиль: ç</h4><p>Перед a, o, u буква c с седилью читается как «с», а не как «к».</p><p><strong lang="fr">ça · garçon</strong><br><span class="muted">это · мальчик</span></p></article>
+                <article class="lesson-note basics-note"><h4>Трема: ë, ï, ü</h4><p>Две точки могут показать, что гласные читаются раздельно. В Noël слышны и o, и ë.</p><p><strong lang="fr">Noël · maïs</strong><br><span class="muted">Рождество · кукуруза</span></p></article>
+                <article class="lesson-note basics-note"><h4>Апостроф</h4><p>Перед гласной или немым h в коротких словах вроде je, le и la конечную гласную заменяют апострофом.</p><p><strong lang="fr">j’ai · l’école · l’hôtel</strong><br><span class="muted">у меня есть · школа · отель</span></p></article>
+                <article class="lesson-note basics-note"><h4>Не все буквы слышны</h4><p>Не переносите произношение названия буквы на слово. Например, конечная t в salut не произносится.</p><p><strong lang="fr">salut</strong><br><span class="muted">привет</span></p></article>
+                <article class="lesson-note basics-note"><h4>Заглавные тоже с акцентом</h4><p>У заглавной буквы сохраняют нужный знак: не E, а É, если в слове стоит é.</p><p><strong lang="fr">À Paris · École</strong><br><span class="muted">В Париже · Школа</span></p></article>
+            <p class="muted">Дополнительно: <a href="https://vitrinelinguistique.oqlf.gouv.qc.ca/23692/lorthographe/accents-trema-et-cedille/les-accents-fonctions-et-histoire" target="_blank" rel="noopener noreferrer">зачем нужны акценты (OQLF)</a>.</p>
+            <div class="row-actions"><button type="button" class="primary" data-basics-step="check">К самопроверке →</button></div>
+        </div>
+        <div id="basics-check" data-basics-panel hidden>
+            <h3 tabindex="-1">Короткая самопроверка</h3>
+            <p class="muted">Можно повторять. На оценки за уроки не влияет.</p>
+            <p id="basics-quiz-step" class="muted"></p>
+            <h4 id="basics-quiz-question" tabindex="-1"></h4>
+            <audio id="basics-quiz-audio" controls preload="none" aria-label="Прослушать задание" hidden></audio>
+            <div id="basics-quiz-options"></div>
+            <p id="basics-quiz-feedback" role="status"></p>
+            <div class="row-actions"><button type="button" class="primary" id="basics-quiz-next" hidden>Дальше →</button><button type="button" class="secondary" id="basics-quiz-reset" hidden>Пройти ещё раз</button></div>
+        </div>
+        <div class="row-actions basics-course">
+            <button type="button" class="secondary" id="basics-continue">К урокам маршрута →</button>
+        </div>
+    </section>
+
     <section id="guide" class="panel guide-panel" aria-labelledby="guide-heading" hidden>
         <p id="guide-topic-number" class="muted" hidden></p>
         <h2 id="guide-heading" tabindex="-1">Мой маршрут</h2>
         <div id="guide-overview">
             <p id="guide-overview-text" class="muted"></p>
+            <button type="button" class="secondary basics-route" data-section="basics">Перед уроком 1: Основы французского</button>
             <div class="dialogue-list" id="guide-list"></div>
         </div>
         <div id="guide-lesson" hidden>
@@ -1935,7 +2033,7 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['guide', 'mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
+        const sections = ['basics', 'guide', 'mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
         const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":17},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":19},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":18},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":20},{"icon":"🚫","desc":"Ne… pas","count":11},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":24},{"icon":"🕒","desc":"Цена в кафе и отправление поезда","count":22}];
         let currentScreen = { section: null, detail: null };
         let historyDepth = 0, restoringScreen = false, historyEnabled = false;
@@ -1976,6 +2074,7 @@
             if (name && !sections.includes(name)) return;
             if (name === 'lessons') return showLessonList();
             if (name === 'guide') return showGuideMap();
+            if (name === 'basics') return openBasics();
             if (name === 'builder') return showBuilderList();
             if (name === 'daily') return showDaily();
             if (name === 'mistakes') return showMistakes();
@@ -5059,10 +5158,13 @@
         function renderGuideHome() {
             const next = firstGuideTodo();
             const started = next !== 0 || Object.keys(guidePositions).length > 0 || Object.keys(scores).length > 0;
-            $('guide-cta').textContent = next < 0 ? 'К ежедневному занятию →' : started ? 'Продолжить обучение →' : 'Начать с нуля →';
+            const beforeLessons = !started && !basicsSeen;
+            $('basics-home').className = beforeLessons ? 'primary' : 'secondary';
+            $('guide-cta').className = beforeLessons ? 'secondary' : 'primary';
+            $('guide-cta').textContent = next < 0 ? 'К ежедневному занятию →' : started ? 'Продолжить обучение →' : 'К уроку 1 →';
             $('guide-summary').textContent = next < 0 ? 'Все темы пройдены. Закрепите их на коротком занятии.' :
                 (started ? 'Пройдено ' + guideNumberDone() + ' из ' + lessons.length + ' · Далее: ' + lessons[next].title :
-                    'Начните с приветствий: одна карточка за раз, затем короткий тест.');
+                    (beforeLessons ? 'Начните с алфавита и первых правил или сразу переходите к урокам.' : 'Начните с приветствий: одна карточка за раз, затем короткий тест.'));
         }
         function showGuideMap() {
             enterScreen('guide');
@@ -5156,6 +5258,76 @@
                 else showSection('daily');
             };
         }
+        const BASICS_KEY = 'francais-facile-basics-seen-v1';
+        let basicsSeen = false;
+        try { basicsSeen = localStorage.getItem(BASICS_KEY) === '1'; } catch (_) {}
+        const basicsQuestions = [["Какая буква прозвучала?",["G","J","H","Z"],0,"G называется примерно «жэ», а J — «жи».","G"],["Как сказать «Я говорю по-французски»?",["Je français parle.","Je parle français.","Parle je français."],1,"В простом утверждении сначала подлежащее Je, затем глагол parle."],["Как сказать «стол», если table женского рода?",["un table","une table","le table"],1,"Une ставится перед существительным женского рода."],["Как написать «у меня есть»?",["Je ai","J’ai","Jai"],1,"Перед гласной a слово je сокращается до j’, а пропуск обозначается апострофом."],["Как написать «где» в вопросе «Где метро»?",["Ou","Où","Ôu"],1,"Où с акцентом означает «где» или «куда». Ou без акцента означает «или»."],["В каком варианте c читается как «с» перед a?",["ca","ça","cà"],1,"Седиль под c указывает на звук «с» перед a, o или u."],["Как написать «Я не говорю»?",["Je ne parle pas.","Je pas parle ne.","Je ne pas parle."],0,"В этом предложении ne стоит перед глаголом parle, а pas после него."]];
+        let basicsIndex = 0, basicsScore = 0;
+        function basicsTab(step, moveFocus = true) {
+            stopAudio();
+            $('basics-audio-status').textContent = '';
+            const panel = $('basics-' + step);
+            document.querySelectorAll('[data-basics-panel]').forEach(node => { node.hidden = node !== panel; });
+            document.querySelectorAll('.basics-nav button').forEach(node => { node.setAttribute('aria-pressed', String(node.dataset.basicsStep === step)); });
+            if (step === 'check' && !$('basics-quiz-step').textContent) renderBasicsQuiz();
+            if (moveFocus) panel.querySelector('h3').focus();
+        }
+        function openBasics() {
+            enterScreen('basics');
+            basicsTab('letters', false);
+            $('basics-heading').focus({preventScroll:true});
+        }
+        function renderBasicsQuiz() {
+            stopAudio();
+            const info = $('basics-quiz-step'), question = $('basics-quiz-question'), options = $('basics-quiz-options');
+            const feedback = $('basics-quiz-feedback'), next = $('basics-quiz-next'), retry = $('basics-quiz-reset');
+            const audio = $('basics-quiz-audio');
+            audio.removeAttribute('src'); audio.load(); audio.hidden = true;
+            options.replaceChildren(); feedback.textContent = ''; next.hidden = true;
+            const item = basicsQuestions[basicsIndex];
+            retry.hidden = !!item;
+            if (!item) {
+                info.textContent = 'Готово: ' + basicsScore + ' из ' + basicsQuestions.length;
+                question.textContent = 'Можно переходить к урокам';
+                return;
+            }
+            const [prompt, choices, correctIndex, explanation, letter] = item;
+            info.textContent = 'Вопрос ' + (basicsIndex + 1) + ' из ' + basicsQuestions.length;
+            question.textContent = prompt;
+            if (letter) { audio.src = 'audio/alphabet/' + letter + '.mp3'; audio.hidden = false; }
+            for (const index of shuffle(choices.map((_, i) => i))) {
+                const option = button(choices[index], 'option', () => {
+                    const correct = index === correctIndex;
+                    if (correct) basicsScore++;
+                    [...options.children].forEach(node => { node.disabled = true; if (node.textContent === choices[correctIndex]) node.classList.add('correct'); });
+                    if (!correct) option.classList.add('wrong');
+                    feedback.textContent = (correct ? 'Верно! ' : 'Правильный ответ: ' + choices[correctIndex] + '. ') + explanation;
+                    next.textContent = basicsIndex + 1 === basicsQuestions.length ? 'Показать результат →' : 'Следующий вопрос →';
+                    next.hidden = false;
+                });
+                options.append(option);
+            }
+        }
+        document.querySelectorAll('[data-basics-step]').forEach(node => node.addEventListener('click', () => basicsTab(node.dataset.basicsStep)));
+        document.querySelectorAll('[data-basics-letter]').forEach(node => node.addEventListener('click', () => {
+            if (currentScreen.section !== 'basics' || $('basics-letters').hidden) return;
+            const audio = $('basics-letter-audio'), status = $('basics-audio-status');
+            stopAudio();
+            status.textContent = '';
+            audio.src = 'audio/alphabet/' + node.dataset.basicsLetter + '.mp3';
+            audio.play().catch(error => {
+                if (error.name !== 'AbortError' && currentScreen.section === 'basics' && !$('basics-letters').hidden)
+                    status.textContent = 'Не удалось воспроизвести запись. Нажмите на букву ещё раз.';
+            });
+        }));
+        $('basics-quiz-next').addEventListener('click', () => { basicsIndex++; renderBasicsQuiz(); $('basics-quiz-question').focus(); });
+        $('basics-quiz-reset').addEventListener('click', () => { basicsIndex = basicsScore = 0; renderBasicsQuiz(); $('basics-quiz-question').focus(); });
+        $('basics-continue').addEventListener('click', () => {
+            basicsSeen = true;
+            try { localStorage.setItem(BASICS_KEY, '1'); } catch (_) {}
+            const next = firstGuideTodo();
+            if (next >= 0) openGuide(next); else showGuideMap();
+        });
         $('guide-cta').addEventListener('click', () => {
             const next = firstGuideTodo();
             if (next >= 0) openGuide(next); else showSection('daily');
