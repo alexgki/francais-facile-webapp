@@ -54,6 +54,13 @@
         .basics-letter span { font-size: 12px; }
         .basics-note h4, .basics-note p { margin: 6px 0; }
         .basics-pronunciation { display: block; margin: 2px 0 3px; overflow-wrap: anywhere; }
+        .basics-nav button:last-child { grid-column: 1 / -1; }
+        .reading-rule h4 { margin: 0 0 6px; }
+        .reading-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 8px; }
+        .reading-example { min-width: 0; border-top: 1px solid var(--line); padding: 8px 0 0; overflow-wrap: anywhere; }
+        .reading-example mark { background: #f0dfb8; color: var(--wine); border-radius: 3px; padding: 0 2px; }
+        .reading-example .lesson-speak { width: 100%; }
+        .reading-example .lesson-speak-status:empty { display: none; }
         .basics-route { display: block; min-height: 44px; width: 100%; margin-bottom: 12px; text-align: left; }
         .basics-course { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
         #basics audio { width: 100%; max-width: 420px; }
@@ -487,9 +494,10 @@
         <h2 id="basics-heading" tabindex="-1">Основы французского</h2>
         <nav class="basics-nav" aria-label="Шаги вводного модуля">
             <button type="button" class="secondary" data-basics-step="letters" aria-controls="basics-letters" aria-pressed="false">1. Алфавит</button>
-            <button type="button" class="secondary" data-basics-step="grammar" aria-controls="basics-grammar" aria-pressed="false">2. Грамматика</button>
-            <button type="button" class="secondary" data-basics-step="spelling" aria-controls="basics-spelling" aria-pressed="false">3. Орфография</button>
-            <button type="button" class="secondary" data-basics-step="check" aria-controls="basics-check" aria-pressed="false">4. Самопроверка</button>
+            <button type="button" class="secondary" data-basics-step="reading" aria-controls="basics-reading" aria-pressed="false">2. Правила чтения</button>
+            <button type="button" class="secondary" data-basics-step="grammar" aria-controls="basics-grammar" aria-pressed="false">3. Грамматика</button>
+            <button type="button" class="secondary" data-basics-step="spelling" aria-controls="basics-spelling" aria-pressed="false">4. Орфография</button>
+            <button type="button" class="secondary" data-basics-step="check" aria-controls="basics-check" aria-pressed="false">5. Самопроверка</button>
         </nav>
         <div id="basics-letters" data-basics-panel hidden>
             <h3 tabindex="-1">Алфавит: 26 букв</h3>
@@ -525,8 +533,123 @@
             </div>
             <audio id="basics-letter-audio" preload="none"></audio>
             <p id="basics-audio-status" class="muted" role="status"></p>
-            <p class="muted">Дополнительно: <a href="https://apprendre.tv5monde.com/fr/aides/prononciation-les-lettres-de-lalphabet" target="_blank" rel="noopener noreferrer">алфавит на TV5MONDE</a>.</p>
-            <div class="row-actions"><button type="button" class="primary" data-basics-step="grammar">Дальше: грамматика →</button></div>
+            <p class="muted">Дополнительно: <a href="https://apprendre.tv5monde.com/fr/aides/prononciation-comment-prononcer-lalphabet" target="_blank" rel="noopener noreferrer">алфавит на TV5MONDE</a>.</p>
+            <div class="row-actions"><button type="button" class="primary" data-basics-step="reading">Дальше: правила чтения →</button></div>
+        </div>
+        <div id="basics-reading" data-basics-panel hidden>
+            <h3 tabindex="-1">Как читать по-французски</h3>
+            <p>Посмотрите на выделенные буквы, попробуйте прочитать слово и нажмите «Прослушать», чтобы сравнить с записью.</p>
+            <p class="muted">Русская транскрипция приблизительна: в носовых гласных «н» не звучит отдельно, а u и eu не полностью совпадают с русскими звуками. Правила ниже — основные для начала, не без исключений.</p>
+            <div class="row-actions"><button type="button" class="secondary" data-basics-step="reading-practice">🎧 Перейти к тренировке</button></div>
+            <article class="lesson-note reading-rule">
+                <h4>1. OU и U</h4>
+                <p>ou обычно звучит как «у». Для u округлите губы как для «у», но произнесите «и»; русское «ю» только приблизительная подсказка.</p>
+                <div class="reading-examples">
+                    <div class="basics-note reading-example"><p><strong lang="fr">N<mark>ou</mark>s</strong><span class="phrase-pronunciation basics-pronunciation">[ну]</span><span class="muted">Мы</span></p><audio controls preload="none" data-lesson-spoken="Nous" src="audio/vocab/nous.mp3"></audio></div>
+                    <div class="basics-note reading-example"><p><strong lang="fr">T<mark>u</mark></strong><span class="phrase-pronunciation basics-pronunciation">[тю]</span><span class="muted">Ты</span></p><audio controls preload="none" data-lesson-spoken="Tu" src="audio/vocab/tu.mp3"></audio></div>
+                </div>
+            </article>
+            <article class="lesson-note reading-rule">
+                <h4>2. OI</h4>
+                <p>Чаще всего oi звучит как «уа» — произносите слитно.</p>
+                <div class="reading-examples">
+                    <div class="basics-note reading-example"><p><strong lang="fr">M<mark>oi</mark></strong><span class="phrase-pronunciation basics-pronunciation">[муа]</span><span class="muted">Я / меня</span></p><audio controls preload="none" data-lesson-spoken="Moi" src="audio/vocab/extra_2_1.mp3"></audio></div>
+                    <div class="basics-note reading-example"><p><strong lang="fr">Tr<mark>oi</mark>s</strong><span class="phrase-pronunciation basics-pronunciation">[труа]</span><span class="muted">Три</span></p><audio controls preload="none" data-lesson-spoken="Trois" src="audio/numbers/04.mp3"></audio></div>
+                </div>
+            </article>
+            <article class="lesson-note reading-rule">
+                <h4>3. AU и EAU</h4>
+                <p>Оба сочетания обычно дают один звук «о».</p>
+                <div class="reading-examples">
+                    <div class="basics-note reading-example"><p><strong lang="fr"><mark>Au</mark> revoir</strong><span class="phrase-pronunciation basics-pronunciation">[о рёвуар]</span><span class="muted">До свидания</span></p><audio controls preload="none" data-lesson-spoken="Au revoir" src="audio/au_revoir.mp3"></audio></div>
+                    <div class="basics-note reading-example"><p><strong lang="fr">De l’<mark>eau</mark></strong><span class="phrase-pronunciation basics-pronunciation">[дё ло]</span><span class="muted">Вода</span></p><audio controls preload="none" data-lesson-spoken="De l’eau" src="audio/vocab/extra_6_9.mp3"></audio></div>
+                </div>
+            </article>
+            <article class="lesson-note reading-rule">
+                <h4>4. EU</h4>
+                <p>У eu два распространённых округлённых звука, похожих на «ё» без начального «й». В deux звук более закрытый, в neuf — более открытый.</p>
+                <div class="reading-examples">
+                    <div class="basics-note reading-example"><p><strong lang="fr">D<mark>eu</mark>x</strong><span class="phrase-pronunciation basics-pronunciation">[дё]</span><span class="muted">Два</span></p><audio controls preload="none" data-lesson-spoken="Deux" src="audio/numbers/03.mp3"></audio></div>
+                    <div class="basics-note reading-example"><p><strong lang="fr">N<mark>eu</mark>f</strong><span class="phrase-pronunciation basics-pronunciation">[нёф]</span><span class="muted">Девять</span></p><audio controls preload="none" data-lesson-spoken="Neuf" src="audio/numbers/10.mp3"></audio></div>
+                </div>
+            </article>
+            <article class="lesson-note reading-rule">
+                <h4>5. É, -ER и -EZ</h4>
+                <p>В конце инфинитива на -er и формы глагола на -ez часто звучит закрытое «э», как é. В других словах окончания могут звучать иначе.</p>
+                <div class="reading-examples">
+                    <div class="basics-note reading-example"><p><strong lang="fr">Parl<mark>er</mark></strong><span class="phrase-pronunciation basics-pronunciation">[парле]</span><span class="muted">Говорить</span></p><audio controls preload="none" data-lesson-spoken="Parler" src="audio/vocab/parler.mp3"></audio></div>
+                    <div class="basics-note reading-example"><p><strong lang="fr">Vous av<mark>ez</mark></strong><span class="phrase-pronunciation basics-pronunciation">[ву заве]</span><span class="muted">У вас есть</span></p><audio controls preload="none" data-lesson-spoken="Vous avez" src="audio/vocab/extra_4_6.mp3"></audio></div>
+                </div>
+            </article>
+            <article class="lesson-note reading-rule">
+                <h4>6. AN и EN</h4>
+                <p>В этих примерах an и en перед согласной или в конце слова дают носовой гласный, близкий к «а». Не произносите отдельное «н».</p>
+                <div class="reading-examples">
+                    <div class="basics-note reading-example"><p><strong lang="fr"><mark>En</mark>ch<mark>an</mark>té !</strong><span class="phrase-pronunciation basics-pronunciation">[аншанте]</span><span class="muted">Приятно познакомиться!</span></p><audio controls preload="none" data-lesson-spoken="Enchanté !" src="audio/vocab/lesson_1_plus_2.mp3"></audio></div>
+                    <div class="basics-note reading-example"><p><strong lang="fr">Tr<mark>en</mark>te</strong><span class="phrase-pronunciation basics-pronunciation">[трант]</span><span class="muted">Тридцать</span></p><audio controls preload="none" data-lesson-spoken="Trente" src="audio/numbers/15.mp3"></audio></div>
+                </div>
+            </article>
+            <article class="lesson-note reading-rule">
+                <h4>7. ON</h4>
+                <p>В этих словах on даёт носовой звук, близкий к «о». Не произносите отдельное «н». Но если за n идёт гласная или второе n, правило часто меняется.</p>
+                <div class="reading-examples">
+                    <div class="basics-note reading-example"><p><strong lang="fr">B<mark>on</mark>jour</strong><span class="phrase-pronunciation basics-pronunciation">[бонжур]</span><span class="muted">Здравствуйте</span></p><audio controls preload="none" data-lesson-spoken="Bonjour" src="audio/bonjour.mp3"></audio></div>
+                    <div class="basics-note reading-example"><p><strong lang="fr"><mark>On</mark></strong><span class="phrase-pronunciation basics-pronunciation">[он]</span><span class="muted">Мы (разговорное) / кто-то</span></p><audio controls preload="none" data-lesson-spoken="On" src="audio/vocab/extra_2_5.mp3"></audio></div>
+                </div>
+            </article>
+            <article class="lesson-note reading-rule">
+                <h4>8. IN, AIN и EIN</h4>
+                <p>Часто обозначают носовой гласный, примерно как «э» с носовым оттенком, но без отдельного «н».</p>
+                <div class="reading-examples">
+                    <div class="basics-note reading-example"><p><strong lang="fr">Un tr<mark>ain</mark></strong><span class="phrase-pronunciation basics-pronunciation">[эн трэн]</span><span class="muted">Поезд</span></p><audio controls preload="none" data-lesson-spoken="Un train" src="audio/vocab/extra_6_3.mp3"></audio></div>
+                    <div class="basics-note reading-example"><p><strong lang="fr">C<mark>in</mark>q</strong><span class="phrase-pronunciation basics-pronunciation">[сэнк]</span><span class="muted">Пять</span></p><audio controls preload="none" data-lesson-spoken="Cinq" src="audio/numbers/06.mp3"></audio></div>
+                </div>
+            </article>
+            <article class="lesson-note reading-rule">
+                <h4>9. CH и PH</h4>
+                <p>В обычных словах ch часто читается как «ш» (есть исключения). Ph обычно звучит как «ф».</p>
+                <div class="reading-examples">
+                    <div class="basics-note reading-example"><p><strong lang="fr">Un <mark>ch</mark>at</strong><span class="phrase-pronunciation basics-pronunciation">[эн ша]</span><span class="muted">Кошка / кот</span></p><audio controls preload="none" data-lesson-spoken="Un chat" src="audio/vocab/un_chat.mp3"></audio></div>
+                    <div class="basics-note reading-example"><p><strong lang="fr">Une <mark>ph</mark>armacie</strong><span class="phrase-pronunciation basics-pronunciation">[юн фармаси]</span><span class="muted">Аптека</span></p><audio controls preload="none" data-lesson-spoken="Une pharmacie" src="audio/vocab/extra_6_10.mp3"></audio></div>
+                </div>
+            </article>
+            <article class="lesson-note reading-rule">
+                <h4>10. C и QU</h4>
+                <p>C перед e, i, y обычно звучит как «с», перед a, o, u — как «к». Qu в большинстве простых слов звучит как «к».</p>
+                <div class="reading-examples">
+                    <div class="basics-note reading-example"><p><strong lang="fr">Mer<mark>c</mark>i</strong><span class="phrase-pronunciation basics-pronunciation">[мерси]</span><span class="muted">Спасибо</span></p><audio controls preload="none" data-lesson-spoken="Merci" src="audio/merci.mp3"></audio></div>
+                    <div class="basics-note reading-example"><p><strong lang="fr"><mark>Qu</mark>atre</strong><span class="phrase-pronunciation basics-pronunciation">[катр]</span><span class="muted">Четыре</span></p><audio controls preload="none" data-lesson-spoken="Quatre" src="audio/numbers/05.mp3"></audio></div>
+                </div>
+            </article>
+            <article class="lesson-note reading-rule">
+                <h4>11. Конечные согласные</h4>
+                <p>В конце многих слов s, t, d, x не произносятся, но есть исключения. Сравните: в neuf конечная f слышна.</p>
+                <div class="reading-examples">
+                    <div class="basics-note reading-example"><p><strong lang="fr">Salu<mark>t</mark></strong><span class="phrase-pronunciation basics-pronunciation">[салю]</span><span class="muted">Привет</span></p><audio controls preload="none" data-lesson-spoken="Salut" src="audio/salut.mp3"></audio></div>
+                    <div class="basics-note reading-example"><p><strong lang="fr">Neu<mark>f</mark></strong><span class="phrase-pronunciation basics-pronunciation">[нёф]</span><span class="muted">Девять</span></p><audio controls preload="none" data-lesson-spoken="Neuf" src="audio/numbers/10.mp3"></audio></div>
+                </div>
+            </article>
+            <article class="lesson-note reading-rule">
+                <h4>12. Связывание слов (liaison)</h4>
+                <p>Между местоимением и следующим глаголом, начинающимся с гласной или немого h, конечная s обычно звучит как «з». Послушайте разницу.</p>
+                <div class="reading-examples">
+                    <div class="basics-note reading-example"><p><strong lang="fr">Vou<mark>s</mark></strong><span class="phrase-pronunciation basics-pronunciation">[ву]</span><span class="muted">Вы</span></p><audio controls preload="none" data-lesson-spoken="Vous" src="audio/vocab/vous.mp3"></audio></div>
+                    <div class="basics-note reading-example"><p><strong lang="fr">Vou<mark>s ê</mark>tes</strong><span class="phrase-pronunciation basics-pronunciation">[ву зэт]</span><span class="muted">Вы (есть)</span></p><audio controls preload="none" data-lesson-spoken="Vous êtes" src="audio/vocab/extra_3_6.mp3"></audio></div>
+                </div>
+            </article>
+            <p class="muted">Дополнительно на TV5MONDE: <a href="https://apprendre.tv5monde.com/fr/aides/prononciation-comment-prononcer-le-son-y" target="_blank" rel="noopener noreferrer">звук u</a>, <a href="https://apprendre.tv5monde.com/fr/aides/prononciation-comment-prononcer-la-lettre-o" target="_blank" rel="noopener noreferrer">сочетания с o</a>, <a href="https://apprendre.tv5monde.com/fr/aides/les-sons-o-et-e" target="_blank" rel="noopener noreferrer">носовые звуки</a>, <a href="https://apprendre.tv5monde.com/fr/aides/prononciation-la-liaison" target="_blank" rel="noopener noreferrer">связывание слов</a>.</p>
+            <div class="row-actions"><button type="button" class="primary" data-basics-step="reading-practice">🎧 Тренировка чтения →</button><button type="button" class="secondary" data-basics-step="grammar">Дальше: грамматика →</button></div>
+        </div>
+        <div id="basics-reading-practice" data-basics-panel hidden>
+            <h3 tabindex="-1">Тренировка чтения</h3>
+            <p class="muted">8 коротких заданий, в том числе на слух. Можно повторять сколько угодно, результаты уроков не меняются.</p>
+            <p id="reading-quiz-step" class="muted"></p>
+            <h4 id="reading-quiz-question" tabindex="-1"></h4>
+            <audio id="reading-quiz-audio" controls preload="none" aria-label="Прослушать задание" hidden></audio>
+            <div id="reading-quiz-options"></div>
+            <p id="reading-quiz-feedback" role="status"></p>
+            <div class="row-actions"><button type="button" class="primary" id="reading-quiz-next" hidden>Дальше →</button><button type="button" class="secondary" id="reading-quiz-reset" hidden>Пройти ещё раз</button></div>
+            <div class="row-actions"><button type="button" class="secondary" data-basics-step="reading">← К правилам чтения</button><button type="button" class="secondary" data-basics-step="grammar">К грамматике →</button></div>
         </div>
         <div id="basics-grammar" data-basics-panel hidden>
             <h3 tabindex="-1">Первые предложения</h3>
@@ -549,7 +672,7 @@
                 <article class="lesson-note basics-note"><h4>Апостроф</h4><p>Перед гласной или немым h в коротких словах вроде je, le и la конечную гласную заменяют апострофом.</p><p><strong lang="fr">j’ai · l’école · l’hôtel</strong><span class="phrase-pronunciation basics-pronunciation">[жэ · леколь · лотэль]</span><span class="muted">у меня есть · школа · отель</span></p><audio controls preload="none" aria-label="Произношение: j’ai · l’école · l’hôtel" data-lesson-spoken="j’ai · l’école · l’hôtel" src="audio/basics/example-11.mp3"></audio></article>
                 <article class="lesson-note basics-note"><h4>Не все буквы слышны</h4><p>Не переносите произношение названия буквы на слово. Например, конечная t в salut не произносится.</p><p><strong lang="fr">salut</strong><span class="phrase-pronunciation basics-pronunciation">[салю]</span><span class="muted">привет</span></p><audio controls preload="none" aria-label="Произношение: salut" data-lesson-spoken="salut" src="audio/salut.mp3"></audio></article>
                 <article class="lesson-note basics-note"><h4>Заглавные тоже с акцентом</h4><p>У заглавной буквы сохраняют нужный знак: не E, а É, если в слове стоит é.</p><p><strong lang="fr">À Paris · École</strong><span class="phrase-pronunciation basics-pronunciation">[а пари · эколь]</span><span class="muted">В Париже · Школа</span></p><audio controls preload="none" aria-label="Произношение: À Paris · École" data-lesson-spoken="À Paris · École" src="audio/basics/example-13.mp3"></audio></article>
-            <p class="muted">Дополнительно: <a href="https://vitrinelinguistique.oqlf.gouv.qc.ca/23692/lorthographe/accents-trema-et-cedille/les-accents-fonctions-et-histoire" target="_blank" rel="noopener noreferrer">зачем нужны акценты (OQLF)</a>.</p>
+            <p class="muted">Дополнительно: <a href="https://vitrinelinguistique.oqlf.gouv.qc.ca/23692/lorthographe/accents-trema-et-cedille/accent-aigu-et-accent-grave/les-accents-fonctions-et-histoire" target="_blank" rel="noopener noreferrer">зачем нужны акценты (OQLF)</a>.</p>
             <div class="row-actions"><button type="button" class="primary" data-basics-step="check">К самопроверке →</button></div>
         </div>
         <div id="basics-check" data-basics-panel hidden>
@@ -5271,8 +5394,9 @@
             $('basics-audio-status').textContent = '';
             const panel = $('basics-' + step);
             document.querySelectorAll('[data-basics-panel]').forEach(node => { node.hidden = node !== panel; });
-            document.querySelectorAll('.basics-nav button').forEach(node => { node.setAttribute('aria-pressed', String(node.dataset.basicsStep === step)); });
+            document.querySelectorAll('.basics-nav button').forEach(node => { node.setAttribute('aria-pressed', String(node.dataset.basicsStep === (step === 'reading-practice' ? 'reading' : step))); });
             if (step === 'check' && !$('basics-quiz-step').textContent) renderBasicsQuiz();
+            if (step === 'reading-practice' && !$('reading-quiz-step').textContent) renderReadingQuiz();
             if (moveFocus) panel.querySelector('h3').focus();
         }
         function openBasics() {
@@ -5311,6 +5435,41 @@
                 options.append(option);
             }
         }
+        const readingQuestions = [["Как обычно читается сочетание ou?",["«у»","«уа»","«о»"],0,"Ou даёт звук «у», как в nous."],["Какое слово вы услышали?",["Moi","Nous","Deux"],0,"Moi [муа] значит «я / меня». Oi звучит примерно как «уа».","audio/vocab/extra_2_1.mp3"],["Как звучит eau в слове eau («вода»)?",["«у»","«о»","«эа»"],1,"Eau обычно обозначает один звук «о»."],["Какое число прозвучало?",["Deux","Douze","Trois"],1,"Douze [дуз] — двенадцать; ou читается как «у», а eu в deux звучит иначе.","audio/numbers/12.mp3"],["Какое сочетание в слове train даёт носовой звук?",["tr","ai","ain"],2,"Ain — один носовой гласный, без отдельного звука «н»."],["Какое слово прозвучало?",["Bonjour","Bonsoir","Salut"],0,"Bonjour [бонжур] — здравствуйте. On в первом слоге носовой.","audio/bonjour.mp3"],["Какая буква в salut обычно не произносится?",["s","l","t"],2,"В salut конечная t немая; произносим примерно «салю»."],["Как звучит переход от vous к êtes в записи?",["«с»","«з»","Пауза без согласной"],1,"В vous êtes есть связывание: примерно «ву зэт».","audio/vocab/extra_3_6.mp3"]];
+        let readingIndex = 0, readingScore = 0;
+        function renderReadingQuiz() {
+            stopAudio();
+            const info = $('reading-quiz-step'), question = $('reading-quiz-question'), options = $('reading-quiz-options');
+            const feedback = $('reading-quiz-feedback'), next = $('reading-quiz-next'), retry = $('reading-quiz-reset');
+            const audio = $('reading-quiz-audio');
+            audio.removeAttribute('src'); audio.load(); audio.hidden = true;
+            options.replaceChildren(); feedback.textContent = ''; next.hidden = true;
+            const item = readingQuestions[readingIndex];
+            retry.hidden = !!item;
+            if (!item) {
+                info.textContent = 'Готово: ' + readingScore + ' из ' + readingQuestions.length;
+                question.textContent = readingScore === readingQuestions.length ? 'Отлично! Все ответы верны.' : 'Можно повторить правила и попробовать снова';
+                return;
+            }
+            const [prompt, choices, correctIndex, explanation, src] = item;
+            info.textContent = 'Вопрос ' + (readingIndex + 1) + ' из ' + readingQuestions.length;
+            question.textContent = prompt;
+            if (src) { audio.src = src; audio.hidden = false; }
+            for (const index of shuffle(choices.map((_, i) => i))) {
+                const option = button(choices[index], 'option', () => {
+                    const correct = index === correctIndex;
+                    if (correct) readingScore++;
+                    [...options.children].forEach(node => { node.disabled = true; if (node.textContent === choices[correctIndex]) node.classList.add('correct'); });
+                    if (!correct) option.classList.add('wrong');
+                    feedback.textContent = (correct ? 'Верно! ' : 'Правильный ответ: ' + choices[correctIndex] + '. ') + explanation;
+                    next.textContent = readingIndex + 1 === readingQuestions.length ? 'Показать результат →' : 'Следующий вопрос →';
+                    next.hidden = false;
+                });
+                options.append(option);
+            }
+        }
+        $('reading-quiz-next').addEventListener('click', () => { readingIndex++; renderReadingQuiz(); $('reading-quiz-question').focus(); });
+        $('reading-quiz-reset').addEventListener('click', () => { readingIndex = readingScore = 0; renderReadingQuiz(); $('reading-quiz-question').focus(); });
         document.querySelectorAll('[data-basics-step]').forEach(node => node.addEventListener('click', () => basicsTab(node.dataset.basicsStep)));
         document.querySelectorAll('[data-basics-letter]').forEach(node => node.addEventListener('click', () => {
             if (currentScreen.section !== 'basics' || $('basics-letters').hidden) return;
