@@ -749,6 +749,7 @@
     <section id="daily" class="panel" aria-labelledby="daily-title" hidden>
         <h2 id="daily-title" tabindex="-1">🗓 Ежедневное занятие</h2>
         <p id="daily-date" class="muted"></p>
+        <p class="muted">48 тем · слова и фразы, конструктор, аудирование</p>
         <div class="builder-prompt">
             <h3 id="daily-theme"></h3>
             <p id="daily-summary" role="status"></p>
@@ -757,6 +758,7 @@
         </div>
         <div id="daily-steps" class="dialogue-list"></div>
         <div id="daily-vocab" class="builder-answer" hidden>
+            <p id="daily-vocab-step" class="muted" role="status"></p>
             <h3 id="daily-word" lang="fr" tabindex="-1"></h3>
             <p class="muted">Выберите перевод.</p>
             <div id="daily-choices"></div>
@@ -766,6 +768,7 @@
                 <button id="daily-word-audio" type="button" class="secondary">🔊 Прослушать</button>
                 <audio id="daily-player" preload="none" hidden></audio>
                 <p id="daily-audio-status" class="muted" role="status"></p>
+                <button id="daily-vocab-next" type="button" class="primary" hidden>Следующее слово →</button>
             </div>
         </div>
     </section>
@@ -4066,9 +4069,11 @@
             builderState.correct = true;
             const e = builderState.exercise;
             if (builderState.daily !== null) markDaily(builderState.daily, 2);
-            builderSolved.add(e.id);
-            try { localStorage.setItem(BUILDER_KEY, JSON.stringify([...builderSolved])); }
-            catch (_) { builderStorage = false; }
+            if (allBuilderIds.has(e.id)) {
+                builderSolved.add(e.id);
+                try { localStorage.setItem(BUILDER_KEY, JSON.stringify([...builderSolved])); }
+                catch (_) { builderStorage = false; }
+            }
             $('builder-feedback').textContent = '✓ Отлично! Фраза собрана верно.';
             $('builder-progress').value = builderState.index + 1;
             $('builder-french').textContent = e.fr;
@@ -4910,9 +4915,11 @@
                 listeningState.correct++;
                 if(!listeningState.attempted)listeningState.firstTry++;
                 if (listeningState.daily !== null) markDaily(listeningState.daily, 4);
-                listeningSolved.add(e.id);
-                try { localStorage.setItem(LISTENING_KEY,JSON.stringify([...listeningSolved])); }
-                catch(_) { listeningStorage=false; }
+                if (allListeningIds.has(e.id)) {
+                    listeningSolved.add(e.id);
+                    try { localStorage.setItem(LISTENING_KEY,JSON.stringify([...listeningSolved])); }
+                    catch(_) { listeningStorage=false; }
+                }
             }
             $('listening-feedback').textContent=correct ?
                 (accentNote ? '✓ Верно по смыслу! Обратите внимание на диакритические знаки.' : '✓ Отлично! Правильный ответ.') :
@@ -4977,9 +4984,42 @@
         // Daily practice is keyed by local calendar day, independent of DST and lesson progress.
         const DAILY_KEY = 'francais-facile-daily-v1';
         const dailyPlans = [["Приветствие","basics-1","m1",[2,3,4,0]],["Жажда","grammar-3","d7",[14,60,52,61]],["В кафе","city-1","d6",[75,76,74,20]],["Благодарность","basics-2","d8",[30,31,29,33]],["Где вы?","grammar-1","m10",[26,27,19,21]],["Оплата","city-2","m13",[15,16,20,19]],["Вежливость","basics-3","m3",[28,31,32,33]],["Голод","grammar-2","m8",[75,74,76,60]],["Покупки","city-3","m12",[15,16,18,19]],["Прощание","basics-4","d2",[32,33,1,3]],["Говорим по-французски","grammar-4","d3",[25,13,14,19]],["Пройти к метро","city-4","m15",[26,27,69,77]],["Как дела?","basics-5","m2",[35,30,1,2]],["Не поняли?","grammar-5","d9",[62,64,67,66]],["В отеле","city-5","m14",[71,72,73,78]],["Короткие ответы","basics-6","d1",[34,42,41,33]],["Не знаю","grammar-6","m9",[63,62,64,67]],["На вокзале","city-6","d5",[68,69,73,71]],["Знакомство","basics-7","d11",[22,23,42,24]],["Что у вас есть?","grammar-7","d12",[18,17,15,16]],["В пекарне","city-7","m11",[74,75,76,20]],["Вопрос и ответ","basics-8","d10",[42,34,41,35]],["Далеко или близко?","grammar-8","m4",[26,27,72,77]],["Сколько стоит?","city-8","m6",[68,70,69,73]]];
+        // New daily-only content is separate from the main lesson, builder and listening scores.
+        const dailyExtraWords = [["Bienvenue !","Добро пожаловать!","vocab/lesson_1_plus_1","бьенвёню"],["Enchanté !","Приятно познакомиться!","vocab/lesson_1_plus_2","аншанте"],["À demain !","До завтра!","vocab/lesson_1_plus_4","а дёмэн"],["Bonne soirée !","Хорошего вечера!","vocab/lesson_1_plus_3","бон суаре"],["Elle et moi","Она и я","vocab/lesson_2_plus_1","эль э муа"],["Toi et moi","Ты и я","vocab/lesson_2_plus_2","туа э муа"],["Et toi ?","А ты?","vocab/lesson_2_plus_3","э туа"],["Qui est là ?","Кто там?","vocab/lesson_2_plus_4","ки э ла"],["Tu es en avance.","Ты пришёл / пришла заранее.","vocab/lesson_3_plus_2","тю э ан наванс"],["Elle est en retard.","Она опаздывает.","vocab/lesson_3_plus_3","эль э ан рётар"],["Tu as le temps ?","У тебя есть время?","vocab/lesson_4_plus_2","тю а лё тан"],["Zéro","Ноль (0)","numbers/01","зэро"],["Quinze","Пятнадцать (15)","numbers/13","кэнз"],["Vingt","Двадцать (20)","numbers/14","вэн"],["Trente","Тридцать (30)","numbers/15","трант"],["Un","Один (1)","numbers/02","эн"],["Deux","Два (2)","numbers/03","дё"],["Trois","Три (3)","numbers/04","труа"],["Quatre","Четыре (4)","numbers/05","катр"],["Cinq","Пять (5)","numbers/06","сэнк"],["Six","Шесть (6)","numbers/07","сис"],["Sept","Семь (7)","numbers/08","сэт"],["Huit","Восемь (8)","numbers/09","юит"],["Deux euros cinquante.","Два евро пятьдесят центов (2,50 €).","numbers/17","дё зёро сэнкант"],["Douze euros.","Двенадцать евро (12 €).","numbers/18","дуз ёро"],["Combien ça coûte ?","Сколько это стоит?","numbers/16","комбьен са кут"],["L’addition","Счёт в кафе или ресторане","vocab/lesson_6_plus_3","ладисьон"],["Quelle heure est-il ?","Который час?","numbers/19","кэль ёр этиль"],["À huit heures et quart.","В восемь пятнадцать (8:15).","numbers/20","а юит ёр э кар"],["À quelle heure part le train ?","Во сколько отправляется поезд?","numbers/21","а кэль ёр пар лё трэн"],["Le train part à douze heures trente.","Поезд отправляется в двенадцать тридцать (12:30).","numbers/22","лё трэн пар а дуз ёр трант"],["Une rue","Улица","reading/rue","юн рю"],["Le ticket","Билет (например, на автобус)","vocab/lesson_6_plus_1","лё тикэ"],["Un bateau","Лодка / судно","reading/bateau","эн бато"],["La carte","Карта / меню","vocab/lesson_6_plus_2","ла карт"],["Des fruits","Фрукты (неопределённое количество)","vocab/lesson_6_plus_4","дэ фрюи"],["Un cadeau","Подарок","reading/cadeau","эн кадо"],["Une fleur","Цветок","reading/fleur","юн флёр"],["Une photo","Фотография","reading/photo","юн фото"],["Nous avons un problème.","У нас проблема.","vocab/lesson_4_plus_3","ну завон эн проблем"],["Vous avez raison.","Вы правы.","vocab/lesson_4_plus_4","ву заве рэзон"],["Je ne travaille pas aujourd’hui.","Я сегодня не работаю.","vocab/lesson_5_plus_1","жё нё травай па ожурдюи"]];
+        const dailyExtraBuilder = {"daily-builder-01":{"id":"daily-builder-01","fr":"Bonne soirée !","ru":"Хорошего вечера!","clip":"audio/vocab/lesson_1_plus_3.mp3","pron":"бон суаре","extra":["demain"]},"daily-builder-02":{"id":"daily-builder-02","fr":"Nous sommes ensemble.","ru":"Мы вместе.","clip":"audio/vocab/lesson_3_plus_4.mp3","pron":"ну сом ансанбль","extra":["demain"]},"daily-builder-03":{"id":"daily-builder-03","fr":"Je suis à la maison.","ru":"Я дома.","clip":"audio/vocab/lesson_3_plus_1.mp3","pron":"жё сюи за ла мэзон","extra":["demain"]},"daily-builder-04":{"id":"daily-builder-04","fr":"Qui est là ?","ru":"Кто там?","clip":"audio/vocab/lesson_2_plus_4.mp3","pron":"ки э ла","extra":["demain"]},"daily-builder-05":{"id":"daily-builder-05","fr":"Tu as le temps ?","ru":"У тебя есть время?","clip":"audio/vocab/lesson_4_plus_2.mp3","pron":"тю а лё тан","extra":["demain"]},"daily-builder-06":{"id":"daily-builder-06","fr":"J’ai vingt ans.","ru":"Мне двадцать лет.","clip":"audio/vocab/lesson_4_plus_1.mp3","pron":"жэ вэн тан","extra":["demain"]},"daily-builder-07":{"id":"daily-builder-07","fr":"J’ai un livre.","ru":"У меня есть книга.","clip":"audio/vocab/lesson_intro_15.mp3","pron":"жэ эн ливр","extra":["demain"]},"daily-builder-08":{"id":"daily-builder-08","fr":"À huit heures et quart.","ru":"В восемь пятнадцать (8:15).","clip":"audio/numbers/20.mp3","pron":"а юит ёр э кар","extra":["demain"]},"daily-builder-09":{"id":"daily-builder-09","fr":"Deux euros cinquante.","ru":"Два евро пятьдесят центов (2,50 €).","clip":"audio/numbers/17.mp3","pron":"дё зёро сэнкант","extra":["demain"]},"daily-builder-10":{"id":"daily-builder-10","fr":"À quelle heure part le train ?","ru":"Во сколько отправляется поезд?","clip":"audio/numbers/21.mp3","pron":"а кэль ёр пар лё трэн","extra":["demain"]},"daily-builder-11":{"id":"daily-builder-11","fr":"Où est la gare ?","ru":"Где вокзал?","clip":"audio/daily/gare.mp3","pron":"у э ла гар","extra":["demain"]},"daily-builder-12":{"id":"daily-builder-12","fr":"Nous n’avons pas de voiture.","ru":"У нас нет машины.","clip":"audio/vocab/lesson_5_plus_3.mp3","pron":"ну навон па дё вуатюр","extra":["demain"]},"daily-builder-13":{"id":"daily-builder-13","fr":"Je voudrais un café.","ru":"Я хотел бы кофе.","clip":"audio/daily/cafe.mp3","pron":"жё вудрэ эн кафе","extra":["demain"]},"daily-builder-14":{"id":"daily-builder-14","fr":"Je voudrais du pain.","ru":"Я хотел бы хлеба.","clip":"audio/daily/pain.mp3","pron":"жё вудрэ дю пэн","extra":["demain"]},"daily-builder-15":{"id":"daily-builder-15","fr":"J’ai un cadeau.","ru":"У меня есть подарок.","clip":"audio/daily/cadeau.mp3","pron":"жэ эн кадо","extra":["demain"]},"daily-builder-16":{"id":"daily-builder-16","fr":"Je prends une photo.","ru":"Я фотографирую.","clip":"audio/daily/photo.mp3","pron":"жё пран юн фото","extra":["demain"]},"daily-builder-17":{"id":"daily-builder-17","fr":"Je prends le bateau.","ru":"Я еду на судне.","clip":"audio/daily/bateau.mp3","pron":"жё пран лё бато","extra":["demain"]},"daily-builder-18":{"id":"daily-builder-18","fr":"Je cherche une pharmacie.","ru":"Я ищу аптеку.","clip":"audio/daily/pharmacie.mp3","pron":"жё шэрш юн фармаси","extra":["demain"]},"daily-builder-19":{"id":"daily-builder-19","fr":"J’ai une chambre.","ru":"У меня есть номер.","clip":"audio/daily/chambre.mp3","pron":"жэ юн шамбр","extra":["demain"]},"daily-builder-20":{"id":"daily-builder-20","fr":"Nous avons un problème.","ru":"У нас проблема.","clip":"audio/vocab/lesson_4_plus_3.mp3","pron":"ну завон эн проблем","extra":["demain"]},"daily-builder-21":{"id":"daily-builder-21","fr":"Je ne travaille pas aujourd’hui.","ru":"Я сегодня не работаю.","clip":"audio/vocab/lesson_5_plus_1.mp3","pron":"жё нё травай па ожурдюи","extra":["demain"]},"daily-builder-22":{"id":"daily-builder-22","fr":"Vous avez raison.","ru":"Вы правы.","clip":"audio/vocab/lesson_4_plus_4.mp3","pron":"ву заве рэзон","extra":["demain"]},"daily-builder-23":{"id":"daily-builder-23","fr":"Je suis prêt.","ru":"Я готов.","clip":"audio/daily/pret.mp3","pron":"жё сюи прэ","extra":["demain"]},"daily-builder-24":{"id":"daily-builder-24","fr":"Il n’est pas là.","ru":"Его здесь нет.","clip":"audio/vocab/lesson_5_plus_2.mp3","pron":"иль нэ па ла","extra":["demain"]}};
+        const dailyExtraListening = {"daily-listen-01":{"mode":"meaning","theme":"Добро пожаловать","exercise":{"id":"daily-listen-01","fr":"Enchanté !","ru":"Приятно познакомиться!","clip":"audio/vocab/lesson_1_plus_2.mp3","pron":"аншанте","wrong":["Добро пожаловать!","До завтра!","Хорошего вечера!"]}},"daily-listen-02":{"mode":"dictation","theme":"Друзья и знакомство","exercise":{"id":"daily-listen-02","fr":"Et toi ?","ru":"А ты?","clip":"audio/vocab/lesson_2_plus_3.mp3","pron":"э туа"}},"daily-listen-03":{"mode":"meaning","theme":"Дома","exercise":{"id":"daily-listen-03","fr":"Il n’est pas là.","ru":"Его здесь нет.","clip":"audio/vocab/lesson_5_plus_2.mp3","pron":"иль нэ па ла","wrong":["Книга","Стол","Ключ"]}},"daily-listen-04":{"mode":"dictation","theme":"Кто там?","exercise":{"id":"daily-listen-04","fr":"Elle et moi","ru":"Она и я","clip":"audio/vocab/lesson_2_plus_1.mp3","pron":"эль э муа"}},"daily-listen-05":{"mode":"meaning","theme":"Рано или поздно","exercise":{"id":"daily-listen-05","fr":"Elle est en retard.","ru":"Она опаздывает.","clip":"audio/vocab/lesson_3_plus_3.mp3","pron":"эль э ан рётар","wrong":["Ты пришёл / пришла заранее.","У тебя есть время?","Не сейчас"]}},"daily-listen-06":{"mode":"dictation","theme":"Возраст","exercise":{"id":"daily-listen-06","fr":"Trente","ru":"Тридцать (30)","clip":"audio/numbers/15.mp3","pron":"трант"}},"daily-listen-07":{"mode":"meaning","theme":"Числа: первые четыре","exercise":{"id":"daily-listen-07","fr":"Cinq","ru":"Пять (5)","clip":"audio/numbers/06.mp3","pron":"сэнк","wrong":["Один (1)","Два (2)","Три (3)"]}},"daily-listen-08":{"mode":"dictation","theme":"Числа: от пяти до десяти","exercise":{"id":"daily-listen-08","fr":"Neuf","ru":"Девять (9)","clip":"audio/numbers/10.mp3","pron":"нёф"}},"daily-listen-09":{"mode":"meaning","theme":"Цены и расчёт","exercise":{"id":"daily-listen-09","fr":"Douze euros.","ru":"Двенадцать евро (12 €).","clip":"audio/numbers/18.mp3","pron":"дуз ёро","wrong":["Два евро пятьдесят центов (2,50 €).","Сколько это стоит?","Счёт в кафе или ресторане"]}},"daily-listen-10":{"mode":"meaning","theme":"Расписание","exercise":{"id":"daily-listen-10","fr":"Le train part à douze heures trente.","ru":"Поезд отправляется в двенадцать тридцать (12:30).","clip":"audio/numbers/22.mp3","pron":"лё трэн пар а дуз ёр трант","wrong":["Который час?","В восемь пятнадцать (8:15).","Во сколько отправляется поезд?"]}},"daily-listen-11":{"mode":"meaning","theme":"Как добраться?","exercise":{"id":"daily-listen-11","fr":"Ce n’est pas loin.","ru":"Это недалеко","clip":"audio/vocab/extra_5_5.mp3","pron":"сё нэ па луэн","wrong":["Вокзал","Поезд","Улица"]}},"daily-listen-12":{"mode":"meaning","theme":"Транспорт","exercise":{"id":"daily-listen-12","fr":"Je prends le bateau.","ru":"Я еду на судне.","clip":"audio/daily/bateau.mp3","pron":"жё пран лё бато","wrong":["Билет (например, на автобус)","Лодка / судно","Вокзал"]}},"daily-listen-13":{"mode":"meaning","theme":"В кафе: заказ и счёт","exercise":{"id":"daily-listen-13","fr":"Je ne bois pas de café.","ru":"Я не пью кофе.","clip":"audio/vocab/lesson_5_plus_4.mp3","pron":"жё нё буа па дё кафе","wrong":["Счёт в кафе или ресторане","Карта / меню","Вода (некоторое количество)"]}},"daily-listen-14":{"mode":"dictation","theme":"Пекарня и продукты","exercise":{"id":"daily-listen-14","fr":"Des fruits","ru":"Фрукты (неопределённое количество)","clip":"audio/vocab/lesson_6_plus_4.mp3","pron":"дэ фрюи"}},"daily-listen-15":{"mode":"meaning","theme":"Подарки","exercise":{"id":"daily-listen-15","fr":"Une fleur pour toi.","ru":"Цветок для тебя.","clip":"audio/daily/fleur.mp3","pron":"юн флёр пур туа","wrong":["Подарок","Цветок","Фотография"]}},"daily-listen-16":{"mode":"dictation","theme":"Прогулка","exercise":{"id":"daily-listen-16","fr":"Une rue","ru":"Улица","clip":"audio/reading/rue.mp3","pron":"юн рю"}},"daily-listen-17":{"mode":"dictation","theme":"Путешествие на воде","exercise":{"id":"daily-listen-17","fr":"Un bateau","ru":"Лодка / судно","clip":"audio/reading/bateau.mp3","pron":"эн бато"}},"daily-listen-18":{"mode":"meaning","theme":"Аптека и помощь","exercise":{"id":"daily-listen-18","fr":"Un médicament","ru":"Лекарство","clip":"audio/vocab/extra_6_12.mp3","pron":"эн медикаман","wrong":["Аптека","Вопрос","Отель"]}},"daily-listen-19":{"mode":"dictation","theme":"Отель и номер","exercise":{"id":"daily-listen-19","fr":"Une réservation","ru":"Бронирование","clip":"audio/vocab/extra_6_11.mp3","pron":"юн резервасьон"}},"daily-listen-20":{"mode":"meaning","theme":"Разговор о проблеме","exercise":{"id":"daily-listen-20","fr":"Vous avez raison.","ru":"Вы правы.","clip":"audio/vocab/lesson_4_plus_4.mp3","pron":"ву заве рэзон","wrong":["У нас проблема.","Я не знаю","Я не понимаю"]}},"daily-listen-21":{"mode":"dictation","theme":"Сегодня и завтра","exercise":{"id":"daily-listen-21","fr":"À demain !","ru":"До завтра!","clip":"audio/vocab/lesson_1_plus_4.mp3","pron":"а дёмэн"}},"daily-listen-22":{"mode":"meaning","theme":"Ты и вы","exercise":{"id":"daily-listen-22","fr":"Vous avez","ru":"У вас есть","clip":"audio/vocab/extra_4_6.mp3","pron":"ву заве","wrong":["Я","Ты","Мы"]}},"daily-listen-23":{"mode":"dictation","theme":"Быть и иметь","exercise":{"id":"daily-listen-23","fr":"Nous avons","ru":"У нас есть","clip":"audio/vocab/extra_4_5.mp3","pron":"ну завон"}},"daily-listen-24":{"mode":"meaning","theme":"Не сейчас","exercise":{"id":"daily-listen-24","fr":"Pas maintenant","ru":"Не сейчас","clip":"audio/vocab/extra_5_6.mp3","pron":"па мэнтнан","wrong":["Я не говорю","Я не понимаю","Я не знаю"]}}};
+        const dailyExtraPlans = [["Добро пожаловать","daily-builder-01","daily-listen-01",[80,81,82,83]],["Друзья и знакомство","daily-builder-02","daily-listen-02",[84,85,86,22]],["Дома","daily-builder-03","daily-listen-03",[15,20,73,16]],["Кто там?","daily-builder-04","daily-listen-04",[87,26,27,41]],["Рано или поздно","daily-builder-05","daily-listen-05",[88,89,90,67]],["Возраст","daily-builder-06","daily-listen-06",[91,92,93,94]],["Числа: первые четыре","daily-builder-07","daily-listen-07",[95,96,97,98]],["Числа: от пяти до десяти","daily-builder-08","daily-listen-08",[99,100,101,102]],["Цены и расчёт","daily-builder-09","daily-listen-09",[103,104,105,106]],["Расписание","daily-builder-10","daily-listen-10",[107,108,109,110]],["Как добраться?","daily-builder-11","daily-listen-11",[69,70,111,72]],["Транспорт","daily-builder-12","daily-listen-12",[112,113,69,71]],["В кафе: заказ и счёт","daily-builder-13","daily-listen-13",[106,114,76,75]],["Пекарня и продукты","daily-builder-14","daily-listen-14",[74,115,75,76]],["Подарки","daily-builder-15","daily-listen-15",[116,117,118,113]],["Прогулка","daily-builder-16","daily-listen-16",[111,117,70,118]],["Путешествие на воде","daily-builder-17","daily-listen-17",[113,76,111,69]],["Аптека и помощь","daily-builder-18","daily-listen-18",[77,79,19,72]],["Отель и номер","daily-builder-19","daily-listen-19",[71,78,73,72]],["Разговор о проблеме","daily-builder-20","daily-listen-20",[119,120,64,63]],["Сегодня и завтра","daily-builder-21","daily-listen-21",[121,32,82,67]],["Ты и вы","daily-builder-22","daily-listen-22",[5,6,9,10]],["Быть и иметь","daily-builder-23","daily-listen-23",[13,14,25,43]],["Не сейчас","daily-builder-24","daily-listen-24",[62,63,64,67]]];
+        const dailyWords = [...dictionary, ...dailyExtraWords];
         const DAY_MS = 86400000;
         const dailyDay = (now = new Date()) => Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY_MS;
-        const dailyPlan = day => dailyPlans[((day - 20804) % dailyPlans.length + dailyPlans.length) % dailyPlans.length];
+        const legacyDailyPlan = day => dailyPlans[((day - 20804) % dailyPlans.length + dailyPlans.length) % dailyPlans.length];
+        // Preserve the theme on the release date and all prior days. New themes alternate with the original rotation from Dec 24.
+        const DAILY_NEW_THEME_DAY = Date.UTC(2026, 11, 24) / DAY_MS;
+        const DAILY_WORDS_DAY = Date.UTC(2026, 11, 23) / DAY_MS;
+        const dailyPlan = day => {
+            if (day < DAILY_NEW_THEME_DAY) return legacyDailyPlan(day);
+            const offset = day - DAILY_NEW_THEME_DAY, position = Math.floor(offset / 2);
+            return offset % 2 === 0 ? dailyExtraPlans[position % dailyExtraPlans.length] : legacyDailyPlan(DAILY_NEW_THEME_DAY + position);
+        };
+        const dailyWordCount = day => day >= DAILY_WORDS_DAY ? 3 : 1;
+        const DAILY_VOCAB_KEY = 'francais-facile-daily-vocab-v2';
+        let dailyVocabRecord = {}, dailyVocabState = null;
+        function readDailyVocab() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(DAILY_VOCAB_KEY) || '{}');
+                for (const [day, count] of Object.entries(saved || {})) {
+                    if (/^-?\d+$/.test(day) && Number.isInteger(count) && count > 0 && count <= dailyWordCount(Number(day)))
+                        dailyVocabRecord[day] = Math.max(dailyVocabRecord[day] || 0, count);
+                }
+            } catch (_) { dailyPersistent = false; }
+        }
+        function markDailyWord(day, count) {
+            readDailyVocab();
+            dailyVocabRecord[day] = Math.max(dailyVocabRecord[day] || 0, count);
+            try { localStorage.setItem(DAILY_VOCAB_KEY, JSON.stringify(dailyVocabRecord)); }
+            catch (_) { dailyPersistent = false; }
+            if (dailyVocabRecord[day] >= dailyWordCount(day)) markDaily(day, 1);
+        }
         const isDailyRoute = detail => typeof detail === 'string' && /^daily:-?\d+$/.test(detail);
         let dailyRecord = {}, dailyPersistent = true, dailyVisible = null;
         function readDaily() {
@@ -5020,11 +5060,13 @@
             $('daily-date').textContent = new Date().toLocaleDateString('ru-RU', {weekday:'long', day:'numeric', month:'long'});
             $('daily-theme').textContent = dailyPlan(dailyVisible)[0];
             $('daily-vocab').hidden = true;
+            dailyVocabState = null;
             renderDaily();
         }
         function renderDaily() {
             renderDailyStats();
             const day = dailyVisible;
+            readDailyVocab();
             const count = dailyCount(day);
             const {streak} = dailyStats(day);
             $('daily-summary').textContent = count === 3 ? '✓ Занятие завершено! Завтра вас ждёт новый набор.' : 'Выполнено ' + count + ' из 3 заданий';
@@ -5033,7 +5075,7 @@
             const steps = $('daily-steps');
             steps.replaceChildren();
             for (const [section,flag,icon,label,desc] of [
-                ['vocab',1,'📖','Вспомните слово','Выберите перевод'],
+                ['vocab',1,'📖','Слова и фразы',Math.min(dailyVocabRecord[day] || 0, dailyWordCount(day)) + ' из ' + dailyWordCount(day) + ' · выберите перевод'],
                 ['builder',2,'🧩','Соберите фразу','Расставьте слова по порядку'],
                 ['listening',4,'🎧','Послушайте запись','Угадайте перевод или запишите услышанное']
             ]) {
@@ -5051,40 +5093,61 @@
             if (day !== dailyDay()) return showDaily();
             const [,builderId,listenId,wordIds] = dailyPlan(day);
             if (section === 'builder') {
+                const extra = dailyExtraBuilder[builderId];
+                if (extra) return startBuilder('basics', day, extra);
                 const group = builderGroups.find(g => g.exercises.some(e => e.id === builderId));
                 return startBuilder(group.id, day, group.exercises.find(e => e.id === builderId));
             }
             if (section === 'listening') {
+                const extra = dailyExtraListening[listenId];
+                if (extra) return startListening(extra.mode, day, extra.exercise);
                 const mode = listeningModes.find(m => m.exercises.some(e => e.id === listenId));
                 return startListening(mode.id, day, mode.exercises.find(e => e.id === listenId));
             }
             if (section !== 'vocab') return;
+            readDaily(); readDailyVocab();
+            const total = dailyWordCount(day);
+            if (!(dailyMask(day) & 1) && (dailyVocabRecord[day] || 0) >= total) markDaily(day, 1);
+            const repeat = Boolean(dailyMask(day) & 1);
+            dailyVocabState = {day, wordIds, total, repeat, index: repeat ? 0 : (dailyVocabRecord[day] || 0), answered:false};
+            renderDailyWord();
+        }
+        function renderDailyWord() {
+            const state = dailyVocabState;
+            if (!state || state.day !== dailyDay()) return showDaily();
             stopAudio();
-            const [fr, ru, clip] = dictionary[wordIds[0]];
+            state.answered = false;
+            const [fr, ru, clip, pronunciation = reviewPronunciations[fr]] = dailyWords[state.wordIds[state.index]];
+            $('daily-vocab-step').textContent = (state.repeat ? 'Повторение · ' : '') + 'Слово или фраза ' + (state.index + 1) + ' из ' + state.total;
             $('daily-word').textContent = fr;
             $('daily-feedback').textContent = '';
             $('daily-audio-status').textContent = '';
             $('daily-word-answer').hidden = true;
+            $('daily-vocab-next').hidden = true;
             $('daily-vocab').hidden = false;
             const choices = $('daily-choices');
             choices.replaceChildren();
-            const options = shuffle(wordIds.map(id => dictionary[id][1]));
+            const options = shuffle([...new Set(state.wordIds.map(id => dailyWords[id][1]))]);
             for (const value of options) {
                 const option = button(value,'option',()=>{
-                    if (day !== dailyDay()) return showDaily();
+                    if (state !== dailyVocabState || state.answered) return;
+                    if (state.day !== dailyDay()) return showDaily();
                     if (value !== ru) {
                         option.disabled = true; option.classList.add('wrong');
                         $('daily-feedback').textContent = 'Не совсем. Попробуйте ещё раз.';
                         return;
                     }
-                    markDaily(day,1);
+                    state.answered = true;
+                    if (!state.repeat) markDailyWord(state.day, state.index + 1);
                     choices.querySelectorAll('button').forEach(b => b.disabled = true);
                     option.classList.add('correct');
-                    $('daily-feedback').textContent = '✓ Верно!';
-                    const pron = reviewPronunciations[fr];
-                    $('daily-word-pron').textContent = pron ? '[' + pron + ']' : '';
+                    $('daily-feedback').textContent = state.index + 1 === state.total ? '✓ Верно! Слова и фразы пройдены.' : '✓ Верно!';
+                    $('daily-word-pron').textContent = pronunciation ? '[' + pronunciation + ']' : '';
                     $('daily-player').src = 'audio/' + clip + '.mp3';
                     $('daily-word-answer').hidden = false;
+                    const next = $('daily-vocab-next');
+                    next.textContent = state.index + 1 === state.total ? 'К занятию →' : 'Следующее слово →';
+                    next.hidden = false;
                     renderDaily();
                 });
                 choices.append(option);
@@ -5092,6 +5155,18 @@
             $('daily-word').focus({preventScroll:true});
             $('daily-vocab').scrollIntoView({block:'nearest'});
         }
+        $('daily-vocab-next').addEventListener('click', () => {
+            const state = dailyVocabState;
+            if (!state?.answered || state.day !== dailyDay()) return showDaily();
+            if (++state.index >= state.total) {
+                stopAudio();
+                dailyVocabState = null;
+                $('daily-vocab').hidden = true;
+                $('daily-title').focus({preventScroll:true});
+                return;
+            }
+            renderDailyWord();
+        });
         $('daily-word-audio').addEventListener('click',()=>{
             stopAudio();
             $('daily-audio-status').textContent = '';
@@ -5123,6 +5198,9 @@
                     run:()=>startQuiz(id,pos,key)};
             }
             if (parts[0]==='l' && parts.length===2) {
+                const extra = dailyExtraListening[parts[1]];
+                if (extra) return {icon:'🎧',title:'Ежедневное занятие · '+extra.theme,desc:'Аудирование',
+                    run:()=>startListening(extra.mode,null,extra.exercise,key)};
                 for (const mode of listeningModes) {
                     const pos=mode.exercises.findIndex(e=>e.id===parts[1]);
                     if (pos>=0) return {icon:mode.icon,title:mode.title,desc:'Аудирование · задание '+(pos+1),
