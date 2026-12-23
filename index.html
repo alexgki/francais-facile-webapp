@@ -666,13 +666,14 @@
         </div>
         <div id="basics-reading-practice" data-basics-panel hidden>
             <h3 tabindex="-1">Тренировка чтения</h3>
-            <p class="muted">20 коротких заданий, в том числе на слух. Можно повторять сколько угодно, результаты уроков не меняются.</p>
-            <p id="reading-quiz-step" class="muted"></p>
+            <p class="muted">20 коротких заданий, в том числе на слух. При новом прохождении меняются записи и порядок вопросов. После теста можно повторить только ошибки. Результаты уроков не меняются.</p>
+            <p id="reading-quiz-original" class="muted" hidden></p>
+            <p id="reading-quiz-step" class="muted" role="status"></p>
             <h4 id="reading-quiz-question" tabindex="-1"></h4>
             <audio id="reading-quiz-audio" controls preload="none" aria-label="Прослушать задание" hidden></audio>
             <div id="reading-quiz-options"></div>
             <p id="reading-quiz-feedback" role="status"></p>
-            <div class="row-actions"><button type="button" class="primary" id="reading-quiz-next" hidden>Дальше →</button><button type="button" class="secondary" id="reading-quiz-reset" hidden>Пройти ещё раз</button></div>
+            <div class="row-actions"><button type="button" class="primary" id="reading-quiz-next" hidden>Дальше →</button><button type="button" class="primary" id="reading-quiz-review" hidden>Разобрать ошибки</button><button type="button" class="secondary" id="reading-quiz-reset" hidden>Пройти ещё раз</button></div>
             <div class="row-actions"><button type="button" class="secondary" data-basics-step="reading">← К правилам чтения</button><button type="button" class="secondary" data-basics-step="grammar">К грамматике →</button></div>
         </div>
         <div id="basics-grammar" data-basics-panel hidden>
@@ -5460,41 +5461,93 @@
             }
         }
         const readingQuestions = [["Как обычно читается сочетание ou?",["«у»","«уа»","«о»"],0,"Ou даёт звук «у», как в nous."],["Какое слово вы услышали?",["Moi","Nous","Deux"],0,"Moi [муа] значит «я / меня». Oi звучит примерно как «уа».","audio/vocab/extra_2_1.mp3"],["Как звучит eau в слове eau («вода»)?",["«у»","«о»","«эа»"],1,"Eau обычно обозначает один звук «о»."],["Какое число прозвучало?",["Deux","Douze","Trois"],1,"Douze [дуз] — двенадцать; ou читается как «у», а eu в deux звучит иначе.","audio/numbers/12.mp3"],["Какое сочетание в слове train даёт носовой звук?",["tr","ai","ain"],2,"Ain — один носовой гласный, без отдельного звука «н»."],["Какое слово прозвучало?",["Bonjour","Bonsoir","Salut"],0,"Bonjour [бонжур] — здравствуйте. On в первом слоге носовой.","audio/bonjour.mp3"],["Какая буква в salut обычно не произносится?",["s","l","t"],2,"В salut конечная t немая; произносим примерно «салю»."],["Как звучит переход от vous к êtes в записи?",["«с»","«з»","Пауза без согласной"],1,"В vous êtes есть связывание: примерно «ву зэт».","audio/vocab/extra_3_6.mp3"],["Какое слово вы услышали?",["Tu","Tout","Toi"],1,"Tout [ту] — всё; ou звучит как «у», а u в tu — другой звук.","audio/reading/tout.mp3"],["Какое слово прозвучало?",["Avoir","Toi","Parler"],0,"Avoir [авуар] — иметь. Oi читается примерно как «уа».","audio/vocab/avoir.mp3"],["Какое слово вы услышали?",["Un cadeau","Un bateau","De l’eau"],1,"Un bateau [эн бато] — лодка. Eau даёт звук «о».","audio/reading/bateau.mp3"],["Какое слово вы услышали?",["Deux","Le feu","Une fleur"],2,"Une fleur [юн флёр] — цветок. Eu перед r здесь открытее, чем в feu.","audio/reading/fleur.mp3"],["Какой звук образует é в слове clé?",["«у»","«и»","Закрытое «э»"],2,"Clé [кле] — ключ. É — один закрытый звук, близкий к «э»."],["Какое слово прозвучало?",["Une chambre","Un médicament","Un chat"],0,"Une chambre [юн шамбр] — комната. Am перед b даёт носовой звук, а ch — «ш».","audio/vocab/extra_6_4.mp3"],["Какое приветствие вы услышали?",["Salut","Bonjour","Bonsoir"],2,"Bonsoir [бонсуар] — добрый вечер. On в первом слоге носовой.","audio/bonsoir.mp3"],["Какое слово вы услышали?",["Du pain","Plein","Un train"],1,"Plein [плэн] — полный (м. р.). Ein здесь носовой гласный без отдельного «н».","audio/reading/plein.mp3"],["Какое слово прозвучало?",["Une pharmacie","Une photo","Un chien"],1,"Une photo [юн фото] — фотография; ph произносится как «ф».","audio/reading/photo.mp3"],["Как звучит c перед i в ici?",["«к»","«с»","Не произносится"],1,"Ici [иси] — здесь. C перед i обычно читается как «с»."],["В каком из этих слов конечная буква произносится, если слово звучит само по себе?",["Salut","Le ticket","Dix"],2,"Dix [дис] — десять. В salut и ticket конечная t не звучит."],["Какое сочетание слов вы услышали?",["Nous sommes","Nous avons","Vous avez"],1,"Nous avons [ну завон] — у нас есть. При связывании s звучит как «з».","audio/vocab/extra_4_5.mp3"]];
-        let readingIndex = 0, readingScore = 0;
-        let readingOrder = readingQuestions.slice();
+        const readingVariants = {"3":[["Какое число прозвучало?",["Deux","Douze","Trois"],0,"Deux [дё] — два. Eu даёт округлённый звук, отличный от ou.","audio/numbers/03.mp3"],["Какое число прозвучало?",["Deux","Douze","Trois"],1,"Douze [дуз] — двенадцать. Ou звучит как «у».","audio/numbers/12.mp3"],["Какое число прозвучало?",["Deux","Douze","Trois"],2,"Trois [труа] — три. Oi звучит примерно как «уа».","audio/numbers/04.mp3"]],"8":[["Какое слово вы услышали?",["Tu","Tout","Toi"],0,"Tu [тю] — ты. Французское u: произнесите «и» с округлёнными губами.","audio/vocab/tu.mp3"],["Какое слово вы услышали?",["Tu","Tout","Toi"],1,"Tout [ту] — всё. Ou звучит как «у».","audio/reading/tout.mp3"],["Какое слово вы услышали?",["Tu","Tout","Toi"],2,"Toi [туа] — ты / тебя (ударная форма). Oi звучит примерно как «уа».","audio/vocab/extra_2_2.mp3"]],"10":[["Какое слово вы услышали?",["Un cadeau","Un bateau","De l’eau"],0,"Un cadeau [эн кадо] — подарок. Eau обозначает один звук «о».","audio/reading/cadeau.mp3"],["Какое слово вы услышали?",["Un cadeau","Un bateau","De l’eau"],1,"Un bateau [эн бато] — лодка / судно. Eau обозначает один звук «о».","audio/reading/bateau.mp3"],["Какое слово вы услышали?",["Un cadeau","Un bateau","De l’eau"],2,"De l’eau [дё ло] — вода. Eau обозначает один звук «о».","audio/vocab/extra_6_9.mp3"]],"11":[["Какое слово вы услышали?",["Deux","Le feu","Une fleur"],0,"Deux [дё] — два. Eu звучит как более закрытый округлённый гласный.","audio/numbers/03.mp3"],["Какое слово вы услышали?",["Deux","Le feu","Une fleur"],1,"Le feu [лё фё] — огонь. Eu здесь более закрытый округлённый гласный.","audio/reading/feu.mp3"],["Какое слово вы услышали?",["Deux","Le feu","Une fleur"],2,"Une fleur [юн флёр] — цветок. Eu перед r здесь более открытый, чем в feu.","audio/reading/fleur.mp3"]],"16":[["Какое слово прозвучало?",["Une pharmacie","Une photo","Un chien"],0,"Une pharmacie [юн фармаси] — аптека. Ph звучит как «ф».","audio/vocab/extra_6_10.mp3"],["Какое слово прозвучало?",["Une pharmacie","Une photo","Un chien"],1,"Une photo [юн фото] — фотография. Ph звучит как «ф».","audio/reading/photo.mp3"],["Какое слово прозвучало?",["Une pharmacie","Une photo","Un chien"],2,"Un chien [эн шьен] — собака. Ch здесь звучит как «ш».","audio/vocab/un_chien.mp3"]],"19":[["Какое сочетание слов вы услышали?",["Ils sont","Ils ont","Nous avons"],0,"Ils sont [иль сон] — они (есть). S в sont читается как «с».","audio/vocab/extra_3_7.mp3"],["Какое сочетание слов вы услышали?",["Ils sont","Ils ont","Nous avons"],1,"Ils ont [иль зон] — у них есть (м. р.). При связывании s в ils звучит как «з».","audio/vocab/extra_4_7.mp3"],["Какое сочетание слов вы услышали?",["Ils sont","Ils ont","Nous avons"],2,"Nous avons [ну завон] — у нас есть. При связывании s в nous звучит как «з».","audio/vocab/extra_4_5.mp3"]]};
+        const readingLastVariants = new Map();
+        function makeReadingOrder(isRepeat) {
+            const round = readingQuestions.map((base, index) => {
+                const variants = readingVariants[index];
+                if (!variants) return base;
+                const previous = readingLastVariants.get(index);
+                const choices = variants.filter(item => item !== previous);
+                const chosen = choices[Math.floor(Math.random() * choices.length)];
+                readingLastVariants.set(index, chosen);
+                return chosen;
+            });
+            return isRepeat ? shuffle(round) : round;
+        }
+        let readingIndex = 0, readingScore = 0, readingReview = false;
+        let readingMissed = [], readingReviewScore = 0;
+        let readingOrder = makeReadingOrder(false);
         function renderReadingQuiz() {
             stopAudio();
             const info = $('reading-quiz-step'), question = $('reading-quiz-question'), options = $('reading-quiz-options');
             const feedback = $('reading-quiz-feedback'), next = $('reading-quiz-next'), retry = $('reading-quiz-reset');
+            const review = $('reading-quiz-review'), original = $('reading-quiz-original');
             const audio = $('reading-quiz-audio');
             audio.removeAttribute('src'); audio.load(); audio.hidden = true;
             options.replaceChildren(); feedback.textContent = ''; next.hidden = true;
+            review.hidden = true;
+            original.hidden = !readingReview;
+            original.textContent = readingReview ? 'Результат основного теста: ' + readingScore + ' из ' + readingQuestions.length : '';
             const item = readingOrder[readingIndex];
             retry.hidden = !!item;
             if (!item) {
-                info.textContent = 'Готово: ' + readingScore + ' из ' + readingQuestions.length;
-                question.textContent = readingScore === readingQuestions.length ? 'Отлично! Все ответы верны.' : 'Можно повторить правила и попробовать снова';
+                if (readingReview) {
+                    info.textContent = 'Исправлено: ' + readingReviewScore + ' из ' + readingOrder.length;
+                    question.textContent = readingMissed.length ? 'Осталось повторить: ' + readingMissed.length : 'Все ошибки исправлены!';
+                } else {
+                    info.textContent = 'Готово: ' + readingScore + ' из ' + readingQuestions.length;
+                    question.textContent = readingMissed.length ? 'Можно отдельно разобрать ошибки' : 'Отлично! Все ответы верны.';
+                }
+                if (readingMissed.length) {
+                    review.textContent = (readingReview ? 'Повторить ошибки' : 'Разобрать ошибки') + ' (' + readingMissed.length + ')';
+                    review.hidden = false;
+                }
                 return;
             }
             const [prompt, choices, correctIndex, explanation, src] = item;
-            info.textContent = 'Вопрос ' + (readingIndex + 1) + ' из ' + readingQuestions.length;
+            info.textContent = (readingReview ? 'Разбор ошибок: ' : 'Вопрос ') + (readingIndex + 1) + ' из ' + readingOrder.length;
             question.textContent = prompt;
             if (src) { audio.src = src; audio.hidden = false; }
+            let answered = false;
             for (const index of shuffle(choices.map((_, i) => i))) {
                 const option = button(choices[index], 'option', () => {
+                    if (answered) return;
+                    answered = true;
                     const correct = index === correctIndex;
-                    if (correct) readingScore++;
+                    if (readingReview) {
+                        if (correct) {
+                            readingReviewScore++;
+                            readingMissed = readingMissed.filter(missed => missed !== item);
+                        }
+                    } else if (correct) readingScore++;
+                    else readingMissed.push(item);
                     [...options.children].forEach(node => { node.disabled = true; if (node.textContent === choices[correctIndex]) node.classList.add('correct'); });
                     if (!correct) option.classList.add('wrong');
                     feedback.textContent = (correct ? 'Верно! ' : 'Правильный ответ: ' + choices[correctIndex] + '. ') + explanation;
-                    next.textContent = readingIndex + 1 === readingQuestions.length ? 'Показать результат →' : 'Следующий вопрос →';
+                    next.textContent = readingIndex + 1 === readingOrder.length ? 'Показать результат →' : 'Следующий вопрос →';
                     next.hidden = false;
                 });
                 options.append(option);
             }
         }
         $('reading-quiz-next').addEventListener('click', () => { readingIndex++; renderReadingQuiz(); $('reading-quiz-question').focus(); });
-        $('reading-quiz-reset').addEventListener('click', () => { readingIndex = readingScore = 0; readingOrder = shuffle(readingQuestions.slice()); renderReadingQuiz(); $('reading-quiz-question').focus(); });
+        $('reading-quiz-review').addEventListener('click', () => {
+            if (!readingMissed.length) return;
+            readingReview = true;
+            readingIndex = readingReviewScore = 0;
+            readingOrder = readingMissed.slice();
+            renderReadingQuiz();
+            $('reading-quiz-question').focus();
+        });
+        $('reading-quiz-reset').addEventListener('click', () => {
+            readingIndex = readingScore = readingReviewScore = 0;
+            readingReview = false;
+            readingMissed = [];
+            readingOrder = makeReadingOrder(true);
+            renderReadingQuiz();
+            $('reading-quiz-question').focus();
+        });
         document.querySelectorAll('[data-basics-step]').forEach(node => node.addEventListener('click', () => basicsTab(node.dataset.basicsStep)));
         document.querySelectorAll('[data-basics-letter]').forEach(node => node.addEventListener('click', () => {
             if (currentScreen.section !== 'basics' || $('basics-letters').hidden) return;
