@@ -452,6 +452,43 @@
         @media (max-width: 359px) {
             #home-menu { grid-template-columns: minmax(0, 1fr); }
         }
+        /* Course-first dashboard: one recommendation, then secondary tools. */
+        #home-hero { min-height: 148px; padding-block: 18px; }
+        #home-hero .header-caption { margin-top: 9px; }
+        #home-hero .subtitle { max-width: 100%; }
+        .course-home { min-height: 0; padding: 18px; border-top: 4px solid var(--gold); }
+        .course-eyebrow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; color:var(--wine); font-size:.78rem; font-weight:700; letter-spacing:.045em; margin:0 0 7px; }
+        .level-pill { background:var(--wine); color:white; padding:4px 10px; border-radius:8px; letter-spacing:.07em; }
+        .course-count { color:var(--muted); font-size:.83rem; margin:4px 0 10px; }
+        #guide-cta,.course-wide { width:100%; min-height:44px; white-space:normal; overflow-wrap:anywhere; }
+        #home-course-progress { margin: 0; }
+        .course-menu { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; margin:10px 0 18px; }
+        .course-link { display:grid; grid-template-columns:36px minmax(0,1fr) 12px; align-items:center; gap:10px;
+            text-align:left; background:var(--card); border:1px solid var(--line); border-radius:13px;
+            box-shadow:0 3px 9px rgba(45,37,27,.045); padding:11px 12px; min-height:62px; color:var(--navy); width:100%; }
+        .course-link span:nth-child(2) { min-width:0; overflow-wrap:anywhere; }
+        .course-link strong,.course-link small { display:block; line-height:1.35; }
+        .course-link strong { font-size:15px; }
+        .course-link small { margin-top:3px; color:var(--muted); font-size:12px; font-weight:400; }
+        .course-link b { color:var(--wine); font-size:22px; font-weight:400; }
+        .course-icon { display:grid; place-items:center; width:36px; height:36px; background:#f1e4dc; color:var(--wine); border-radius:10px; font-size:19px; }
+        .course-group-title { margin:21px 0 8px; font-size:20px; }
+        .course-stage { min-width:0; border:1px solid var(--line); border-radius:14px; padding:13px; margin:12px 0; background:#fffaf3; overflow-wrap:anywhere; }
+        .course-stage h3 { margin:4px 0 6px; font-size:21px; }
+        .course-stage p.muted { margin:5px 0 10px; }
+        .course-stage .guide-topic { margin:8px 0; width:100%; }
+        .course-stage .course-count { margin:12px 0 4px; }
+        .course-stage .course-wide { margin:5px 0; }
+        .course-future { border-style:dashed; background:#f6eee3; }
+        #guide-list { display:block; }
+        #guide-practice { margin-top:18px; }
+        #basics .basics-course { display:flex; flex-direction:column; gap:6px; }
+        #basics .basics-course button { width:100%; overflow-wrap:anywhere; white-space:normal; }
+        @media(min-width:600px) {
+            #home-menu { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            #home-menu > :first-child { grid-column:1/-1; }
+            #library .course-menu { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        }
     </style>
 </head>
 
@@ -472,28 +509,21 @@
         <div class="header-caption" aria-hidden="true"></div>
     </div>
 
-    <section class="guide-start panel" style="min-height:auto" id="guide-start" aria-labelledby="guide-start-title">
-        <h2 id="guide-start-title">Французский с нуля</h2>
-        <p id="guide-summary" class="muted">Начните с алфавита и первых правил или сразу переходите к урокам.</p>
-        <div class="row-actions">
-            <button type="button" class="primary" id="basics-home" data-section="basics">Основы французского →</button>
-            <button type="button" class="secondary" id="guide-cta">Начать с нуля →</button>
-            <button type="button" class="secondary" id="guide-map" data-section="guide">Мой маршрут</button>
-        </div>
+    <section class="guide-start panel course-home" id="guide-start" aria-labelledby="guide-start-title">
+        <div class="course-eyebrow"><span class="level-pill">A1</span><span>Ваш путь · с нуля</span></div>
+        <h2 id="guide-start-title">Начните здесь</h2>
+        <p id="guide-summary" class="muted"></p>
+        <progress id="home-course-progress" class="progress-bar" max="8" value="0" aria-label="Зачтённые уроки"></progress>
+        <p id="home-course-count" class="course-count"></p>
+        <button type="button" class="primary" id="guide-cta">Начать обучение →</button>
     </section>
-    <h2 class="home-title" id="home-title">Все разделы</h2>
-    <nav class="menu" id="home-menu" aria-label="Главное меню">
-        <button type="button" class="menu-item menu-lessons" data-section="lessons"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><span class="menu-copy"><strong>Мои уроки</strong><small>8 уроков · Français A1</small></span><b aria-hidden="true">›</b></button>
-        <button type="button" class="menu-item menu-builder" data-section="builder"><span aria-hidden="true">🧩</span><span class="menu-copy"><strong>Конструктор фраз</strong><small>24 упражнения · Соберите предложение</small></span><b aria-hidden="true">›</b></button>
-        <button type="button" class="menu-item menu-daily" data-section="daily"><span aria-hidden="true">🗓</span><span class="menu-copy"><strong>Ежедневное занятие</strong><small id="daily-home">Три коротких задания</small></span><b aria-hidden="true">›</b></button>
-        <button type="button" class="menu-item menu-listening" data-section="listening"><span aria-hidden="true">🎧</span><span class="menu-copy"><strong>Аудирование</strong><small>30 заданий и 8 разговоров</small></span><b aria-hidden="true">›</b></button>
-        <button type="button" class="menu-item menu-mistakes" data-section="mistakes"><span aria-hidden="true">↻</span><span class="menu-copy"><strong>Работа над ошибками</strong><small id="mistakes-home">Повторите задания, в которых ошиблись</small></span><b aria-hidden="true">›</b></button>
-        <button type="button" class="menu-item" data-section="dictionary"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><span class="menu-copy"><strong>Тематический словарь</strong><small id="dict-home-count">12 тем · 228 слов и фраз</small></span></button>
-        <button type="button" class="menu-item" data-section="tests"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4h4v5h-4a2 2 0 0 0 0 4h4v5h-5v-4h-5v4H4v-5h4a2 2 0 0 0 0-4H4V7h4z"/></svg></span><span class="menu-copy"><strong>Тесты</strong></span></button>
-        <button type="button" class="menu-item" data-section="progress"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-6M12 17V4M18 17V8"/><path d="M5 10l6-6m1 0h3m-3 0v3" opacity=".6"/></svg></span><span class="menu-copy"><strong>Мой прогресс</strong></span></button>
-        <button type="button" class="menu-item" data-section="about"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></span><span class="menu-copy"><strong>О боте</strong></span></button>
-        <button type="button" class="menu-item" data-section="review"><span aria-hidden="true">↻</span><span class="menu-copy"><strong>Повторение</strong><small id="review-count"></small></span></button>
-        <button type="button" class="menu-item" data-section="dialogues"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M18 10h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-4-3h-5a2 2 0 0 1-2-2v-1"/></svg></span><span class="menu-copy"><strong>Диалоги</strong></span></button>
+    <h2 class="home-title" id="home-title">Ваши занятия</h2>
+    <nav class="course-menu" id="home-menu" aria-label="Главное меню">
+        <button type="button" class="course-link" id="guide-map" data-section="guide"><span class="course-icon" aria-hidden="true">🗺️</span><span><strong>Карта курса</strong><small>Путь по шагам и цели каждого этапа</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="course-link" data-section="daily"><span class="course-icon" aria-hidden="true">📅</span><span><strong>Занятие на сегодня</strong><small id="daily-home">Три коротких задания</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="course-link" data-section="repeat"><span class="course-icon" aria-hidden="true">↻</span><span><strong>Повторить изученное</strong><small id="repeat-home">Карточки и работа над ошибками</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="course-link" data-section="library"><span class="course-icon" aria-hidden="true">📚</span><span><strong>Библиотека</strong><small>Уроки, словарь, диалоги и тренажёры</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="course-link" data-section="progress"><span class="course-icon" aria-hidden="true">📊</span><span><strong>Мой прогресс</strong><small>Результаты и серия занятий</small></span><b aria-hidden="true">›</b></button>
     </nav>
     <nav class="screen-bar" id="screen-bar" aria-label="Навигация по экрану" hidden>
         <button type="button" id="screen-back" class="screen-button" aria-label="Назад">← Назад</button>
@@ -501,9 +531,38 @@
         <button type="button" class="screen-button screen-home-button" data-home aria-label="Главное меню">⌂ <span>Меню</span></button>
     </nav>
 
+    <section id="library" class="panel" aria-labelledby="library-title" hidden>
+        <h2 id="library-title" tabindex="-1">📚 Библиотека</h2>
+        <p class="muted">Свободная практика и справочник. Можно открыть любую тему независимо от маршрута.</p>
+        <h3 class="course-group-title">Учебные материалы</h3>
+        <div class="course-menu">
+            <button type="button" class="course-link" data-section="basics"><span class="course-icon" aria-hidden="true">🔤</span><span><strong>Основы французского</strong><small>Алфавит, чтение, грамматика, орфография</small></span><b aria-hidden="true">›</b></button>
+            <button type="button" class="course-link" data-section="lessons"><span class="course-icon" aria-hidden="true">📖</span><span><strong>Мои уроки</strong><small>Все 8 уроков A1</small></span><b aria-hidden="true">›</b></button>
+            <button type="button" class="course-link" data-section="dictionary"><span class="course-icon" aria-hidden="true">📒</span><span><strong>Тематический словарь</strong><small id="dict-home-count">12 тем · 228 слов и фраз</small></span><b aria-hidden="true">›</b></button>
+        </div>
+        <h3 class="course-group-title">Тренажёры</h3>
+        <div class="course-menu">
+            <button type="button" class="course-link" data-section="builder"><span class="course-icon" aria-hidden="true">🧩</span><span><strong>Конструктор фраз</strong><small>24 упражнения</small></span><b aria-hidden="true">›</b></button>
+            <button type="button" class="course-link" data-section="listening"><span class="course-icon" aria-hidden="true">🎧</span><span><strong>Аудирование</strong><small>30 заданий и 8 разговоров</small></span><b aria-hidden="true">›</b></button>
+            <button type="button" class="course-link" data-section="dialogues"><span class="course-icon" aria-hidden="true">💬</span><span><strong>Живые диалоги</strong><small>8 повседневных ситуаций</small></span><b aria-hidden="true">›</b></button>
+            <button type="button" class="course-link" data-section="tests"><span class="course-icon" aria-hidden="true">✓</span><span><strong>Тесты</strong><small>Проверьте знания по отдельной теме</small></span><b aria-hidden="true">›</b></button>
+        </div>
+        <button type="button" class="secondary" data-section="about">О приложении</button>
+    </section>
+
+    <section id="repeat" class="panel" aria-labelledby="repeat-title" hidden>
+        <h2 id="repeat-title" tabindex="-1">↻ Повторить изученное</h2>
+        <p class="muted">Вспомните знакомые слова, затем вернитесь к заданиям, в которых ошиблись.</p>
+        <div class="course-menu">
+            <button type="button" class="course-link" data-section="review"><span class="course-icon" aria-hidden="true">📇</span><span><strong>Карточки для повторения</strong><small id="review-count"></small></span><b aria-hidden="true">›</b></button>
+            <button type="button" class="course-link" data-section="mistakes"><span class="course-icon" aria-hidden="true">✓</span><span><strong>Работа над ошибками</strong><small id="mistakes-home"></small></span><b aria-hidden="true">›</b></button>
+        </div>
+    </section>
+
     <section id="basics" class="panel" aria-labelledby="basics-heading" hidden>
-        <p class="muted">Перед первым уроком · можно пропустить</p>
+        <p class="muted">Этап 0 · Первые шаги для начинающих</p>
         <h2 id="basics-heading" tabindex="-1">Основы французского</h2>
+        <p class="course-count" id="basics-course-step"></p>
         <nav class="basics-nav" aria-label="Шаги вводного модуля">
             <button type="button" class="secondary" data-basics-step="letters" aria-controls="basics-letters" aria-pressed="false">1. Алфавит</button>
             <button type="button" class="secondary" data-basics-step="reading" aria-controls="basics-reading" aria-pressed="false">2. Правила чтения</button>
@@ -723,7 +782,9 @@
             <div class="row-actions"><button type="button" class="primary" id="basics-quiz-next" hidden>Дальше →</button><button type="button" class="secondary" id="basics-quiz-reset" hidden>Пройти ещё раз</button></div>
         </div>
         <div class="row-actions basics-course">
-            <button type="button" class="secondary" id="basics-continue">К урокам маршрута →</button>
+            <button type="button" class="primary" id="basics-next-step">Следующий шаг →</button>
+            <button type="button" class="secondary" id="basics-prev-step">← Предыдущий шаг</button>
+            <button type="button" class="secondary" id="basics-continue">Перейти к урокам →</button>
         </div>
     </section>
 
@@ -732,7 +793,13 @@
         <h2 id="guide-heading" tabindex="-1">Мой маршрут</h2>
         <div id="guide-overview">
             <p id="guide-overview-text" class="muted"></p>
-            <button type="button" class="secondary basics-route" data-section="basics">Перед уроком 1: Основы французского</button>
+            <button type="button" class="primary course-wide" id="map-continue">Продолжить маршрут →</button>
+            <div class="course-stage" id="map-basics">
+                <p class="course-eyebrow">Этап 0 · Первые шаги</p>
+                <h3>Читаю и произношу первые слова</h3>
+                <p class="muted">Алфавит, правила чтения, первые грамматические правила и самопроверка.</p>
+                <button type="button" class="secondary course-wide" id="map-basics-open"></button>
+            </div>
             <div class="dialogue-list" id="guide-list"></div>
         </div>
         <div id="guide-lesson" hidden>
@@ -1020,6 +1087,7 @@
                     <button type="button" class="primary" id="quiz-retry">Повторить тест</button>
                     <button type="button" class="secondary" data-section="progress">Мой прогресс</button>
                 </div>
+                <div id="guide-practice" class="course-stage" hidden></div>
                 <section id="quiz-fixes" class="quiz-fixes" aria-labelledby="quiz-fixes-title" hidden>
                     <h4 id="quiz-fixes-title" tabindex="-1">Ошибки этого теста</h4>
                     <p id="quiz-fixes-summary" class="muted" role="status"></p>
@@ -1054,7 +1122,7 @@
         
         <h2 id="about-title">ℹ️ О боте</h2>
         <p>Français Facile помогает начать изучать французский язык на русском. Читайте короткие уроки, слушайте произношение, проходите тесты и следите за прогрессом.</p>
-        <p class="muted">Шесть уроков для начинающих. Начните с приветствий!</p>
+        <p class="muted">Начните с главного экрана и следуйте карте курса A1. Все материалы доступны в библиотеке.</p>
     </section>
 
     <section id="lessons" class="panel" aria-labelledby="lessons-title" hidden>
@@ -2325,7 +2393,7 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['basics', 'guide', 'mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
+        const sections = ['library', 'repeat', 'basics', 'guide', 'mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
         const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":17},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":19},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":18},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":20},{"icon":"🚫","desc":"Ne… pas","count":11},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":24},{"icon":"🕒","desc":"Цена в кафе и отправление поезда","count":22},{"icon":"✍️","desc":"Говорить, любить, жить и другие действия","count":26}];
         let currentScreen = { section: null, detail: null };
         let historyDepth = 0, restoringScreen = false, historyEnabled = false;
@@ -2375,6 +2443,7 @@
             if (name === 'dialogues') return showDialogueList();
             enterScreen(name);
             if (name === 'progress') { renderProgress(); renderBuilderProgress(); renderListeningProgress(); renderDailyStats(); renderMistakeCounts(); }
+            if (name === 'repeat') { updateReviewCount(); renderMistakeCounts(); }
             if (name === 'review') renderReview();
             if (!name) { renderGuideHome(); updateReviewCount(); renderDailyStats(); renderMistakeCounts(); }
         }
@@ -2426,7 +2495,11 @@
                 historyDepth = Number.isInteger(state?.ffDepth) ? state.ffDepth : 0;
                 if (route?.section === 'lessons' && Number.isInteger(route.detail) && lessons[route.detail]) openLesson(route.detail);
                 else if (route?.section === 'guide' && Number.isInteger(route.detail) && lessons[route.detail]) openGuide(route.detail);
-                else if (route?.section === 'tests' && isGuideQuiz(route.detail)) startQuiz(Number(route.detail.slice(6)), null, null, true);
+                else if (route?.section === 'tests' && isGuideQuiz(route.detail)) {
+                    const id = Number(route.detail.slice(6));
+                    if (quiz?.guided && quiz.id === id && !$('quiz-result').hidden) enterScreen('tests',route.detail);
+                    else startQuiz(id,null,null,true);
+                }
                 else if (['tests','listening'].includes(route?.section) && isMistakeRoute(route.detail)) openMistake(route.detail.slice(8));
                 else if (['listening','builder'].includes(route?.section) && isDailyRoute(route.detail)) {
                     const day = Number(route.detail.slice(6));
@@ -3076,7 +3149,8 @@
             return dictionary.filter(([fr]) => !reviewData[fr] || reviewData[fr].due <= Date.now());
         }
         function updateReviewCount() {
-            $('review-count').textContent = '· ' + reviewDue().length;
+            const count = reviewDue().length;
+            $('review-count').textContent = 'Карточек к повторению: ' + count;
         }
         function renderReview() {
             stopAudio();
@@ -5653,6 +5727,7 @@
             const count=mistakeQueue.length;
             $('mistakes-home').textContent=count ? 'К повторению: '+count : 'Пока нет заданий для повторения';
             $('mistakes-progress').textContent='К повторению: '+count;
+            $('repeat-home').textContent = 'Карточки: ' + reviewDue().length + ' · Ошибки: ' + count;
         }
         function showMistakes() {
             enterScreen('mistakes');
@@ -5792,40 +5867,85 @@
         function guideNumberDone() { return lessons.filter((_, i) => guidePassed(i)).length; }
         function isGuideQuiz(detail) { return typeof detail === 'string' && /^guide:\d+$/.test(detail) && Number(detail.slice(6)) < guideCurriculum.length; }
 
-        function renderGuideHome() {
+        const courseStages = [
+            {name:'Знакомство',goal:'Поздороваться и вежливо обратиться к человеку.',ids:[0], practice:['builder','basics','Первые фразы']},
+            {name:'Первые предложения',goal:'Говорить о себе и других: кто я, что у меня есть.',ids:[1,2,3], practice:['dialogues','meeting','Диалог: знакомство']},
+            {name:'Строю фразы',goal:'Отрицать, называть предметы с правильным артиклем.',ids:[4,5], practice:['builder','grammar','Конструктор: грамматика']},
+            {name:'Числа, цены и время',goal:'Узнать цену, заказать в кафе, понять время отправления.',ids:[6], practice:['dialogues','train','Диалог: на вокзале']},
+            {name:'Повседневные действия',goal:'Рассказывать о простых действиях в настоящем времени.',ids:[7], practice:['builder','grammar','Конструктор: грамматика']}
+        ];
+        function needsBasics() {
+            return !basicsSeen && !Object.keys(scores).length && !Object.keys(guidePositions).length;
+        }
+        function nextCourse() {
+            if (needsBasics()) return openBasics();
             const next = firstGuideTodo();
-            const started = next !== 0 || Object.keys(guidePositions).length > 0 || Object.keys(scores).length > 0;
-            const beforeLessons = !started && !basicsSeen;
-            $('basics-home').className = beforeLessons ? 'primary' : 'secondary';
-            $('guide-cta').className = beforeLessons ? 'secondary' : 'primary';
-            $('guide-cta').textContent = next < 0 ? 'К ежедневному занятию →' : started ? 'Продолжить обучение →' : 'К уроку 1 →';
-            $('guide-summary').textContent = next < 0 ? 'Все темы пройдены. Закрепите их на коротком занятии.' :
-                (started ? 'Пройдено ' + guideNumberDone() + ' из ' + lessons.length + ' · Далее: ' + lessons[next].title :
-                    (beforeLessons ? 'Начните с алфавита и первых правил или сразу переходите к урокам.' : 'Начните с приветствий: одна карточка за раз, затем короткий тест.'));
+            if (next >= 0) return openGuide(next);
+            return showSection('daily');
+        }
+        function practiceButton(stage, cls='secondary course-wide') {
+            const [section,id,label] = stage.practice;
+            return button(label + ' →', cls, () => {
+                if (section === 'builder') startBuilder(id);
+                else if (section === 'dialogues') startDialogue(id);
+            });
+        }
+        function renderGuideHome() {
+            const next = firstGuideTodo(), done = guideNumberDone(), before = needsBasics();
+            const started = !before || basicsLastStep !== 'letters';
+            $('guide-start-title').textContent = before ? 'Начните с основ' : next < 0 ? 'Закрепим пройденное' : 'Ваш следующий шаг';
+            $('guide-cta').textContent = next < 0 ? 'К занятию на сегодня →' : started ? 'Продолжить обучение →' : 'Начать обучение →';
+            $('guide-summary').textContent = before ? 'Сначала научитесь слышать и читать французские слова. Далее — первые фразы и уроки.' :
+                next < 0 ? 'Все доступные уроки зачтены. Продолжайте практиковаться; курс A1 ещё расширяется.' :
+                'Урок ' + (next + 1) + '. ' + lessons[next].title + ' · ' + guideCurriculum[next].goal;
+            $('home-course-progress').max = lessons.length;
+            $('home-course-progress').value = done;
+            $('home-course-count').textContent = 'Уроки зачтены: ' + done + ' из ' + lessons.length;
         }
         function showGuideMap() {
             enterScreen('guide');
             const next = firstGuideTodo();
             $('guide-topic-number').hidden = true;
-            $('guide-heading').textContent = 'Мой маршрут';
+            $('guide-heading').textContent = 'Карта курса A1';
             $('guide-overview').hidden = false;
             $('guide-lesson').hidden = true;
-            $('guide-overview-text').textContent = 'Пройдено ' + guideNumberDone() + ' из ' + lessons.length +
-                '. Тему засчитывает тест: минимум 4 ответа из 5.';
+            $('guide-overview-text').textContent = 'Уроки зачтены: ' + guideNumberDone() + ' из ' + lessons.length +
+                '. Сначала основы, затем карточки и тест (от 80%). Практика доступна в любом порядке.';
+            $('map-continue').textContent = next < 0 ? 'К занятию на сегодня →' : needsBasics() ? 'Начать с основ →' : 'Продолжить маршрут →';
+            $('map-basics-open').textContent = needsBasics() ? 'Открыть основы →' : 'Повторить основы →';
             const list = $('guide-list');
             list.replaceChildren();
-            lessons.forEach((lesson, i) => {
-                const done = guidePassed(i);
-                const card = button(undefined, 'dialogue-pick guide-topic', () => openGuide(i, done ? 0 : undefined));
-                const number = make('span', String(i + 1), 'guide-topic-badge');
-                const text = make('span', undefined, 'guide-topic-copy');
-                text.append(make('strong', lesson.title),
-                    make('small', done ? 'Пройдено · Можно повторить' : i === next ? 'Следующая тема' : 'После предыдущих тем'));
-                card.append(number, text);
-                card.disabled = !done && i !== next;
-                if (i === next) card.setAttribute('aria-current','step');
-                list.append(card);
+            courseStages.forEach((stage, index) => {
+                const group = make('section',undefined,'course-stage');
+                const count = stage.ids.filter(guidePassed).length;
+                group.append(make('p','Этап '+(index+1)+' · '+count+'/'+stage.ids.length+' уроков','course-eyebrow'),
+                    make('h3',stage.name),make('p',stage.goal,'muted'));
+                for (const i of stage.ids) {
+                    const done=guidePassed(i);
+                    const card=button(undefined,'dialogue-pick guide-topic',()=>openGuide(i,done?0:undefined));
+                    const number=make('span',done?'✓':String(i+1),'guide-topic-badge');
+                    const label=make('span',undefined,'guide-topic-copy');
+                    label.append(make('strong','Урок '+(i+1)+'. '+lessons[i].title),
+                        make('small',done?'Зачтён · Можно повторить':i===next?'Следующий урок':'После предыдущих уроков'));
+                    card.append(number,label);
+                    card.disabled=!done&&i!==next;
+                    if(i===next&&!needsBasics()) card.setAttribute('aria-current','step');
+                    group.append(card);
+                }
+                group.append(make('p','Дополнительная практика','course-count'),practiceButton(stage));
+                list.append(group);
             });
+            const practice=make('section',undefined,'course-stage');
+            practice.append(make('p','Этап 6 · Практика общения','course-eyebrow'),make('h3','Применяю язык в жизни'),
+                make('p','Тренируйтесь в кафе, магазине, на вокзале и в других ситуациях. Эти задания дополняют уроки.','muted'),
+                button('Живые диалоги →','secondary course-wide',()=>showSection('dialogues')),
+                button('Аудирование диалогов →','secondary course-wide',showStoryList),
+                button('Диктанты и понимание речи →','secondary course-wide',()=>showSection('listening')));
+            list.append(practice);
+            const future=make('section',undefined,'course-stage course-future');
+            future.append(make('p','Следующий этап · В разработке','course-eyebrow'),make('h3','Расширение A1 и итоговая проверка'),
+                make('p','Добавим новые темы, чтение коротких текстов, самостоятельное письмо и устную практику. Зачёт доступных уроков пока не означает полное освоение уровня A1.','muted'));
+            list.append(future);
             $('guide-heading').focus({preventScroll: true});
         }
         function guideSource(id, item) {
@@ -5888,7 +6008,14 @@
             action.hidden = !quiz.guided;
             action.className = 'primary';
             retry.className = quiz.guided ? 'secondary' : 'primary';
+            const practice = $('guide-practice');
+            practice.hidden = !quiz.guided || percent < 80;
+            practice.replaceChildren();
             if (!quiz.guided) return;
+            if (percent >= 80) {
+                const stage=courseStages.find(stage=>stage.ids.includes(quiz.id));
+                if(stage) practice.append(make('h3','Закрепите тему'),make('p','Дополнительное задание. Можно выполнить сейчас или позже из карты курса.','muted'),practiceButton(stage));
+            }
             const next = firstGuideTodo();
             action.textContent = percent < 80 ? 'Повторить карточки' : next >= 0 ?
                 'Дальше: ' + lessons[next].title + ' →' : 'К ежедневному занятию →';
@@ -5903,10 +6030,25 @@
         try { basicsSeen = localStorage.getItem(BASICS_KEY) === '1'; } catch (_) {}
         const basicsQuestions = [["Какая буква прозвучала?",["G","J","H","Z"],0,"G называется примерно «жэ», а J — «жи».","G"],["Как сказать «Я говорю по-французски»?",["Je français parle.","Je parle français.","Parle je français."],1,"В простом утверждении сначала подлежащее Je, затем глагол parle."],["Как сказать «стол», если table женского рода?",["un table","une table","le table"],1,"Une ставится перед существительным женского рода."],["Как написать «у меня есть»?",["Je ai","J’ai","Jai"],1,"Перед гласной a слово je сокращается до j’, а пропуск обозначается апострофом."],["Как написать «где» в вопросе «Где метро»?",["Ou","Où","Ôu"],1,"Où с акцентом означает «где» или «куда». Ou без акцента означает «или»."],["В каком варианте c читается как «с» перед a?",["ca","ça","cà"],1,"Седиль под c указывает на звук «с» перед a, o или u."],["Как написать «Я не говорю»?",["Je ne parle pas.","Je pas parle ne.","Je ne pas parle."],0,"В этом предложении ne стоит перед глаголом parle, а pas после него."]];
         let basicsIndex = 0, basicsScore = 0;
+        const BASICS_STEP_KEY = 'francais-facile-basics-step-v1';
+        const basicsSteps = ['letters','reading','grammar','spelling','check'];
+        const basicsLabels = ['Алфавит','Правила чтения','Грамматика','Орфография','Самопроверка'];
+        let basicsLastStep = 'letters';
+        try { const saved = localStorage.getItem(BASICS_STEP_KEY); if (basicsSteps.includes(saved) || saved==='reading-practice') basicsLastStep=saved; } catch (_) {}
+        let basicsActiveStep = 'letters';
         function basicsTab(step, moveFocus = true) {
             stopAudio();
             $('basics-audio-status').textContent = '';
             const panel = $('basics-' + step);
+            if (!panel) return;
+            basicsActiveStep = step;
+            basicsLastStep = step;
+            try { localStorage.setItem(BASICS_STEP_KEY,step); } catch (_) {}
+            const i = basicsSteps.indexOf(step === 'reading-practice' ? 'reading' : step);
+            $('basics-course-step').textContent = 'Шаг '+(i+1)+' из '+basicsSteps.length+' · '+basicsLabels[i];
+            $('basics-prev-step').hidden = i===0;
+            $('basics-next-step').textContent = i===basicsSteps.length-1 ? 'К урокам маршрута →' : 'Далее: '+basicsLabels[i+1]+' →';
+            $('basics-continue').hidden = i===basicsSteps.length-1;
             document.querySelectorAll('[data-basics-panel]').forEach(node => { node.hidden = node !== panel; });
             document.querySelectorAll('.basics-nav button').forEach(node => { node.setAttribute('aria-pressed', String(node.dataset.basicsStep === (step === 'reading-practice' ? 'reading' : step))); });
             if (step === 'check' && !$('basics-quiz-step').textContent) renderBasicsQuiz();
@@ -5915,7 +6057,7 @@
         }
         function openBasics() {
             enterScreen('basics');
-            basicsTab('letters', false);
+            basicsTab(basicsLastStep, false);
             $('basics-heading').focus({preventScroll:true});
         }
         function renderBasicsQuiz() {
@@ -6051,16 +6193,25 @@
         }));
         $('basics-quiz-next').addEventListener('click', () => { basicsIndex++; renderBasicsQuiz(); $('basics-quiz-question').focus(); });
         $('basics-quiz-reset').addEventListener('click', () => { basicsIndex = basicsScore = 0; renderBasicsQuiz(); $('basics-quiz-question').focus(); });
-        $('basics-continue').addEventListener('click', () => {
-            basicsSeen = true;
-            try { localStorage.setItem(BASICS_KEY, '1'); } catch (_) {}
-            const next = firstGuideTodo();
-            if (next >= 0) openGuide(next); else showGuideMap();
+        function leaveBasicsForCourse() {
+            basicsSeen=true;
+            try { localStorage.setItem(BASICS_KEY,'1'); } catch (_) {}
+            const next=firstGuideTodo();
+            if(next>=0) openGuide(next); else showGuideMap();
+        }
+        $('basics-continue').addEventListener('click',leaveBasicsForCourse);
+        $('basics-next-step').addEventListener('click',()=>{
+            const i=basicsSteps.indexOf(basicsActiveStep==='reading-practice'?'reading':basicsActiveStep);
+            if(i===basicsSteps.length-1) leaveBasicsForCourse();
+            else { basicsTab(basicsSteps[i+1]); window.scrollTo(0,0); }
         });
-        $('guide-cta').addEventListener('click', () => {
-            const next = firstGuideTodo();
-            if (next >= 0) openGuide(next); else showSection('daily');
+        $('basics-prev-step').addEventListener('click',()=>{
+            const i=basicsSteps.indexOf(basicsActiveStep==='reading-practice'?'reading':basicsActiveStep);
+            if(i>0) { basicsTab(basicsSteps[i-1]); window.scrollTo(0,0); }
         });
+        $('guide-cta').addEventListener('click',nextCourse);
+        $('map-continue').addEventListener('click',nextCourse);
+        $('map-basics-open').addEventListener('click',openBasics);
         $('guide-next').addEventListener('click', () => {
             if (guideIndex + 1 === guideCurriculum[guideId].cards.length) startQuiz(guideId, null, null, true);
             else renderGuideCard(guideIndex + 1, true);
