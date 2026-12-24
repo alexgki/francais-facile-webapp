@@ -212,6 +212,14 @@
         }
         .dict-filter { display: flex; align-items: center; gap: .55rem; min-height: 44px; margin-top: .35rem; cursor: pointer; }
         .dict-filter input { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--wine, #792f43); }
+        .dict-label { display:block; font-size:14px; font-weight:600; color:var(--wine); margin:8px 0 4px; }
+        .dict-theme-select { min-width:0; max-width:100%; min-height:46px; }
+        .dict-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); gap:0 12px; }
+        .dict-controls .dict-filter { min-width:0; overflow-wrap:anywhere; }
+        .dict-reset { min-height:44px; margin-top:4px; }
+        .dict-topic-label { font-size:12px; color:var(--muted); line-height:1.4; overflow-wrap:anywhere; margin-top:4px; }
+        .dict-entry { min-width:0; overflow-wrap:anywhere; }
+        .dict-entry audio { max-width:100%; }
         .search::placeholder { color: #796e62; }
         .dict-entry audio { margin: 6px 0; }
         .dict-entry .secondary { font-size: 14px; margin: 4px 0; }
@@ -480,7 +488,7 @@
         <button type="button" class="menu-item menu-daily" data-section="daily"><span aria-hidden="true">🗓</span><span class="menu-copy"><strong>Ежедневное занятие</strong><small id="daily-home">Три коротких задания</small></span><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item menu-listening" data-section="listening"><span aria-hidden="true">🎧</span><span class="menu-copy"><strong>Аудирование</strong><small>30 заданий и 8 разговоров</small></span><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item menu-mistakes" data-section="mistakes"><span aria-hidden="true">↻</span><span class="menu-copy"><strong>Работа над ошибками</strong><small id="mistakes-home">Повторите задания, в которых ошиблись</small></span><b aria-hidden="true">›</b></button>
-        <button type="button" class="menu-item" data-section="dictionary"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><span class="menu-copy"><strong>Словарь</strong></span></button>
+        <button type="button" class="menu-item" data-section="dictionary"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><span class="menu-copy"><strong>Тематический словарь</strong><small id="dict-home-count">12 тем · 228 слов и фраз</small></span></button>
         <button type="button" class="menu-item" data-section="tests"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4h4v5h-4a2 2 0 0 0 0 4h4v5h-5v-4h-5v4H4v-5h4a2 2 0 0 0 0-4H4V7h4z"/></svg></span><span class="menu-copy"><strong>Тесты</strong></span></button>
         <button type="button" class="menu-item" data-section="progress"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 17v-6M12 17V4M18 17V8"/><path d="M5 10l6-6m1 0h3m-3 0v3" opacity=".6"/></svg></span><span class="menu-copy"><strong>Мой прогресс</strong></span></button>
         <button type="button" class="menu-item" data-section="about"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></span><span class="menu-copy"><strong>О боте</strong></span></button>
@@ -964,14 +972,22 @@
     </section>
     <section id="dictionary" class="panel" aria-labelledby="dictionary-title" hidden>
         
-        <h2 id="dictionary-title">📖 Словарь</h2>
-        <p class="muted">У каждого слова и фразы есть перевод, подсказка по произношению и французская аудиозапись.</p>
-        <label for="dict-search">Поиск на французском или русском</label>
+        <h2 id="dictionary-title">📖 Тематический словарь</h2>
+        <p>Выберите тему или найдите слово по-французски, по-русски или по транскрипции. У всех карточек есть перевод и подсказка по произношению.</p>
+        <label for="dict-search" class="dict-label">Поиск</label>
         <input id="dict-search" class="search" type="search" placeholder="Например, merci или спасибо" autocomplete="off">
-        <label class="dict-filter"><input id="dict-lessons-only" type="checkbox"> Только новые фразы из уроков</label>
+        <label for="dict-theme" class="dict-label">Тема</label>
+        <select id="dict-theme" class="search dict-theme-select" aria-label="Выберите тему словаря"></select>
+        <div class="dict-controls">
+            <label class="dict-filter"><input id="dict-lessons-only" type="checkbox"> Дополнения из уроков</label>
+            <label class="dict-filter"><input id="dict-voice-only" type="checkbox"> Только с озвучкой</label>
+        </div>
+        <button id="dict-reset" class="secondary dict-reset" type="button" hidden>Сбросить фильтры</button>
         <p id="dict-count" class="muted" aria-live="polite"></p>
         <p id="dict-message" role="status" class="muted"></p>
         <ul id="dictionary-list" class="phrase-list"></ul>
+        <p id="dict-shown" class="muted" role="status"></p>
+        <button id="dict-more" class="secondary" type="button" hidden>Показать ещё</button>
     </section>
 
     <section id="tests" class="panel" aria-labelledby="tests-title" hidden>
@@ -2475,7 +2491,7 @@
             speechSynthesis.speak(speech);
         }
 
-        // Search-only additions; the original dictionary remains the review and daily set.
+        // Original 24 search-only lesson additions; the original dictionary remains the review and daily set.
         const extraLessonEntries = [
             ["Bienvenue !","Добро пожаловать!","vocab/lesson_1_plus_1","бьенвёню"],
             ["Enchanté !","Приятно познакомиться!","vocab/lesson_1_plus_2","аншанте"],
@@ -2502,37 +2518,306 @@
             ["L’addition","Счёт в кафе или ресторане","vocab/lesson_6_plus_3","ладисьон"],
             ["Des fruits","Фрукты (неопределённое количество)","vocab/lesson_6_plus_4","дэ фрюи"]
         ];
-        const searchableDictionary = [...dictionary, ...extraLessonEntries];
-
-        function renderDictionary() {
+        // The themed catalog is deliberately independent of the original 80-word review and daily IDs.
+        const dictThemes = {"greet":"👋 Общение и вежливость","people":"👨‍👩‍👧 Семья и люди","home":"🏠 Дом и учёба","verbs":"✍️ Глаголы и действия","grammar":"🇫🇷 Местоимения и основы","food":"☕ Еда и кафе","shop":"🛍️ Покупки и оплата","city":"🚇 Город и ориентиры","travel":"🚆 Путешествия и отель","numbers":"🕒 Числа, цены и время","health":"💊 Здоровье","reading":"🔤 Правила чтения"};
+        const thematicDictionary = [
+            {"fr":"Bonjour","ru":"Здравствуйте / Добрый день","clip":"audio/bonjour.mp3","pron":"бонжур","tags":["greet","reading"],"lesson":false},
+            {"fr":"Bonsoir","ru":"Добрый вечер","clip":"audio/bonsoir.mp3","pron":"бонсуар","tags":["greet","reading"],"lesson":false},
+            {"fr":"Salut","ru":"Привет (неформально)","clip":"audio/salut.mp3","pron":"салю","tags":["greet","reading"],"lesson":false},
+            {"fr":"Merci","ru":"Спасибо","clip":"audio/merci.mp3","pron":"мерси","tags":["greet","reading"],"lesson":false},
+            {"fr":"Au revoir","ru":"До свидания","clip":"audio/au_revoir.mp3","pron":"о рёвуар","tags":["greet","reading"],"lesson":false},
+            {"fr":"Je","ru":"Я","clip":"audio/vocab/je.mp3","pron":"жё","tags":["grammar"],"lesson":false},
+            {"fr":"Tu","ru":"Ты","clip":"audio/vocab/tu.mp3","pron":"тю","tags":["grammar","reading"],"lesson":false},
+            {"fr":"Il","ru":"Он","clip":"audio/vocab/il.mp3","pron":"иль","tags":["grammar"],"lesson":false},
+            {"fr":"Elle","ru":"Она","clip":"audio/vocab/elle.mp3","pron":"эль","tags":["grammar"],"lesson":false},
+            {"fr":"Nous","ru":"Мы","clip":"audio/vocab/nous.mp3","pron":"ну","tags":["grammar","reading"],"lesson":false},
+            {"fr":"Vous","ru":"Вы","clip":"audio/vocab/vous.mp3","pron":"ву","tags":["grammar","reading"],"lesson":false},
+            {"fr":"Ils","ru":"Они (м. р. или смешанная группа)","clip":"audio/vocab/ils.mp3","pron":"иль","tags":["grammar"],"lesson":false},
+            {"fr":"Elles","ru":"Они (ж. р.)","clip":"audio/vocab/elles.mp3","pron":"эль","tags":["grammar"],"lesson":false},
+            {"fr":"Être","ru":"Быть","clip":"audio/vocab/etre.mp3","pron":"этр","tags":["verbs","grammar"],"lesson":false},
+            {"fr":"Avoir","ru":"Иметь","clip":"audio/vocab/avoir.mp3","pron":"авуар","tags":["verbs","grammar","reading"],"lesson":false},
+            {"fr":"Un livre","ru":"Книга","clip":"audio/vocab/un_livre.mp3","pron":"эн ливр","tags":["home"],"lesson":false},
+            {"fr":"Un stylo","ru":"Ручка","clip":"audio/vocab/un_stylo.mp3","pron":"эн стило","tags":["home"],"lesson":false},
+            {"fr":"Un chien","ru":"Собака","clip":"audio/vocab/un_chien.mp3","pron":"эн шьен","tags":["home","reading"],"lesson":false},
+            {"fr":"Un chat","ru":"Кошка / кот","clip":"audio/vocab/un_chat.mp3","pron":"эн ша","tags":["home","reading"],"lesson":false},
+            {"fr":"Une question","ru":"Вопрос","clip":"audio/vocab/une_question.mp3","pron":"юн кэстьон","tags":["greet","home"],"lesson":false},
+            {"fr":"Une table","ru":"Стол","clip":"audio/vocab/une_table.mp3","pron":"юн табль","tags":["home"],"lesson":false},
+            {"fr":"Une école","ru":"Школа","clip":"audio/vocab/une_ecole.mp3","pron":"юн эколь","tags":["home"],"lesson":false},
+            {"fr":"Un ami","ru":"Друг","clip":"audio/vocab/un_ami.mp3","pron":"эн нами","tags":["people"],"lesson":false},
+            {"fr":"Étudiant / étudiante","ru":"Студент / студентка","clip":"audio/vocab/etudiant_etudiante.mp3","pron":"этюдьян / этюдьянт","tags":["people","home"],"lesson":false},
+            {"fr":"Prêt / prête","ru":"Готов / готова","clip":"audio/vocab/pret_prete.mp3","pron":"прэ / прэт","tags":["people","verbs"],"lesson":false},
+            {"fr":"Parler","ru":"Говорить","clip":"audio/vocab/parler.mp3","pron":"парле","tags":["verbs","reading"],"lesson":true},
+            {"fr":"Ici","ru":"Здесь","clip":"audio/vocab/ici.mp3","pron":"иси","tags":["city","reading"],"lesson":false},
+            {"fr":"Là","ru":"Там","clip":"audio/vocab/la.mp3","pron":"ла","tags":["city"],"lesson":false},
+            {"fr":"S’il vous plaît","ru":"Пожалуйста (просьба)","clip":"audio/vocab/extra_1_1.mp3","pron":"силь ву плэ","tags":["greet"],"lesson":false},
+            {"fr":"Merci beaucoup","ru":"Большое спасибо","clip":"audio/dialogues/metro_3_answer.mp3","pron":"мерси боку","tags":["greet","city","travel","food","shop"],"lesson":false},
+            {"fr":"De rien","ru":"Не за что","clip":"audio/vocab/extra_1_3.mp3","pron":"дё рьен","tags":["greet"],"lesson":false},
+            {"fr":"Excusez-moi","ru":"Извините","clip":"audio/vocab/extra_1_4.mp3","pron":"экскюзе муа","tags":["greet","reading"],"lesson":false},
+            {"fr":"Bonne journée","ru":"Хорошего дня","clip":"audio/dialogues/metro_4_answer.mp3","pron":"бон журне","tags":["greet","city","travel"],"lesson":false},
+            {"fr":"À bientôt","ru":"До скорого","clip":"audio/vocab/extra_1_6.mp3","pron":"а бьенто","tags":["greet"],"lesson":false},
+            {"fr":"Comment allez-vous ?","ru":"Как у вас дела?","clip":"audio/dialogues/meeting_2_reply.mp3","pron":"коман тале ву","tags":["greet","people"],"lesson":false},
+            {"fr":"Très bien, merci.","ru":"Очень хорошо, спасибо","clip":"audio/dialogues/meeting_2_answer.mp3","pron":"трэ бьен мерси","tags":["greet","people"],"lesson":false},
+            {"fr":"Moi","ru":"Я / меня (ударная форма)","clip":"audio/vocab/extra_2_1.mp3","pron":"муа","tags":["grammar","people","reading"],"lesson":false},
+            {"fr":"Toi","ru":"Ты / тебя (ударная форма)","clip":"audio/vocab/extra_2_2.mp3","pron":"туа","tags":["grammar","people","reading"],"lesson":false},
+            {"fr":"Lui","ru":"Он / ему (ударная форма)","clip":"audio/vocab/extra_2_3.mp3","pron":"люи","tags":["grammar","people"],"lesson":false},
+            {"fr":"Eux","ru":"Они (ударная форма, м. р.)","clip":"audio/vocab/extra_2_4.mp3","pron":"ё","tags":["grammar","people"],"lesson":false},
+            {"fr":"On","ru":"Мы / неопределённое лицо (разг.)","clip":"audio/vocab/extra_2_5.mp3","pron":"он","tags":["grammar","reading"],"lesson":false},
+            {"fr":"C’est moi.","ru":"Это я","clip":"audio/vocab/extra_2_6.mp3","pron":"сэ муа","tags":["greet","grammar"],"lesson":false},
+            {"fr":"Et vous ?","ru":"А вы?","clip":"audio/vocab/extra_2_7.mp3","pron":"э ву","tags":["greet","grammar"],"lesson":false},
+            {"fr":"Je suis","ru":"Я (есть)","clip":"audio/vocab/extra_3_1.mp3","pron":"жё сюи","tags":["verbs","grammar"],"lesson":false},
+            {"fr":"Tu es","ru":"Ты (есть)","clip":"audio/vocab/extra_3_2.mp3","pron":"тю э","tags":["verbs","grammar"],"lesson":false},
+            {"fr":"Il est","ru":"Он (есть)","clip":"audio/vocab/extra_3_3.mp3","pron":"иль э","tags":["verbs","grammar"],"lesson":false},
+            {"fr":"Elle est","ru":"Она (есть)","clip":"audio/vocab/extra_3_4.mp3","pron":"эль э","tags":["verbs","grammar"],"lesson":false},
+            {"fr":"Nous sommes","ru":"Мы (есть)","clip":"audio/vocab/extra_3_5.mp3","pron":"ну сом","tags":["verbs","grammar"],"lesson":false},
+            {"fr":"Vous êtes","ru":"Вы (есть)","clip":"audio/vocab/extra_3_6.mp3","pron":"ву зэт","tags":["verbs","grammar","reading"],"lesson":false},
+            {"fr":"Ils sont","ru":"Они (есть, м. р.)","clip":"audio/vocab/extra_3_7.mp3","pron":"иль сон","tags":["verbs","grammar","reading"],"lesson":false},
+            {"fr":"Elles sont","ru":"Они (есть, ж. р.)","clip":"audio/vocab/extra_3_8.mp3","pron":"эль сон","tags":["verbs","grammar"],"lesson":false},
+            {"fr":"Je suis à Paris.","ru":"Я в Париже","clip":"audio/vocab/extra_3_9.mp3","pron":"жё сюи за пари","tags":["city","travel","verbs"],"lesson":false},
+            {"fr":"J’ai","ru":"У меня есть","clip":"audio/vocab/extra_4_1.mp3","pron":"жэ","tags":["verbs","grammar"],"lesson":false},
+            {"fr":"Tu as","ru":"У тебя есть","clip":"audio/vocab/extra_4_2.mp3","pron":"тю а","tags":["verbs","grammar"],"lesson":false},
+            {"fr":"Il a","ru":"У него есть","clip":"audio/vocab/extra_4_3.mp3","pron":"иль а","tags":["verbs","grammar"],"lesson":false},
+            {"fr":"Elle a","ru":"У неё есть","clip":"audio/vocab/extra_4_4.mp3","pron":"эль а","tags":["verbs","grammar"],"lesson":false},
+            {"fr":"Nous avons","ru":"У нас есть","clip":"audio/vocab/extra_4_5.mp3","pron":"ну завон","tags":["verbs","grammar","reading"],"lesson":false},
+            {"fr":"Vous avez","ru":"У вас есть","clip":"audio/vocab/extra_4_6.mp3","pron":"ву заве","tags":["verbs","grammar","reading"],"lesson":false},
+            {"fr":"Ils ont","ru":"У них есть (м. р.)","clip":"audio/vocab/extra_4_7.mp3","pron":"иль зон","tags":["verbs","grammar","reading"],"lesson":false},
+            {"fr":"Elles ont","ru":"У них есть (ж. р.)","clip":"audio/vocab/extra_4_8.mp3","pron":"эль зон","tags":["verbs","grammar"],"lesson":false},
+            {"fr":"J’ai faim.","ru":"Я голоден / голодна","clip":"audio/vocab/extra_4_9.mp3","pron":"жэ фэн","tags":["food","health"],"lesson":false},
+            {"fr":"J’ai soif.","ru":"Я хочу пить","clip":"audio/vocab/extra_4_10.mp3","pron":"жэ суаф","tags":["food","health"],"lesson":false},
+            {"fr":"Je ne parle pas.","ru":"Я не говорю","clip":"audio/vocab/extra_5_1.mp3","pron":"жё нё парль па","tags":["greet","verbs"],"lesson":true},
+            {"fr":"Je ne comprends pas.","ru":"Я не понимаю","clip":"audio/vocab/extra_5_2.mp3","pron":"жё нё компран па","tags":["greet","verbs"],"lesson":false},
+            {"fr":"Je ne sais pas.","ru":"Я не знаю","clip":"audio/vocab/extra_5_3.mp3","pron":"жё нё сэ па","tags":["greet","verbs"],"lesson":false},
+            {"fr":"Je n’ai pas de chat.","ru":"У меня нет кошки","clip":"audio/vocab/extra_5_4.mp3","pron":"жё нэ па дё ша","tags":["home","verbs"],"lesson":false},
+            {"fr":"Ce n’est pas loin.","ru":"Это недалеко","clip":"audio/vocab/extra_5_5.mp3","pron":"сё нэ па луэн","tags":["city","travel"],"lesson":false},
+            {"fr":"Pas maintenant","ru":"Не сейчас","clip":"audio/vocab/extra_5_6.mp3","pron":"па мэнтнан","tags":["numbers","greet"],"lesson":false},
+            {"fr":"Un billet","ru":"Билет","clip":"audio/vocab/extra_6_1.mp3","pron":"эн бийэ","tags":["travel"],"lesson":false},
+            {"fr":"Une gare","ru":"Вокзал","clip":"audio/vocab/extra_6_2.mp3","pron":"юн гар","tags":["city","travel"],"lesson":false},
+            {"fr":"Un train","ru":"Поезд","clip":"audio/vocab/extra_6_3.mp3","pron":"эн трэн","tags":["travel","reading"],"lesson":false},
+            {"fr":"Une chambre","ru":"Комната / номер","clip":"audio/vocab/extra_6_4.mp3","pron":"юн шамбр","tags":["travel","home","reading"],"lesson":false},
+            {"fr":"Un hôtel","ru":"Отель","clip":"audio/vocab/extra_6_5.mp3","pron":"эн нотэль","tags":["travel"],"lesson":false},
+            {"fr":"Une clé","ru":"Ключ","clip":"audio/vocab/extra_6_6.mp3","pron":"юн кле","tags":["travel","home","reading"],"lesson":false},
+            {"fr":"Une baguette","ru":"Багет","clip":"audio/vocab/extra_6_7.mp3","pron":"юн багэт","tags":["food"],"lesson":false},
+            {"fr":"Du pain","ru":"Хлеб (некоторое количество)","clip":"audio/vocab/extra_6_8.mp3","pron":"дю пэн","tags":["food","reading"],"lesson":false},
+            {"fr":"De l’eau","ru":"Вода (некоторое количество)","clip":"audio/vocab/extra_6_9.mp3","pron":"дё ло","tags":["food","reading"],"lesson":false},
+            {"fr":"Une pharmacie","ru":"Аптека","clip":"audio/vocab/extra_6_10.mp3","pron":"юн фармаси","tags":["health","city","reading"],"lesson":false},
+            {"fr":"Une réservation","ru":"Бронирование","clip":"audio/vocab/extra_6_11.mp3","pron":"юн резервасьон","tags":["travel"],"lesson":false},
+            {"fr":"Un médicament","ru":"Лекарство","clip":"audio/vocab/extra_6_12.mp3","pron":"эн медикаман","tags":["health","reading"],"lesson":false},
+            {"fr":"Bienvenue !","ru":"Добро пожаловать!","clip":"audio/vocab/lesson_1_plus_1.mp3","pron":"бьенвёню","tags":["greet"],"lesson":true},
+            {"fr":"Enchanté !","ru":"Приятно познакомиться!","clip":"audio/vocab/lesson_1_plus_2.mp3","pron":"аншанте","tags":["greet","people","reading"],"lesson":true},
+            {"fr":"Bonne soirée !","ru":"Хорошего вечера!","clip":"audio/vocab/lesson_1_plus_3.mp3","pron":"бон суаре","tags":["greet","numbers"],"lesson":true},
+            {"fr":"À demain !","ru":"До завтра!","clip":"audio/vocab/lesson_1_plus_4.mp3","pron":"а дёмэн","tags":["greet","numbers"],"lesson":true},
+            {"fr":"Elle et moi","ru":"Она и я","clip":"audio/vocab/lesson_2_plus_1.mp3","pron":"эль э муа","tags":["people","grammar"],"lesson":true},
+            {"fr":"Toi et moi","ru":"Ты и я","clip":"audio/vocab/lesson_2_plus_2.mp3","pron":"туа э муа","tags":["people","grammar"],"lesson":true},
+            {"fr":"Et toi ?","ru":"А ты?","clip":"audio/vocab/lesson_2_plus_3.mp3","pron":"э туа","tags":["greet","people"],"lesson":true},
+            {"fr":"Qui est là ?","ru":"Кто там?","clip":"audio/vocab/lesson_2_plus_4.mp3","pron":"ки э ла","tags":["greet","home","reading"],"lesson":true},
+            {"fr":"Je suis à la maison.","ru":"Я дома.","clip":"audio/vocab/lesson_3_plus_1.mp3","pron":"жё сюи за ла мэзон","tags":["home","verbs"],"lesson":true},
+            {"fr":"Tu es en avance.","ru":"Ты пришёл / пришла заранее.","clip":"audio/vocab/lesson_3_plus_2.mp3","pron":"тю э ан наванс","tags":["numbers","verbs"],"lesson":true},
+            {"fr":"Elle est en retard.","ru":"Она опаздывает.","clip":"audio/vocab/lesson_3_plus_3.mp3","pron":"эль э ан рётар","tags":["numbers","verbs"],"lesson":true},
+            {"fr":"Nous sommes ensemble.","ru":"Мы вместе.","clip":"audio/vocab/lesson_3_plus_4.mp3","pron":"ну сом ансанбль","tags":["people","verbs"],"lesson":true},
+            {"fr":"J’ai vingt ans.","ru":"Мне двадцать лет.","clip":"audio/vocab/lesson_4_plus_1.mp3","pron":"жэ вэн тан","tags":["people","numbers"],"lesson":true},
+            {"fr":"Tu as le temps ?","ru":"У тебя есть время?","clip":"audio/vocab/lesson_4_plus_2.mp3","pron":"тю а лё тан","tags":["numbers","greet"],"lesson":true},
+            {"fr":"Nous avons un problème.","ru":"У нас проблема.","clip":"audio/vocab/lesson_4_plus_3.mp3","pron":"ну завон эн проблем","tags":["greet","verbs"],"lesson":true},
+            {"fr":"Vous avez raison.","ru":"Вы правы.","clip":"audio/vocab/lesson_4_plus_4.mp3","pron":"ву заве рэзон","tags":["greet","verbs"],"lesson":true},
+            {"fr":"Je ne travaille pas aujourd’hui.","ru":"Я сегодня не работаю.","clip":"audio/vocab/lesson_5_plus_1.mp3","pron":"жё нё травай па ожурдюи","tags":["verbs","numbers"],"lesson":true},
+            {"fr":"Il n’est pas là.","ru":"Его здесь нет.","clip":"audio/vocab/lesson_5_plus_2.mp3","pron":"иль нэ па ла","tags":["greet","home"],"lesson":true},
+            {"fr":"Nous n’avons pas de voiture.","ru":"У нас нет машины.","clip":"audio/vocab/lesson_5_plus_3.mp3","pron":"ну навон па дё вуатюр","tags":["travel","verbs"],"lesson":true},
+            {"fr":"Je ne bois pas de café.","ru":"Я не пью кофе.","clip":"audio/vocab/lesson_5_plus_4.mp3","pron":"жё нё буа па дё кафе","tags":["food","verbs"],"lesson":true},
+            {"fr":"Le ticket","ru":"Билет (например, на автобус)","clip":"audio/vocab/lesson_6_plus_1.mp3","pron":"лё тикэ","tags":["travel","shop","reading"],"lesson":true},
+            {"fr":"La carte","ru":"Карта / меню","clip":"audio/vocab/lesson_6_plus_2.mp3","pron":"ла карт","tags":["food","shop"],"lesson":true},
+            {"fr":"L’addition","ru":"Счёт в кафе или ресторане","clip":"audio/vocab/lesson_6_plus_3.mp3","pron":"ладисьон","tags":["food","shop"],"lesson":true},
+            {"fr":"Des fruits","ru":"Фрукты (неопределённое количество)","clip":"audio/vocab/lesson_6_plus_4.mp3","pron":"дэ фрюи","tags":["food"],"lesson":true},
+            {"fr":"Zéro","ru":"Ноль (0)","clip":"audio/numbers/01.mp3","pron":"зэро","tags":["numbers"],"lesson":true},
+            {"fr":"Un","ru":"Один (1)","clip":"audio/numbers/02.mp3","pron":"эн","tags":["numbers"],"lesson":true},
+            {"fr":"Deux","ru":"Два (2)","clip":"audio/numbers/03.mp3","pron":"дё","tags":["numbers","reading"],"lesson":true},
+            {"fr":"Trois","ru":"Три (3)","clip":"audio/numbers/04.mp3","pron":"труа","tags":["numbers","reading"],"lesson":true},
+            {"fr":"Quatre","ru":"Четыре (4)","clip":"audio/numbers/05.mp3","pron":"катр","tags":["numbers","reading"],"lesson":true},
+            {"fr":"Cinq","ru":"Пять (5)","clip":"audio/numbers/06.mp3","pron":"сэнк","tags":["numbers","reading"],"lesson":true},
+            {"fr":"Six","ru":"Шесть (6)","clip":"audio/numbers/07.mp3","pron":"сис","tags":["numbers"],"lesson":true},
+            {"fr":"Sept","ru":"Семь (7)","clip":"audio/numbers/08.mp3","pron":"сэт","tags":["numbers"],"lesson":true},
+            {"fr":"Huit","ru":"Восемь (8)","clip":"audio/numbers/09.mp3","pron":"юит","tags":["numbers"],"lesson":true},
+            {"fr":"Neuf","ru":"Девять (9)","clip":"audio/numbers/10.mp3","pron":"нёф","tags":["numbers","reading"],"lesson":true},
+            {"fr":"Dix","ru":"Десять (10)","clip":"audio/numbers/11.mp3","pron":"дис","tags":["numbers","reading"],"lesson":true},
+            {"fr":"Douze","ru":"Двенадцать (12)","clip":"audio/numbers/12.mp3","pron":"дуз","tags":["numbers"],"lesson":true},
+            {"fr":"Quinze","ru":"Пятнадцать (15)","clip":"audio/numbers/13.mp3","pron":"кэнз","tags":["numbers"],"lesson":true},
+            {"fr":"Vingt","ru":"Двадцать (20)","clip":"audio/numbers/14.mp3","pron":"вэн","tags":["numbers"],"lesson":true},
+            {"fr":"Trente","ru":"Тридцать (30)","clip":"audio/numbers/15.mp3","pron":"трант","tags":["numbers","reading"],"lesson":true},
+            {"fr":"Combien ça coûte ?","ru":"Сколько это стоит?","clip":"audio/numbers/16.mp3","pron":"комбьен са кут","tags":["numbers","food","shop","health"],"lesson":true},
+            {"fr":"Deux euros cinquante.","ru":"Два евро пятьдесят центов (2,50 €).","clip":"audio/numbers/17.mp3","pron":"дё зёро сэнкант","tags":["numbers","food","shop"],"lesson":true},
+            {"fr":"Douze euros.","ru":"Двенадцать евро (12 €).","clip":"audio/numbers/18.mp3","pron":"дуз ёро","tags":["numbers","food","shop"],"lesson":true},
+            {"fr":"Quelle heure est-il ?","ru":"Который час?","clip":"audio/numbers/19.mp3","pron":"кэль ёр этиль","tags":["numbers","travel"],"lesson":true},
+            {"fr":"À huit heures et quart.","ru":"В восемь пятнадцать (8:15).","clip":"audio/numbers/20.mp3","pron":"а юит ёр э кар","tags":["numbers","travel"],"lesson":true},
+            {"fr":"À quelle heure part le train ?","ru":"Во сколько отправляется поезд?","clip":"audio/numbers/21.mp3","pron":"а кэль ёр пар лё трэн","tags":["numbers","travel"],"lesson":true},
+            {"fr":"Le train part à douze heures trente.","ru":"Поезд отправляется в двенадцать тридцать (12:30).","clip":"audio/numbers/22.mp3","pron":"лё трэн пар а дуз ёр трант","tags":["numbers","travel"],"lesson":true},
+            {"fr":"Aimer","ru":"Любить / нравиться","clip":null,"pron":"эме","tags":["verbs"],"lesson":true},
+            {"fr":"Habiter","ru":"Жить / проживать","clip":null,"pron":"абите","tags":["verbs","home"],"lesson":true},
+            {"fr":"Travailler","ru":"Работать","clip":null,"pron":"травайе","tags":["verbs"],"lesson":true},
+            {"fr":"Chercher","ru":"Искать","clip":null,"pron":"шэрше","tags":["verbs"],"lesson":true},
+            {"fr":"Écouter","ru":"Слушать","clip":null,"pron":"экуте","tags":["verbs"],"lesson":true},
+            {"fr":"Regarder","ru":"Смотреть","clip":null,"pron":"рёгарде","tags":["verbs"],"lesson":true},
+            {"fr":"Je parle français.","ru":"Я говорю по-французски.","clip":"audio/basics/example-01.mp3","pron":"жё парль франсэ","tags":["verbs","greet"],"lesson":true},
+            {"fr":"Tu parles français.","ru":"Ты говоришь по-французски.","clip":null,"pron":"тю парль франсэ","tags":["verbs","greet"],"lesson":true},
+            {"fr":"Il parle français.","ru":"Он говорит по-французски.","clip":null,"pron":"иль парль франсэ","tags":["verbs","greet"],"lesson":true},
+            {"fr":"Nous parlons français.","ru":"Мы говорим по-французски.","clip":null,"pron":"ну парлон франсэ","tags":["verbs","greet"],"lesson":true},
+            {"fr":"Vous parlez français.","ru":"Вы говорите по-французски.","clip":"audio/basics/example-02.mp3","pron":"ву парле франсэ","tags":["verbs","greet"],"lesson":true},
+            {"fr":"Ils parlent français.","ru":"Они говорят по-французски.","clip":null,"pron":"иль парль франсэ","tags":["verbs","greet"],"lesson":true},
+            {"fr":"J’aime le café.","ru":"Я люблю кофе.","clip":null,"pron":"жэм лё кафе","tags":["verbs","food"],"lesson":true},
+            {"fr":"J’habite ici.","ru":"Я живу здесь.","clip":null,"pron":"жабит иси","tags":["verbs","home"],"lesson":true},
+            {"fr":"Nous travaillons ici.","ru":"Мы работаем здесь.","clip":null,"pron":"ну травайон иси","tags":["verbs","home"],"lesson":true},
+            {"fr":"Elles écoutent la radio.","ru":"Они слушают радио (женская группа).","clip":null,"pron":"эль зэкут ла радио","tags":["verbs","home"],"lesson":true},
+            {"fr":"Je cherche un pull.","ru":"Я ищу свитер.","clip":"audio/dialogues/shop_1_answer.mp3","pron":"жё шэрш эн пюль","tags":["verbs","shop"],"lesson":true},
+            {"fr":"Je cherche une pharmacie.","ru":"Я ищу аптеку.","clip":"audio/daily/pharmacie.mp3","pron":"жё шэрш юн фармаси","tags":["verbs","health","city"],"lesson":true},
+            {"fr":"Bonjour, vous cherchez quelque chose ?","ru":"Здравствуйте, вы что-то ищете?","clip":"audio/dialogues/metro_1_reply.mp3","pron":"бонжур, ву шэрше кэлькё шоз?","tags":["verbs","city","greet","travel"],"lesson":true},
+            {"fr":"Vous parlez français ?","ru":"Вы говорите по-французски?","clip":"audio/basics/example-06.mp3","pron":"ву парле франсэ?","tags":["verbs","greet","people"],"lesson":true},
+            {"fr":"Vous désirez autre chose ?","ru":"Желаете что-нибудь ещё?","clip":"audio/dialogues/cafe_3_reply.mp3","pron":"ву дезире отр шоз?","tags":["verbs","shop","food","greet"],"lesson":true},
+            {"fr":"Il coûte vingt euros.","ru":"Он стоит двадцать евро.","clip":"audio/dialogues/shop_4_reply.mp3","pron":"иль кут вэн тёро","tags":["numbers","shop"],"lesson":true},
+            {"fr":"Tout","ru":"Всё","clip":"audio/reading/tout.mp3","pron":"ту","tags":["grammar","reading"],"lesson":false},
+            {"fr":"Une rue","ru":"Улица","clip":"audio/reading/rue.mp3","pron":"юн рю","tags":["city","reading"],"lesson":false},
+            {"fr":"Un bateau","ru":"Лодка / судно","clip":"audio/reading/bateau.mp3","pron":"эн бато","tags":["travel","reading"],"lesson":false},
+            {"fr":"Un cadeau","ru":"Подарок","clip":"audio/reading/cadeau.mp3","pron":"эн кадо","tags":["shop","people","reading"],"lesson":false},
+            {"fr":"Le feu","ru":"Огонь","clip":"audio/reading/feu.mp3","pron":"лё фё","tags":["home","reading"],"lesson":false},
+            {"fr":"Une fleur","ru":"Цветок","clip":"audio/reading/fleur.mp3","pron":"юн флёр","tags":["people","home","reading"],"lesson":false},
+            {"fr":"Plein","ru":"Полный (м. р.)","clip":"audio/reading/plein.mp3","pron":"плэн","tags":["grammar","reading"],"lesson":false},
+            {"fr":"Une photo","ru":"Фотография","clip":"audio/reading/photo.mp3","pron":"юн фото","tags":["home","travel","reading"],"lesson":false},
+            {"fr":"J’ai un cadeau.","ru":"У меня есть подарок.","clip":"audio/daily/cadeau.mp3","pron":"жэ эн кадо","tags":["people","shop"],"lesson":false},
+            {"fr":"Où est la gare ?","ru":"Где вокзал?","clip":"audio/daily/gare.mp3","pron":"у э ла гар","tags":["city","travel"],"lesson":false},
+            {"fr":"Je prends le bateau.","ru":"Я еду на судне.","clip":"audio/daily/bateau.mp3","pron":"жё пран лё бато","tags":["travel","verbs"],"lesson":false},
+            {"fr":"Une fleur pour toi.","ru":"Цветок для тебя.","clip":"audio/daily/fleur.mp3","pron":"юн флёр пур туа","tags":["people"],"lesson":false},
+            {"fr":"J’ai une chambre.","ru":"У меня есть номер.","clip":"audio/daily/chambre.mp3","pron":"жэ юн шамбр","tags":["travel","home"],"lesson":false},
+            {"fr":"Je prends une photo.","ru":"Я фотографирую.","clip":"audio/daily/photo.mp3","pron":"жё пран юн фото","tags":["travel","home","verbs"],"lesson":false},
+            {"fr":"Je voudrais un café.","ru":"Я хотел бы кофе.","clip":"audio/daily/cafe.mp3","pron":"жё вудрэ эн кафе","tags":["food","verbs"],"lesson":false},
+            {"fr":"Je voudrais du pain.","ru":"Я хотел бы хлеба.","clip":"audio/daily/pain.mp3","pron":"жё вудрэ дю пэн","tags":["food","verbs"],"lesson":false},
+            {"fr":"Je suis prêt.","ru":"Я готов.","clip":"audio/daily/pret.mp3","pron":"жё сюи прэ","tags":["people","verbs"],"lesson":false},
+            {"fr":"Bonjour ! Vous désirez ?","ru":"Здравствуйте! Что желаете?","clip":"audio/dialogues/cafe_1_reply.mp3","pron":"бонжур! ву дезире?","tags":["food","greet"],"lesson":false},
+            {"fr":"Un café, s’il vous plaît.","ru":"Кофе, пожалуйста.","clip":"audio/dialogues/cafe_1_answer.mp3","pron":"эн кафе, силь ву плэ","tags":["food","greet"],"lesson":false},
+            {"fr":"Sur place ou à emporter ?","ru":"Здесь или с собой?","clip":"audio/dialogues/cafe_2_reply.mp3","pron":"сюр плас у а ампорте?","tags":["food","greet"],"lesson":false},
+            {"fr":"Sur place, s’il vous plaît.","ru":"Здесь, пожалуйста.","clip":"audio/dialogues/cafe_2_answer.mp3","pron":"сюр плас, силь ву плэ","tags":["food","greet"],"lesson":false},
+            {"fr":"Oui, un croissant, s’il vous plaît.","ru":"Да, круассан, пожалуйста.","clip":"audio/dialogues/cafe_3_answer.mp3","pron":"уи, эн круассан, силь ву плэ","tags":["food","greet"],"lesson":false},
+            {"fr":"Ça fait six euros. Vous payez comment ?","ru":"С вас шесть евро. Как будете платить?","clip":"audio/dialogues/cafe_4_reply.mp3","pron":"са фэ сиз ёро. ву пэйе коман?","tags":["food","greet"],"lesson":false},
+            {"fr":"Par carte, s’il vous plaît.","ru":"Картой, пожалуйста.","clip":"audio/dialogues/cafe_4_answer.mp3","pron":"пар карт, силь ву плэ","tags":["food","greet"],"lesson":false},
+            {"fr":"Merci, bonne journée !","ru":"Спасибо, хорошего дня!","clip":"audio/dialogues/cafe_closing.mp3","pron":"мерси, бон журне!","tags":["food","greet"],"lesson":false},
+            {"fr":"Bonjour ! Je m’appelle Camille. Et vous ?","ru":"Здравствуйте! Меня зовут Камиль. А вас?","clip":"audio/dialogues/meeting_1_reply.mp3","pron":"бонжур! жё мапэль камий. э ву?","tags":["greet","people"],"lesson":false},
+            {"fr":"Je m’appelle Sam.","ru":"Меня зовут Сэм.","clip":"audio/dialogues/meeting_1_answer.mp3","pron":"жё мапэль сам","tags":["greet","people"],"lesson":false},
+            {"fr":"Oui, un peu.","ru":"Да, немного.","clip":"audio/dialogues/meeting_3_answer.mp3","pron":"уи, эн пё","tags":["greet","people"],"lesson":false},
+            {"fr":"Enchantée de faire votre connaissance !","ru":"Приятно познакомиться!","clip":"audio/dialogues/meeting_4_reply.mp3","pron":"аншанте дё фэр вотр конэсанс!","tags":["greet","people"],"lesson":false},
+            {"fr":"Moi aussi !","ru":"Мне тоже!","clip":"audio/dialogues/meeting_4_answer.mp3","pron":"муа оси!","tags":["greet","people"],"lesson":false},
+            {"fr":"Enchantée ! À bientôt !","ru":"Приятно познакомиться! До скорого!","clip":"audio/dialogues/meeting_closing.mp3","pron":"аншанте! а бьенто!","tags":["greet","people"],"lesson":false},
+            {"fr":"Où est le métro, s’il vous plaît ?","ru":"Где метро, пожалуйста?","clip":"audio/dialogues/metro_1_answer.mp3","pron":"у э лё метро, силь ву плэ?","tags":["city","travel"],"lesson":false},
+            {"fr":"Allez tout droit, puis tournez à gauche.","ru":"Идите прямо, затем поверните налево.","clip":"audio/dialogues/metro_2_reply.mp3","pron":"але ту друа, пюи турне а гош","tags":["city","travel"],"lesson":false},
+            {"fr":"C’est loin ?","ru":"Это далеко?","clip":"audio/dialogues/metro_2_answer.mp3","pron":"сэ луэн?","tags":["city","travel"],"lesson":false},
+            {"fr":"Non, c’est à cinq minutes à pied.","ru":"Нет, это в пяти минутах пешком.","clip":"audio/dialogues/metro_3_reply.mp3","pron":"нон, сэ та сэнк минют а пье","tags":["city","travel"],"lesson":false},
+            {"fr":"Je vous en prie !","ru":"Пожалуйста!","clip":"audio/dialogues/metro_4_reply.mp3","pron":"жё вуз ан при!","tags":["city","travel"],"lesson":false},
+            {"fr":"Bonjour, je peux vous aider ?","ru":"Здравствуйте, могу вам помочь?","clip":"audio/dialogues/shop_1_reply.mp3","pron":"бонжур, жё пё вуз эде?","tags":["shop"],"lesson":false},
+            {"fr":"Quelle taille faites-vous ?","ru":"Какой у вас размер?","clip":"audio/dialogues/shop_2_reply.mp3","pron":"кэль тай фэт ву?","tags":["shop"],"lesson":false},
+            {"fr":"Je fais du M.","ru":"У меня размер M.","clip":"audio/dialogues/shop_2_answer.mp3","pron":"жё фэ дю эм","tags":["shop"],"lesson":false},
+            {"fr":"Vous voulez l’essayer ?","ru":"Хотите его примерить?","clip":"audio/dialogues/shop_3_reply.mp3","pron":"ву вуле лесэйе?","tags":["shop"],"lesson":false},
+            {"fr":"Oui, s’il vous plaît.","ru":"Да, пожалуйста.","clip":"audio/dialogues/shop_3_answer.mp3","pron":"уи, силь ву плэ","tags":["shop","health"],"lesson":false},
+            {"fr":"Je le prends.","ru":"Я его беру.","clip":"audio/dialogues/shop_4_answer.mp3","pron":"жё лё пран","tags":["shop"],"lesson":false},
+            {"fr":"Merci et à bientôt !","ru":"Спасибо и до скорого!","clip":"audio/dialogues/shop_closing.mp3","pron":"мерси э а бьенто!","tags":["shop"],"lesson":false},
+            {"fr":"Bonsoir ! Vous avez une réservation ?","ru":"Добрый вечер! У вас есть бронь?","clip":"audio/dialogues/hotel_1_reply.mp3","pron":"бонсуар! вуз аве юн резервасьон?","tags":["travel"],"lesson":false},
+            {"fr":"Oui, j’ai une réservation.","ru":"Да, у меня есть бронь.","clip":"audio/dialogues/hotel_1_answer.mp3","pron":"уи, жэ юн резервасьон","tags":["travel"],"lesson":false},
+            {"fr":"À quel nom ?","ru":"На какое имя?","clip":"audio/dialogues/hotel_2_reply.mp3","pron":"а кэль нон?","tags":["travel"],"lesson":false},
+            {"fr":"Au nom de Martin.","ru":"На имя Мартен.","clip":"audio/dialogues/hotel_2_answer.mp3","pron":"о нон дё мартэн","tags":["travel"],"lesson":false},
+            {"fr":"Pour combien de nuits ?","ru":"На сколько ночей?","clip":"audio/dialogues/hotel_3_reply.mp3","pron":"пур комбьен дё нюи?","tags":["travel"],"lesson":false},
+            {"fr":"Pour deux nuits.","ru":"На две ночи.","clip":"audio/dialogues/hotel_3_answer.mp3","pron":"пур дё нюи","tags":["travel"],"lesson":false},
+            {"fr":"Voici votre clé. Bonne journée !","ru":"Вот ваш ключ. Хорошего дня!","clip":"audio/dialogues/hotel_closing.mp3","pron":"вуаси вотр кле. бон журне!","tags":["travel"],"lesson":false},
+            {"fr":"Bonjour ! Vous allez où ?","ru":"Здравствуйте! Куда вы едете?","clip":"audio/dialogues/train_1_reply.mp3","pron":"бонжур! вуз але у?","tags":["travel"],"lesson":false},
+            {"fr":"Un billet pour Lyon, s’il vous plaît.","ru":"Билет до Лиона, пожалуйста.","clip":"audio/dialogues/train_1_answer.mp3","pron":"эн бийэ пур льон, силь ву плэ","tags":["travel"],"lesson":false},
+            {"fr":"Pour aujourd’hui ou demain ?","ru":"На сегодня или завтра?","clip":"audio/dialogues/train_2_reply.mp3","pron":"пур ожурдюи у дёмэн?","tags":["travel"],"lesson":false},
+            {"fr":"Pour aujourd’hui.","ru":"На сегодня.","clip":"audio/dialogues/train_2_answer.mp3","pron":"пур ожурдюи","tags":["travel"],"lesson":false},
+            {"fr":"Le train de neuf heures ou de dix heures ?","ru":"Поезд в девять или в десять часов?","clip":"audio/dialogues/train_3_reply.mp3","pron":"лё трэн дё нёв ёр у дё диз ёр?","tags":["travel"],"lesson":false},
+            {"fr":"Celui de neuf heures.","ru":"Тот, который в девять часов.","clip":"audio/dialogues/train_3_answer.mp3","pron":"сёлюи дё нёв ёр","tags":["travel"],"lesson":false},
+            {"fr":"Voilà votre billet. Bon voyage !","ru":"Вот ваш билет. Хорошей поездки!","clip":"audio/dialogues/train_closing.mp3","pron":"вуала вотр бийэ. бон вуаяж!","tags":["travel"],"lesson":false},
+            {"fr":"Bonjour, qu’est-ce que vous voulez ?","ru":"Здравствуйте, что вы хотите?","clip":"audio/dialogues/bakery_1_reply.mp3","pron":"бонжур, кэскё ву вуле?","tags":["food","shop"],"lesson":false},
+            {"fr":"Une baguette, s’il vous plaît.","ru":"Багет, пожалуйста.","clip":"audio/dialogues/bakery_1_answer.mp3","pron":"юн багэт, силь ву плэ","tags":["food","shop"],"lesson":false},
+            {"fr":"Et avec ceci ?","ru":"Что-нибудь ещё?","clip":"audio/dialogues/bakery_2_reply.mp3","pron":"э авэк сёси?","tags":["food","shop"],"lesson":false},
+            {"fr":"Deux croissants, s’il vous plaît.","ru":"Два круассана, пожалуйста.","clip":"audio/dialogues/bakery_2_answer.mp3","pron":"дё круассан, силь ву плэ","tags":["food","shop"],"lesson":false},
+            {"fr":"Ça fait quatre euros. Par carte ?","ru":"Четыре евро. Картой?","clip":"audio/dialogues/bakery_3_reply.mp3","pron":"са фэ катр ёро. пар карт?","tags":["food","shop"],"lesson":false},
+            {"fr":"En espèces, s’il vous plaît.","ru":"Наличными, пожалуйста.","clip":"audio/dialogues/bakery_3_answer.mp3","pron":"ан нэспэс, силь ву плэ","tags":["food","shop"],"lesson":false},
+            {"fr":"Bonjour ! Qu’est-ce qui ne va pas ?","ru":"Здравствуйте! Что случилось?","clip":"audio/dialogues/pharmacy_1_reply.mp3","pron":"бонжур! кэски нё ва па?","tags":["health"],"lesson":false},
+            {"fr":"J’ai mal à la tête.","ru":"У меня болит голова.","clip":"audio/dialogues/pharmacy_1_answer.mp3","pron":"жэ маль а ла тэт","tags":["health"],"lesson":false},
+            {"fr":"Vous avez besoin d’aide ?","ru":"Вам нужна помощь?","clip":"audio/dialogues/pharmacy_2_reply.mp3","pron":"вуз аве бёзуэн дэд?","tags":["health"],"lesson":false},
+            {"fr":"Vous avez une question ?","ru":"У вас есть вопрос?","clip":"audio/dialogues/pharmacy_3_reply.mp3","pron":"вуз аве юн кэстьон?","tags":["health"],"lesson":false},
+            {"fr":"Voilà. Bonne journée !","ru":"Вот, пожалуйста. Хорошего дня!","clip":"audio/dialogues/pharmacy_closing.mp3","pron":"вуала. бон журне!","tags":["health"],"lesson":false},
+            {"fr":"La famille","ru":"Семья","clip":null,"pron":"ла фамий","tags":["people","home"],"lesson":false},
+            {"fr":"La mère","ru":"Мать","clip":null,"pron":"ла мэр","tags":["people","home"],"lesson":false},
+            {"fr":"Le père","ru":"Отец","clip":null,"pron":"лё пэр","tags":["people","home"],"lesson":false},
+            {"fr":"Les parents","ru":"Родители","clip":null,"pron":"ле паран","tags":["people","home"],"lesson":false},
+            {"fr":"La sœur","ru":"Сестра","clip":null,"pron":"ла сёр","tags":["people","home"],"lesson":false},
+            {"fr":"Le frère","ru":"Брат","clip":null,"pron":"лё фрэр","tags":["people","home"],"lesson":false},
+            {"fr":"La fille","ru":"Дочь / девочка","clip":null,"pron":"ла фий","tags":["people","home"],"lesson":false},
+            {"fr":"Le fils","ru":"Сын","clip":null,"pron":"лё фис","tags":["people","home"],"lesson":false},
+            {"fr":"Les enfants","ru":"Дети","clip":null,"pron":"ле занфан","tags":["people","home"],"lesson":false},
+            {"fr":"La grand-mère","ru":"Бабушка","clip":null,"pron":"ла гран-мэр","tags":["people","home"],"lesson":false},
+            {"fr":"Le grand-père","ru":"Дедушка","clip":null,"pron":"лё гран-пэр","tags":["people","home"],"lesson":false},
+            {"fr":"Un enfant","ru":"Ребёнок","clip":null,"pron":"эн нанфан","tags":["people","home"],"lesson":false}
+        ];
+        let dictLimit = 40;
+        function renderDictionaryThemes() {
+            $('dict-home-count').textContent = Object.keys(dictThemes).length + ' тем · ' + thematicDictionary.length + ' слов и фраз';
+            const select = $('dict-theme');
+            const all = make('option', 'Все темы · ' + thematicDictionary.length);
+            all.value = '';
+            select.append(all);
+            for (const [id,label] of Object.entries(dictThemes)) {
+                const option = make('option', label + ' · ' + thematicDictionary.filter(e => e.tags.includes(id)).length);
+                option.value = id;
+                select.append(option);
+            }
+        }
+        function renderDictionary(resetLimit = true) {
+            if (resetLimit) dictLimit = 40;
             stopAudio();
             $('dict-message').textContent = '';
             const query = normalize($('dict-search').value);
-            const source = $('dict-lessons-only').checked ? extraLessonEntries : searchableDictionary;
-            const matches = source.filter(([fr, ru]) =>
-                normalize(fr).includes(query) || normalize(ru).includes(query));
-            $('dict-count').textContent = 'Найдено: ' + matches.length + ' из ' + source.length;
+            const theme = $('dict-theme').value;
+            const lessonsOnly = $('dict-lessons-only').checked, voiceOnly = $('dict-voice-only').checked;
+            const source = thematicDictionary.filter(e =>
+                (!theme || e.tags.includes(theme)) && (!lessonsOnly || e.lesson) && (!voiceOnly || e.clip));
+            const matches = source.filter(e => !query ||
+                [e.fr, e.ru, e.pron].some(value => normalize(value).includes(query)));
+            $('dict-reset').hidden = !(query || theme || lessonsOnly || voiceOnly);
+            $('dict-count').textContent = 'Найдено: ' + matches.length + ' из ' + source.length + ' · С озвучкой: ' + matches.filter(e => e.clip).length;
             const list = $('dictionary-list');
             list.replaceChildren();
-            if (!matches.length) list.append(make('li', 'Ничего не найдено. Попробуйте другое слово.'));
-            matches.forEach(([fr, ru, clip, pronunciation = reviewPronunciations[fr]]) => {
+            if (!matches.length) list.append(make('li', 'Ничего не найдено. Измените запрос или сбросьте фильтры.'));
+            const visible = matches.slice(0,dictLimit);
+            $('dict-shown').textContent = matches.length > visible.length ? 'Показано ' + visible.length + ' из ' + matches.length : '';
+            $('dict-more').hidden = matches.length <= visible.length;
+            $('dict-more').textContent = 'Показать ещё ' + Math.min(40,matches.length-visible.length);
+            visible.forEach(entry => {
+                const {fr,ru,clip,pron,tags} = entry;
                 const li = make('li', undefined, 'dict-entry');
                 const word = make('div', fr, 'phrase-word'); word.lang = 'fr';
-                li.append(word, make('div', '[' + pronunciation + ']', 'phrase-pronunciation'), make('div', ru, 'phrase-translation'));
+                li.append(word, make('div', '[' + pron + ']', 'phrase-pronunciation'), make('div', ru, 'phrase-translation'));
+                if (!theme) li.append(make('div', tags.slice(0,2).map(id => dictThemes[id]).join(' · '), 'dict-topic-label'));
                 if (clip) {
                     const audio = make('audio');
                     audio.controls = true; audio.preload = 'none';
-                    audio.src = 'audio/' + clip + '.mp3';
+                    audio.src = clip;
                     audio.setAttribute('aria-label', 'Произношение: ' + fr);
                     li.append(audio);
-                } else {
-                    li.append(button('🔊 Голос устройства', 'secondary', () => speakWord(fr)));
-                }
+                } else li.append(make('div', 'Текстовый пример', 'muted'));
                 list.append(li);
             });
         }
+        renderDictionaryThemes();
+        $('dict-more').addEventListener('click', () => {
+            const y = window.scrollY;
+            dictLimit += 40;
+            renderDictionary(false);
+            window.scrollTo(0,y);
+        });
         $('dict-search').addEventListener('input', renderDictionary);
+        $('dict-theme').addEventListener('change', renderDictionary);
         $('dict-lessons-only').addEventListener('change', renderDictionary);
+        $('dict-voice-only').addEventListener('change', renderDictionary);
+        $('dict-reset').addEventListener('click', () => {
+            $('dict-search').value = '';
+            $('dict-theme').value = '';
+            $('dict-lessons-only').checked = false;
+            $('dict-voice-only').checked = false;
+            renderDictionary();
+            $('dict-search').focus({preventScroll:true});
+        });
         renderDictionary();
 
         function shuffle(items) {
