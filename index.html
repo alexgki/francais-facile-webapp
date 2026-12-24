@@ -54,6 +54,10 @@
         .basics-letter span { font-size: 12px; }
         .basics-note h4, .basics-note p { margin: 6px 0; }
         .basics-pronunciation { display: block; margin: 2px 0 3px; overflow-wrap: anywhere; }
+        .verb-forms { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:8px; }
+        .verb-form { padding:8px 10px; min-width:0; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:4px; overflow-wrap:anywhere; }
+        .verb-form strong { color:var(--wine); text-decoration:underline; text-underline-offset:2px; }
+        .verb-form small { color:var(--muted); }
         .basics-nav button:last-child { grid-column: 1 / -1; }
         .reading-rule h4 { margin: 0 0 6px; }
         .reading-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 8px; }
@@ -471,7 +475,7 @@
     </section>
     <h2 class="home-title" id="home-title">Все разделы</h2>
     <nav class="menu" id="home-menu" aria-label="Главное меню">
-        <button type="button" class="menu-item menu-lessons" data-section="lessons"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><span class="menu-copy"><strong>Мои уроки</strong><small>7 уроков · Français A1</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="menu-item menu-lessons" data-section="lessons"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg></span><span class="menu-copy"><strong>Мои уроки</strong><small>8 уроков · Français A1</small></span><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item menu-builder" data-section="builder"><span aria-hidden="true">🧩</span><span class="menu-copy"><strong>Конструктор фраз</strong><small>24 упражнения · Соберите предложение</small></span><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item menu-daily" data-section="daily"><span aria-hidden="true">🗓</span><span class="menu-copy"><strong>Ежедневное занятие</strong><small id="daily-home">Три коротких задания</small></span><b aria-hidden="true">›</b></button>
         <button type="button" class="menu-item menu-listening" data-section="listening"><span aria-hidden="true">🎧</span><span class="menu-copy"><strong>Аудирование</strong><small>30 заданий и 8 разговоров</small></span><b aria-hidden="true">›</b></button>
@@ -1311,6 +1315,72 @@
         <button type="button" class="primary" data-quiz="6">Пройти тест</button>
     </article>
 
+    <article class="lesson lesson-audio lesson-page" data-lesson="7" hidden>
+        <div class="lesson-heading">
+            <span class="lesson-icon" aria-hidden="true">✍️</span>
+            <span>
+                <span class="lesson-title">Урок 8. Глаголы на -er</span>
+                <span class="lesson-description">Говорить, любить, жить, работать и другие действия</span>
+                <span class="lesson-status"></span>
+            </span>
+        </div>
+        <h3 class="lesson-vocabulary-title">Настоящее время: один способ для многих глаголов</h3>
+        <p>Чтобы спрягать обычный глагол на <strong>-er</strong>, уберите -er и добавьте окончание, соответствующее местоимению. Например, parler → parl-.</p>
+        <div class="lesson-note verb-conjugation">
+            <h4>Parler — говорить</h4>
+            <div class="verb-forms">
+                <div class="verb-form"><span lang="fr">Je parl<strong>e</strong></span><small>я говорю</small></div>
+                <div class="verb-form"><span lang="fr">Tu parl<strong>es</strong></span><small>ты говоришь</small></div>
+                <div class="verb-form"><span lang="fr">Il / elle / on parl<strong>e</strong></span><small>он / она говорит; мы говорим (on)</small></div>
+                <div class="verb-form"><span lang="fr">Nous parl<strong>ons</strong></span><small>мы говорим</small></div>
+                <div class="verb-form"><span lang="fr">Vous parl<strong>ez</strong></span><small>вы говорите</small></div>
+                <div class="verb-form"><span lang="fr">Ils / elles parl<strong>ent</strong></span><small>они говорят</small></div>
+            </div>
+        </div>
+        <div class="lesson-note"><strong>Важно для начала</strong><p>Aller («идти, ехать») — исключение, его нельзя спрягать по этой схеме. Есть и глаголы с изменениями в написании основы, например appeler. Сегодня учим простую схему.</p><p>Перед гласной и немым h используйте j’ вместо je. С on используется форма il/elle: on parle. Русская транскрипция приблизительна.</p></div>
+        <p class="muted">У 12 примеров есть готовые французские записи. Остальные карточки пока текстовые, с переводом и русской транскрипцией.</p>
+        <h3 class="lesson-vocabulary-title">Новые глаголы</h3>
+        <p>Инфинитив — словарная форма: говорить, любить, жить. Сначала запомните значение и основу слова.</p>
+        <ul class="phrase-list">
+            <li><div class="phrase-word" lang="fr">Parler</div><div class="phrase-pronunciation">[парле]</div><div class="phrase-translation">Говорить</div><audio controls preload="none" aria-label="Произношение: Parler" src="audio/vocab/parler.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Aimer</div><div class="phrase-pronunciation">[эме]</div><div class="phrase-translation">Любить / нравиться</div><span class="muted">Текстовый пример</span></li>
+            <li><div class="phrase-word" lang="fr">Habiter</div><div class="phrase-pronunciation">[абите]</div><div class="phrase-translation">Жить / проживать</div><span class="muted">Текстовый пример</span></li>
+            <li><div class="phrase-word" lang="fr">Travailler</div><div class="phrase-pronunciation">[травайе]</div><div class="phrase-translation">Работать</div><span class="muted">Текстовый пример</span></li>
+            <li><div class="phrase-word" lang="fr">Chercher</div><div class="phrase-pronunciation">[шэрше]</div><div class="phrase-translation">Искать</div><span class="muted">Текстовый пример</span></li>
+            <li><div class="phrase-word" lang="fr">Écouter</div><div class="phrase-pronunciation">[экуте]</div><div class="phrase-translation">Слушать</div><span class="muted">Текстовый пример</span></li>
+            <li><div class="phrase-word" lang="fr">Regarder</div><div class="phrase-pronunciation">[рёгарде]</div><div class="phrase-translation">Смотреть</div><span class="muted">Текстовый пример</span></li>
+        </ul>
+        <h3 class="lesson-vocabulary-title">Спряжение на примере parler</h3>
+        <p>Окончания -e, -es и -ent здесь не слышны: parle, parles и parlent звучат одинаково. Формы parlons и parlez звучат иначе.</p>
+        <ul class="phrase-list">
+            <li><div class="phrase-word" lang="fr">Je parle français.</div><div class="phrase-pronunciation">[жё парль франсэ]</div><div class="phrase-translation">Я говорю по-французски.</div><audio controls preload="none" aria-label="Произношение: Je parle français." src="audio/basics/example-01.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Tu parles français.</div><div class="phrase-pronunciation">[тю парль франсэ]</div><div class="phrase-translation">Ты говоришь по-французски.</div><span class="muted">Текстовый пример</span></li>
+            <li><div class="phrase-word" lang="fr">Il parle français.</div><div class="phrase-pronunciation">[иль парль франсэ]</div><div class="phrase-translation">Он говорит по-французски.</div><span class="muted">Текстовый пример</span></li>
+            <li><div class="phrase-word" lang="fr">Nous parlons français.</div><div class="phrase-pronunciation">[ну парлон франсэ]</div><div class="phrase-translation">Мы говорим по-французски.</div><span class="muted">Текстовый пример</span></li>
+            <li><div class="phrase-word" lang="fr">Vous parlez français.</div><div class="phrase-pronunciation">[ву парле франсэ]</div><div class="phrase-translation">Вы говорите по-французски.</div><audio controls preload="none" aria-label="Произношение: Vous parlez français." src="audio/basics/example-02.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Ils parlent français.</div><div class="phrase-pronunciation">[иль парль франсэ]</div><div class="phrase-translation">Они говорят по-французски.</div><span class="muted">Текстовый пример</span></li>
+        </ul>
+        <h3 class="lesson-vocabulary-title">Действия в повседневной жизни</h3>
+        <p>Перед гласной или немым h используйте j’ вместо je: j’aime, j’habite. Не забывайте менять окончание под местоимение.</p>
+        <ul class="phrase-list">
+            <li><div class="phrase-word" lang="fr">J’aime le café.</div><div class="phrase-pronunciation">[жэм лё кафе]</div><div class="phrase-translation">Я люблю кофе.</div><span class="muted">Текстовый пример</span></li>
+            <li><div class="phrase-word" lang="fr">J’habite ici.</div><div class="phrase-pronunciation">[жабит иси]</div><div class="phrase-translation">Я живу здесь.</div><span class="muted">Текстовый пример</span></li>
+            <li><div class="phrase-word" lang="fr">Nous travaillons ici.</div><div class="phrase-pronunciation">[ну травайон иси]</div><div class="phrase-translation">Мы работаем здесь.</div><span class="muted">Текстовый пример</span></li>
+            <li><div class="phrase-word" lang="fr">Elles écoutent la radio.</div><div class="phrase-pronunciation">[эль зэкут ла радио]</div><div class="phrase-translation">Они слушают радио (женская группа).</div><span class="muted">Текстовый пример</span></li>
+            <li><div class="phrase-word" lang="fr">Je cherche un pull.</div><div class="phrase-pronunciation">[жё шэрш эн пюль]</div><div class="phrase-translation">Я ищу свитер.</div><audio controls preload="none" aria-label="Произношение: Je cherche un pull." src="audio/dialogues/shop_1_answer.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Je cherche une pharmacie.</div><div class="phrase-pronunciation">[жё шэрш юн фармаси]</div><div class="phrase-translation">Я ищу аптеку.</div><audio controls preload="none" aria-label="Произношение: Je cherche une pharmacie." src="audio/daily/pharmacie.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Bonjour, vous cherchez quelque chose ?</div><div class="phrase-pronunciation">[бонжур, ву шэрше кэлькё шоз?]</div><div class="phrase-translation">Здравствуйте, вы что-то ищете?</div><audio controls preload="none" aria-label="Произношение: Bonjour, vous cherchez quelque chose ?" src="audio/dialogues/metro_1_reply.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Vous parlez français ?</div><div class="phrase-pronunciation">[ву парле франсэ?]</div><div class="phrase-translation">Вы говорите по-французски?</div><audio controls preload="none" aria-label="Произношение: Vous parlez français ?" src="audio/basics/example-06.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Je ne parle pas.</div><div class="phrase-pronunciation">[жё нё парль па]</div><div class="phrase-translation">Я не говорю.</div><audio controls preload="none" aria-label="Произношение: Je ne parle pas." src="audio/vocab/extra_5_1.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Je ne travaille pas aujourd’hui.</div><div class="phrase-pronunciation">[жё нё травай па ожурдюи]</div><div class="phrase-translation">Я сегодня не работаю.</div><audio controls preload="none" aria-label="Произношение: Je ne travaille pas aujourd’hui." src="audio/vocab/lesson_5_plus_1.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Vous désirez autre chose ?</div><div class="phrase-pronunciation">[ву дезире отр шоз?]</div><div class="phrase-translation">Желаете что-нибудь ещё?</div><audio controls preload="none" aria-label="Произношение: Vous désirez autre chose ?" src="audio/dialogues/cafe_3_reply.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Combien ça coûte ?</div><div class="phrase-pronunciation">[комбьен са кут?]</div><div class="phrase-translation">Сколько это стоит?</div><audio controls preload="none" aria-label="Произношение: Combien ça coûte ?" src="audio/numbers/16.mp3"></audio></li>
+            <li><div class="phrase-word" lang="fr">Il coûte vingt euros.</div><div class="phrase-pronunciation">[иль кут вэн тёро]</div><div class="phrase-translation">Он стоит двадцать евро.</div><audio controls preload="none" aria-label="Произношение: Il coûte vingt euros." src="audio/dialogues/shop_4_reply.mp3"></audio></li>
+        </ul>
+        <p class="muted">Дополнительно: <a href="https://apprendre.tv5monde.com/fr/aides/grammaire-le-present-de-lindicatif-0" target="_blank" rel="noopener noreferrer">настоящее время (TV5MONDE)</a>.</p>
+        <button type="button" class="primary" data-quiz="7">Пройти тест</button>
+    </article>
+
         </div>
     </section>
 
@@ -1681,6 +1751,58 @@
         ],
         "numbers/22",
         "Le train part à douze heures trente"
+      ]
+    ]
+  },
+  {
+    "title": "Глаголы на -er",
+    "qs": [
+      [
+        "Je ___ français. (parler)",
+        "parle",
+        [
+          "parles",
+          "parlons",
+          "parlez"
+        ]
+      ],
+      [
+        "Как сказать «Мы говорим по-французски»?",
+        "Nous parlons français.",
+        [
+          "Nous parlent français.",
+          "Nous parlez français.",
+          "Nous parle français."
+        ]
+      ],
+      [
+        "Какое местоимение прозвучало в записи?",
+        "Vous",
+        [
+          "Tu",
+          "Nous",
+          "Ils"
+        ],
+        "basics/example-02",
+        "Vous parlez français."
+      ],
+      [
+        "Как написать «Я люблю кофе»?",
+        "J’aime le café.",
+        [
+          "Je aimer le café.",
+          "J’aimes le café.",
+          "J’aimons le café."
+        ]
+      ],
+      [
+        "Ils ___ la radio. (écouter)",
+        "écoutent",
+        [
+          "écoute",
+          "écoutez",
+          "écoutons"
+        ]
       ]
     ]
   }
@@ -2188,7 +2310,7 @@
 
         let quiz = null;
         const sections = ['basics', 'guide', 'mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
-        const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":17},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":19},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":18},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":20},{"icon":"🚫","desc":"Ne… pas","count":11},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":24},{"icon":"🕒","desc":"Цена в кафе и отправление поезда","count":22}];
+        const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":17},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":19},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":18},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":20},{"icon":"🚫","desc":"Ne… pas","count":11},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":24},{"icon":"🕒","desc":"Цена в кафе и отправление поезда","count":22},{"icon":"✍️","desc":"Говорить, любить, жить и другие действия","count":26}];
         let currentScreen = { section: null, detail: null };
         let historyDepth = 0, restoringScreen = false, historyEnabled = false;
         const pausable = () => document.querySelectorAll('audio');
@@ -5366,7 +5488,8 @@
                 ["À huit heures et quart.","À — «в» (о времени), et quart — «и четверть», то есть ещё 15 минут."],
                 ["À quelle heure part le train ?","À quelle heure — «во сколько?». Part le train — «отправляется поезд» в порядке слов этого вопроса."],
                 ["Le train part à douze heures trente.","Part à — «отправляется в». После heures слушайте минуты: trente означает 30."]
-            ]}
+            ]},
+            {goal:"Научитесь спрягать обычные глаголы на -er и говорить о повседневных действиях.", cards:[["Parler","У инфинитива parler уберите -er: получите основу parl-."],["Je parle français.","Je требует окончания -e. Это форма настоящего времени."],["Tu parles français.","С tu пишем -es; окончание s здесь не произносится."],["Il parle français.","Il, elle и on используют одну форму, -e."],["Nous parlons français.","С nous добавляем -ons. Здесь слышен носовой гласный, без отдельного н."],["Vous parlez français.","Для vous пишем -ez: окончание звучит как закрытое «э»."],["Ils parlent français.","Ils и elles принимают -ent. Оно здесь не произносится."],["J’aime le café.","Перед гласной je превращается в j’. Aimer означает «любить» или «нравиться»."],["J’habite ici.","H в habiter немое, поэтому пишем j’habite."],["Je cherche un pull.","Chercher значит «искать». Используем je cherche, а не je chercher."],["Elles écoutent la radio.","Elles требует окончания -ent. При связывании в elles écoutent слышен «з»."],["Je ne travaille pas aujourd’hui.","Отрицание ne...pas ставится вокруг глагола: ne travaille pas."]]}
         ];
         let guidePositions = {};
         let guideId = 0, guideIndex = 0;
@@ -5428,7 +5551,7 @@
                 const card = word.closest('li');
                 return {fr, tip, phon:card.querySelector('.phrase-pronunciation').textContent,
                     ru:card.querySelector('.phrase-translation').textContent,
-                    src:card.querySelector('audio').getAttribute('src')};
+                    src:card.querySelector('audio')?.getAttribute('src') || null};
             }
             const note = Array.from(page.querySelectorAll('.lesson-note')).find(el => el.querySelector('strong')?.textContent === item.note);
             return {...item, src:note.querySelector('audio').getAttribute('src')};
@@ -5457,14 +5580,17 @@
             const card = $('guide-card');
             const word = make('h3',fr,'phrase-word');
             word.id = 'guide-card-title'; word.lang = 'fr'; word.tabIndex = -1;
-            const audio = make('audio');
-            audio.controls = true; audio.preload = 'none';
-            audio.setAttribute('src',src);
-            audio.setAttribute('aria-label','Произношение: ' + fr);
-            card.replaceChildren(word,make('div',phon,'phrase-pronunciation'),make('div',ru,'phrase-translation'),audio);
-            setupLessonAudio(card);
+            card.replaceChildren(word,make('div',phon,'phrase-pronunciation'),make('div',ru,'phrase-translation'));
+            if (src) {
+                const audio = make('audio');
+                audio.controls = true; audio.preload = 'none';
+                audio.setAttribute('src',src);
+                audio.setAttribute('aria-label','Произношение: ' + fr);
+                card.append(audio);
+                setupLessonAudio(card);
+            } else card.append(make('p','Текстовый пример', 'muted'));
             card.append(make('p',tip,'guide-tip'));
-            $('guide-steps').textContent = 'Карточка ' + (index + 1) + ' из ' + cards.length + ' · Послушайте и повторите';
+            $('guide-steps').textContent = 'Карточка ' + (index + 1) + ' из ' + cards.length + (src ? ' · Послушайте и повторите' : ' · Прочитайте и запомните');
             $('guide-progress').max = cards.length;
             $('guide-progress').value = index + 1;
             $('guide-prev').hidden = index === 0;
