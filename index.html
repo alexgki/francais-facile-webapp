@@ -489,6 +489,20 @@
             #home-menu > :first-child { grid-column:1/-1; }
             #library .course-menu { grid-template-columns:repeat(2,minmax(0,1fr)); }
         }
+        #mission audio { width:100%; max-width:440px; display:block; margin:10px auto; }
+        #mission-heading { overflow-wrap:anywhere; }
+        #mission textarea { display:block;width:100%; min-width:0; max-width:100%; resize:vertical; border:1px solid var(--line);padding:11px; border-radius:11px; background:white;color:var(--navy);font:inherit;margin-top:8px; }
+        #mission .mission-speed { display:flex; flex-wrap:wrap; gap:6px; }
+        #mission .mission-speed button { flex:1 1 125px; min-height:44px; margin:0; white-space:normal; }
+        #mission .mission-speed button[aria-pressed="true"] { border-color:var(--wine);color:var(--wine);background:#f5e7df; }
+        #mission .mission-french { font-family:var(--serif);font-size:21px;overflow-wrap:anywhere; }
+        #mission .mission-check { display:flex;align-items:center;gap:10px;padding:10px 0;min-height:44px;overflow-wrap:anywhere; }
+        #mission .mission-check input { flex-shrink:0;width:20px;height:20px;accent-color:var(--wine); }
+        #mission .option { width:100%; min-height:44px;overflow-wrap:anywhere;white-space:normal; }
+        #mission button:disabled { opacity:.65;cursor:default; }
+        #mission .mission-question { font-size:20px;overflow-wrap:anywhere; }
+        #mission details { margin:12px 0;overflow-wrap:anywhere; }
+        #mission summary { cursor:pointer; padding:7px 0; }
     </style>
 </head>
 
@@ -548,6 +562,59 @@
             <button type="button" class="course-link" data-section="tests"><span class="course-icon" aria-hidden="true">✓</span><span><strong>Тесты</strong><small>Проверьте знания по отдельной теме</small></span><b aria-hidden="true">›</b></button>
         </div>
         <button type="button" class="secondary" data-section="about">О приложении</button>
+    </section>
+
+    <section id="mission" class="panel" aria-labelledby="mission-heading" hidden>
+        <p class="course-eyebrow">Этап 6 · Практика общения</p>
+        <h2 id="mission-heading" tabindex="-1">Представиться и рассказать о себе</h2>
+        <p class="muted">Цель: понять короткое знакомство и самостоятельно сказать несколько фраз на французском. Можно начать в любое время.</p>
+        <p id="mission-step" class="course-count" role="status" tabindex="-1"></p>
+        <progress id="mission-bar" class="progress-bar" max="3" value="0" aria-label="Шаги практической миссии"></progress>
+        <div id="mission-listen" class="course-stage" hidden>
+            <h3>1. Послушайте знакомство</h3>
+            <p class="muted">Прослушайте разговор Камиль и Сэма. Ответьте на три вопроса. Можно повторять запись.</p>
+            <audio id="mission-audio" controls preload="none" aria-label="Диалог знакомства" src="audio/dialogues/full-meeting.mp3"></audio>
+            <div class="row-actions mission-speed">
+                <button type="button" class="secondary" id="mission-normal" aria-pressed="true">Обычная скорость</button>
+                <button type="button" class="secondary" id="mission-slow" aria-pressed="false">Медленно ×0,75</button>
+            </div>
+            <p class="muted" id="mission-audio-status" role="status"></p>
+            <div id="mission-listen-question"></div>
+            <details id="mission-transcript" hidden><summary>Читать диалог с переводом</summary><div id="mission-transcript-lines"></div></details>
+        </div>
+        <div id="mission-verbs" class="course-stage" hidden>
+            <h3>2. Вспомните глаголы на -er</h3>
+            <p class="muted">Выберите нужную форму глагола и прочитайте объяснение. В случае ошибки можно попробовать снова.</p>
+            <div id="mission-verb-question"></div>
+        </div>
+        <div id="mission-produce" class="course-stage" hidden>
+            <h3>3. Теперь представьтесь сами</h3>
+            <p>Произнесите вслух или напишите три фразы: как вас зовут, где вы живёте и что любите делать. Можно использовать вымышленные имя и город.</p>
+            <label for="mission-writing"><strong>Ваши фразы (по желанию)</strong></label>
+            <textarea id="mission-writing" lang="fr" rows="4" maxlength="500" autocomplete="off" spellcheck="false" placeholder="Напишите по-французски…"></textarea>
+            <p class="muted">Ответ не отправляется и не сохраняется. Микрофон не используется. Приложение не оценивает произношение или свободный текст автоматически.</p>
+            <button type="button" class="primary course-wide" id="mission-model-toggle">Сравнить с примером →</button>
+            <div id="mission-model" hidden>
+                <h4>Один из возможных вариантов</h4>
+                <p lang="fr" class="mission-french">Bonjour, je m’appelle Sam.<br>J’habite à Paris.<br>J’aime écouter la radio.</p>
+                <p class="muted">Здравствуйте, меня зовут Сэм. Я живу в Париже. Мне нравится слушать радио.</p>
+                <details><summary>Подсказка: произношение</summary><p class="phrase-pronunciation">[бонжур, жё мапэль сам. жабит а пари. жэм экуте ла радио]</p><p class="muted">Приблизительная русская подсказка. Диалог выше можно прослушать; эта новая фраза — текстовый пример.</p></details>
+                <p>Проверьте себя: отметьте то, что смогли сказать или написать. Если нужно, попробуйте ещё раз.</p>
+                <div id="mission-checks">
+                    <label class="mission-check"><input type="checkbox"> Я представился: Je m’appelle…</label>
+                    <label class="mission-check"><input type="checkbox"> Я сказал, где живу: J’habite…</label>
+                    <label class="mission-check"><input type="checkbox"> Я назвал любимое занятие: J’aime…</label>
+                </div>
+                <button type="button" class="primary course-wide" id="mission-finish" disabled>Завершить практику →</button>
+            </div>
+        </div>
+        <div id="mission-done" class="course-stage" hidden>
+            <h3>✓ Практика выполнена!</h3>
+            <p>Вы разобрали знакомство, повторили глаголы и проверили свой рассказ. Это самостоятельная практика, а не итоговая оценка уровня A1.</p>
+            <button type="button" class="primary course-wide" data-section="daily">К занятию на сегодня →</button>
+            <button type="button" class="secondary course-wide" id="mission-retry">Повторить миссию</button>
+        </div>
+        <button type="button" class="secondary course-wide" data-section="guide">К карте курса</button>
     </section>
 
     <section id="repeat" class="panel" aria-labelledby="repeat-title" hidden>
@@ -1110,6 +1177,7 @@
         <div class="progress-value" id="progress-percent">0%</div>
         <progress id="overall-progress" max="7" value="0" class="progress-bar" aria-label="Пройденные уроки"></progress>
         <p id="progress-summary" class="muted"></p>
+        <p id="mission-progress-summary" class="muted"></p>
         <div id="progress-list"></div>
         <div class="progress-row"><strong>Ежедневные занятия</strong><div id="daily-progress-total" class="muted"></div><button type="button" class="secondary" data-section="daily">К занятию</button></div>
         <div class="progress-row"><strong>Аудирование</strong><div id="listening-progress-total" class="muted"></div><button type="button" class="secondary" data-section="listening">Тренировать слух</button></div>
@@ -2393,7 +2461,7 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['library', 'repeat', 'basics', 'guide', 'mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
+        const sections = ['library', 'repeat', 'basics', 'guide', 'mission', 'mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
         const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":17},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":19},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":18},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":20},{"icon":"🚫","desc":"Ne… pas","count":11},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":24},{"icon":"🕒","desc":"Цена в кафе и отправление поезда","count":22},{"icon":"✍️","desc":"Говорить, любить, жить и другие действия","count":26}];
         let currentScreen = { section: null, detail: null };
         let historyDepth = 0, restoringScreen = false, historyEnabled = false;
@@ -2412,6 +2480,7 @@
         function enterScreen(name, detail = null) {
             stopAudio();
             if (reviewAudio) { reviewAudio.pause(); reviewAudio = null; }
+            if (currentScreen.section === 'mission' && name !== 'mission') $('mission-writing').value = '';
             const changed = currentScreen.section !== name || currentScreen.detail !== detail;
             currentScreen = { section: name, detail };
             if (changed && historyEnabled && !restoringScreen) {
@@ -2434,6 +2503,7 @@
             if (name && !sections.includes(name)) return;
             if (name === 'lessons') return showLessonList();
             if (name === 'guide') return showGuideMap();
+            if (name === 'mission') return openMission();
             if (name === 'basics') return openBasics();
             if (name === 'builder') return showBuilderList();
             if (name === 'daily') return showDaily();
@@ -2442,7 +2512,7 @@
             if (name === 'tests') return showQuizList();
             if (name === 'dialogues') return showDialogueList();
             enterScreen(name);
-            if (name === 'progress') { renderProgress(); renderBuilderProgress(); renderListeningProgress(); renderDailyStats(); renderMistakeCounts(); }
+            if (name === 'progress') { $('mission-progress-summary').textContent = 'Практика общения: ' + (missionRecord.completed ? '✓ Выполнена по самооценке' : 'Пока не завершена'); renderProgress(); renderBuilderProgress(); renderListeningProgress(); renderDailyStats(); renderMistakeCounts(); }
             if (name === 'repeat') { updateReviewCount(); renderMistakeCounts(); }
             if (name === 'review') renderReview();
             if (!name) { renderGuideHome(); updateReviewCount(); renderDailyStats(); renderMistakeCounts(); }
@@ -5872,7 +5942,7 @@
             {name:'Первые предложения',goal:'Говорить о себе и других: кто я, что у меня есть.',ids:[1,2,3], practice:['dialogues','meeting','Диалог: знакомство']},
             {name:'Строю фразы',goal:'Отрицать, называть предметы с правильным артиклем.',ids:[4,5], practice:['builder','grammar','Конструктор: грамматика']},
             {name:'Числа, цены и время',goal:'Узнать цену, заказать в кафе, понять время отправления.',ids:[6], practice:['dialogues','train','Диалог: на вокзале']},
-            {name:'Повседневные действия',goal:'Рассказывать о простых действиях в настоящем времени.',ids:[7], practice:['builder','grammar','Конструктор: грамматика']}
+            {name:'Повседневные действия',goal:'Рассказывать о простых действиях в настоящем времени.',ids:[7], practice:['mission','intro','Практическая миссия: знакомство']}
         ];
         function needsBasics() {
             return !basicsSeen && !Object.keys(scores).length && !Object.keys(guidePositions).length;
@@ -5881,22 +5951,24 @@
             if (needsBasics()) return openBasics();
             const next = firstGuideTodo();
             if (next >= 0) return openGuide(next);
-            return showSection('daily');
+            return nextAfterCourse();
         }
+        function nextAfterCourse() { return missionRecord.completed ? showSection('daily') : openMission(); }
         function practiceButton(stage, cls='secondary course-wide') {
             const [section,id,label] = stage.practice;
             return button(label + ' →', cls, () => {
                 if (section === 'builder') startBuilder(id);
                 else if (section === 'dialogues') startDialogue(id);
+                else if (section === 'mission') openMission();
             });
         }
         function renderGuideHome() {
             const next = firstGuideTodo(), done = guideNumberDone(), before = needsBasics();
             const started = !before || basicsLastStep !== 'letters';
-            $('guide-start-title').textContent = before ? 'Начните с основ' : next < 0 ? 'Закрепим пройденное' : 'Ваш следующий шаг';
-            $('guide-cta').textContent = next < 0 ? 'К занятию на сегодня →' : started ? 'Продолжить обучение →' : 'Начать обучение →';
+            $('guide-start-title').textContent = before ? 'Начните с основ' : next < 0 ? (missionRecord.completed ? 'Закрепим пройденное' : 'Ваш первый самостоятельный разговор') : 'Ваш следующий шаг';
+            $('guide-cta').textContent = next < 0 ? (missionRecord.completed ? 'К занятию на сегодня →' : 'К практике общения →') : started ? 'Продолжить обучение →' : 'Начать обучение →';
             $('guide-summary').textContent = before ? 'Сначала научитесь слышать и читать французские слова. Далее — первые фразы и уроки.' :
-                next < 0 ? 'Все доступные уроки зачтены. Продолжайте практиковаться; курс A1 ещё расширяется.' :
+                next < 0 ? (missionRecord.completed ? 'Все доступные уроки зачтены и практика общения выполнена. Закрепляйте изученное каждый день.' : 'Все доступные уроки зачтены. Теперь попробуйте самостоятельно представиться и рассказать о себе.') :
                 'Урок ' + (next + 1) + '. ' + lessons[next].title + ' · ' + guideCurriculum[next].goal;
             $('home-course-progress').max = lessons.length;
             $('home-course-progress').value = done;
@@ -5911,7 +5983,7 @@
             $('guide-lesson').hidden = true;
             $('guide-overview-text').textContent = 'Уроки зачтены: ' + guideNumberDone() + ' из ' + lessons.length +
                 '. Сначала основы, затем карточки и тест (от 80%). Практика доступна в любом порядке.';
-            $('map-continue').textContent = next < 0 ? 'К занятию на сегодня →' : needsBasics() ? 'Начать с основ →' : 'Продолжить маршрут →';
+            $('map-continue').textContent = next < 0 ? (missionRecord.completed ? 'К занятию на сегодня →' : 'К практике общения →') : needsBasics() ? 'Начать с основ →' : 'Продолжить маршрут →';
             $('map-basics-open').textContent = needsBasics() ? 'Открыть основы →' : 'Повторить основы →';
             const list = $('guide-list');
             list.replaceChildren();
@@ -5926,7 +5998,7 @@
                     const number=make('span',done?'✓':String(i+1),'guide-topic-badge');
                     const label=make('span',undefined,'guide-topic-copy');
                     label.append(make('strong','Урок '+(i+1)+'. '+lessons[i].title),
-                        make('small',done?'Зачтён · Можно повторить':i===next?'Следующий урок':'После предыдущих уроков'));
+                        make('small',done?'Зачтён · Можно повторить':i===next?(needsBasics()?'Можно открыть, пропустив основы':'Следующий урок'):'После предыдущих уроков'));
                     card.append(number,label);
                     card.disabled=!done&&i!==next;
                     if(i===next&&!needsBasics()) card.setAttribute('aria-current','step');
@@ -5937,7 +6009,10 @@
             });
             const practice=make('section',undefined,'course-stage');
             practice.append(make('p','Этап 6 · Практика общения','course-eyebrow'),make('h3','Применяю язык в жизни'),
-                make('p','Тренируйтесь в кафе, магазине, на вокзале и в других ситуациях. Эти задания дополняют уроки.','muted'),
+                make('p','Начните с самостоятельного знакомства: послушайте диалог, повторите глаголы и составьте свой рассказ.','muted'),
+                make('p',missionRecord.completed?'✓ Миссия выполнена по самооценке':'Миссия 1 · дополнительная практика','course-count'),
+                button(missionRecord.completed?'Повторить миссию →':'Представиться и рассказать о себе →','primary course-wide',openMission),
+                make('p','Другие ситуации общения','course-count'),
                 button('Живые диалоги →','secondary course-wide',()=>showSection('dialogues')),
                 button('Аудирование диалогов →','secondary course-wide',showStoryList),
                 button('Диктанты и понимание речи →','secondary course-wide',()=>showSection('listening')));
@@ -6012,19 +6087,149 @@
             practice.hidden = !quiz.guided || percent < 80;
             practice.replaceChildren();
             if (!quiz.guided) return;
+            const next = firstGuideTodo();
             if (percent >= 80) {
                 const stage=courseStages.find(stage=>stage.ids.includes(quiz.id));
-                if(stage) practice.append(make('h3','Закрепите тему'),make('p','Дополнительное задание. Можно выполнить сейчас или позже из карты курса.','muted'),practiceButton(stage));
+                if (stage && !(next<0 && stage.practice[0]==='mission' && !missionRecord.completed)) practice.append(make('h3','Закрепите тему'),make('p','Дополнительное задание. Можно выполнить сейчас или позже из карты курса.','muted'),practiceButton(stage));
+                else practice.hidden=true;
             }
-            const next = firstGuideTodo();
             action.textContent = percent < 80 ? 'Повторить карточки' : next >= 0 ?
-                'Дальше: ' + lessons[next].title + ' →' : 'К ежедневному занятию →';
+                'Дальше: ' + lessons[next].title + ' →' : (missionRecord.completed ? 'К ежедневному занятию →' : 'Практика общения: знакомство →');
             action.onclick = () => {
                 if (percent < 80) openGuide(quiz.id, 0);
                 else if (next >= 0) openGuide(next);
-                else showSection('daily');
+                else nextAfterCourse();
             };
         }
+        // Mission progress is independent from lesson scores, dialogue scores and error queues.
+        // Store only step numbers and whether the learner self-checked, never written responses.
+        const MISSION_KEY = 'francais-facile-mission-intro-v1';
+        const missionVerbQuestions = [
+            {q:'J’___ le café. (aimer)',a:'aime',wrong:['aimes','aimer'],fr:'J’aime le café.',ru:'Я люблю кофе.',phon:'[жэм лё кафе]',tip:'С je у обычного глагола на -er окончание -e. Перед гласной je превращается в j’.'},
+            {q:'J’___ ici. (habiter)',a:'habite',wrong:['habites','habitent'],fr:'J’habite ici.',ru:'Я живу здесь.',phon:'[жабит иси]',tip:'Habiter начинается с немого h: j’habite. С je — окончание -e.'},
+            {q:'Nous ___ ici. (travailler)',a:'travaillons',wrong:['travaillez','travaillent'],fr:'Nous travaillons ici.',ru:'Мы работаем здесь.',phon:'[ну травайон иси]',tip:'С nous — окончание -ons.'},
+            {q:'Je ___ un pull. (chercher)',a:'cherche',wrong:['cherches','cherchons'],fr:'Je cherche un pull.',ru:'Я ищу свитер.',phon:'[жё шэрш эн пюль]',tip:'С je — окончание -e.',audio:'audio/dialogues/shop_1_answer.mp3'},
+            {q:'Elles ___ la radio. (écouter)',a:'écoutent',wrong:['écoute','écoutes'],fr:'Elles écoutent la radio.',ru:'Они слушают радио (жен. группа).',phon:'[эль зэкут ла радио]',tip:'С elles — окончание -ent, которое здесь не произносится.'},
+            {q:'Vous ___ la télé. (regarder)',a:'regardez',wrong:['regardons','regarde'],fr:'Vous regardez la télé.',ru:'Вы смотрите телевизор.',phon:'[ву рёгарде ла теле]',tip:'С vous — окончание -ez; оно звучит примерно как «э».'}
+        ];
+        const missionListenQuestions = storyQuestions.meeting;
+        let missionRecord={phase:0,index:0,completed:false};
+        let missionPersistent=true;
+        try {
+            const saved=JSON.parse(localStorage.getItem(MISSION_KEY)||'null');
+            if(saved && typeof saved.completed==='boolean' && Number.isInteger(saved.phase) && saved.phase>=0 && saved.phase<=3) {
+                const length=saved.phase===0?missionListenQuestions.length:saved.phase===1?missionVerbQuestions.length:1;
+                if(Number.isInteger(saved.index)&&saved.index>=0&&saved.index<length)
+                    missionRecord={phase:saved.phase,index:saved.index,completed:saved.completed||saved.phase===3};
+            }
+        } catch (_) { missionPersistent=false; }
+        function saveMission() {
+            try { localStorage.setItem(MISSION_KEY,JSON.stringify(missionRecord)); }
+            catch (_) { missionPersistent=false; }
+        }
+        function setMissionSpeed(speed) {
+            const audio=$('mission-audio');
+            audio.defaultPlaybackRate=speed; audio.playbackRate=speed;
+            $('mission-normal').setAttribute('aria-pressed',String(speed===1));
+            $('mission-slow').setAttribute('aria-pressed',String(speed===0.75));
+        }
+        function openMission() {
+            enterScreen('mission');
+            if(missionRecord.phase===0) {
+                $('mission-audio-status').textContent='';
+                setMissionSpeed(1);
+            }
+            renderMission();
+            $('mission-heading').focus({preventScroll:true});
+        }
+        function missionAdvance() {
+            const length=missionRecord.phase===0?missionListenQuestions.length:missionVerbQuestions.length;
+            missionRecord.index++;
+            if(missionRecord.index===length) {missionRecord.phase++;missionRecord.index=0;}
+            saveMission(); stopAudio(); renderMission();
+            $('mission-step').focus({preventScroll:true});
+            const question=document.querySelector('#mission > .course-stage:not([hidden]) .mission-question');
+            if(question && question.getClientRects().length) question.focus({preventScroll:true});
+            window.scrollTo(0,0);
+        }
+        function missionChoice(container, question, answer, wrong, explain, last, listening) {
+            container.replaceChildren();
+            const title=make('h4',question,'mission-question');title.tabIndex=-1;
+            const options=make('div'), status=make('p','', 'muted');status.setAttribute('role','status');
+            const detail=make('div',undefined,'course-stage');detail.hidden=true;
+            const next=button(last?'К следующему шагу →':'Следующий вопрос →','primary course-wide',missionAdvance);
+            next.hidden=true;
+            let resolved=false;
+            for(const choice of shuffle([answer,...wrong])) {
+                const node=button(choice,'option',()=>{
+                    if(resolved) return;
+                    if(choice!==answer) {
+                        node.disabled=true;node.classList.add('wrong');
+                        status.textContent='Не совсем. Попробуйте ещё раз.';
+                        return;
+                    }
+                    resolved=true;
+                    for(const b of options.querySelectorAll('button')) b.disabled=true;
+                    node.classList.add('correct');
+                    status.textContent='✓ Верно!';
+                    detail.hidden=false;explain(detail);
+                    next.hidden=false;
+                    if(listening && last) $('mission-transcript').hidden=false;
+                });
+                options.append(node);
+            }
+            container.append(title,options,status,detail,next);
+        }
+        function renderMission() {
+            const {phase,index}=missionRecord;
+            const names=['Аудирование','Глаголы','Самостоятельный рассказ','Практика выполнена'];
+            $('mission-step').textContent=phase===3?names[phase]:'Шаг '+(phase+1)+' из 3 · '+names[phase];
+            $('mission-bar').value=phase;
+            for(const [i,id] of ['mission-listen','mission-verbs','mission-produce','mission-done'].entries()) $(id).hidden=i!==phase;
+            if(phase===0) {
+                $('mission-transcript').hidden=true;$('mission-transcript').open=false;
+                const scene=dialogueScenarios.find(s=>s.id==='meeting'),lines=storyLines(scene);
+                const transcript=$('mission-transcript-lines');transcript.replaceChildren();
+                for(const [speaker,fr,ru] of lines) {
+                    const card=make('div',undefined,'dialogue-bubble'),phrase=make('span',fr,'dialogue-fr');phrase.lang='fr';
+                    card.append(make('span',speaker,'dialogue-speaker'),phrase,make('span','['+dialoguePronunciations[fr]+']','dialogue-pronunciation'),make('span',ru,'dialogue-translation'));
+                    transcript.append(card);
+                }
+                const [q,proof,a,...wrong]=missionListenQuestions[index];
+                missionChoice($('mission-listen-question'),(index+1)+' / 3 · '+q,a,wrong,detail=>{
+                    for(const j of [proof].flat()) {
+                        const [,fr,ru]=lines[j];const p=make('p',fr,'mission-french');p.lang='fr';
+                        detail.append(p,make('p','['+dialoguePronunciations[fr]+']','phrase-pronunciation'),make('p',ru,'muted'));
+                    }
+                },index===missionListenQuestions.length-1,true);
+            } else if(phase===1) {
+                const q=missionVerbQuestions[index];
+                missionChoice($('mission-verb-question'),(index+1)+' / '+missionVerbQuestions.length+' · '+q.q,q.a,q.wrong,detail=>{
+                    const fr=make('p',q.fr,'mission-french');fr.lang='fr';
+                    detail.append(fr,make('p',q.phon,'phrase-pronunciation'),make('p',q.ru,'muted'),make('p',q.tip));
+                    if(q.audio) {const audio=make('audio');audio.controls=true;audio.preload='none';audio.src=q.audio;audio.setAttribute('aria-label','Прослушать пример');detail.append(audio);}
+                },index===missionVerbQuestions.length-1,false);
+            } else if(phase===2) {
+                $('mission-model').hidden=true;$('mission-model-toggle').hidden=false;$('mission-finish').disabled=true;
+                for(const input of $('mission-checks').querySelectorAll('input')) input.checked=false;
+            } else {
+                $('mission-writing').value='';
+                $('mission-done').querySelector('h3').textContent=missionPersistent?'✓ Практика выполнена!':'✓ Практика выполнена! (сохранение недоступно)';
+            }
+        }
+        $('mission-normal').addEventListener('click',()=>setMissionSpeed(1));
+        $('mission-slow').addEventListener('click',()=>setMissionSpeed(0.75));
+        $('mission-audio').addEventListener('error',()=>{$('mission-audio-status').textContent='Не удалось загрузить запись. Проверьте соединение и попробуйте снова.';});
+        $('mission-audio').addEventListener('playing',()=>{$('mission-audio-status').textContent='';});
+        $('mission-model-toggle').addEventListener('click',()=>{$('mission-model').hidden=false;$('mission-model-toggle').hidden=true;});
+        $('mission-checks').addEventListener('change',()=>{$('mission-finish').disabled=![...$('mission-checks').querySelectorAll('input')].every(i=>i.checked);});
+        $('mission-finish').addEventListener('click',()=>{
+            if($('mission-finish').disabled || missionRecord.phase!==2) return;
+            missionRecord={phase:3,index:0,completed:true};saveMission();renderMission();window.scrollTo(0,0);
+        });
+        $('mission-retry').addEventListener('click',()=>{
+            missionRecord={phase:0,index:0,completed:missionRecord.completed};saveMission();$('mission-audio').currentTime=0;setMissionSpeed(1);renderMission();window.scrollTo(0,0);
+        });
         const BASICS_KEY = 'francais-facile-basics-seen-v1';
         let basicsSeen = false;
         try { basicsSeen = localStorage.getItem(BASICS_KEY) === '1'; } catch (_) {}
