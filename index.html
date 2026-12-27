@@ -503,6 +503,15 @@
         #mission .mission-question { font-size:20px;overflow-wrap:anywhere; }
         #mission details { margin:12px 0;overflow-wrap:anywhere; }
         #mission summary { cursor:pointer; padding:7px 0; }
+        #cafe-mission audio { width:100%; max-width:440px; display:block; margin:10px auto; }
+        #cafe-mission-title { overflow-wrap:anywhere; }
+        #cafe-mission textarea { display:block;width:100%;min-width:0;max-width:100%;resize:vertical;border:1px solid var(--line);padding:11px;border-radius:11px;background:white;color:var(--navy);font:inherit;margin-top:8px; }
+        #cafe-mission .cafe-french { font-family:var(--serif);font-size:21px;overflow-wrap:anywhere;margin:8px 0; }
+        #cafe-mission summary { cursor:pointer;padding:7px 0; }
+        #cafe-mission details { margin:12px 0;overflow-wrap:anywhere; }
+        #cafe-mission .course-stage { overflow-wrap:anywhere; }
+        #cafe-speed[aria-pressed="true"] { border-color:var(--wine);color:var(--wine);background:#f5e7df; }
+        #cafe-model-lines .cafe-model-line + .cafe-model-line { border-top:1px solid var(--line);padding-top:10px;margin-top:10px; }
     </style>
 </head>
 
@@ -611,10 +620,52 @@
         <div id="mission-done" class="course-stage" hidden>
             <h3>✓ Практика выполнена!</h3>
             <p>Вы разобрали знакомство, повторили глаголы и проверили свой рассказ. Это самостоятельная практика, а не итоговая оценка уровня A1.</p>
-            <button type="button" class="primary course-wide" data-section="daily">К занятию на сегодня →</button>
+            <button type="button" class="primary course-wide" id="mission-next-action">К следующей миссии →</button>
             <button type="button" class="secondary course-wide" id="mission-retry">Повторить миссию</button>
         </div>
         <button type="button" class="secondary course-wide" data-section="guide">К карте курса</button>
+    </section>
+
+    <section id="cafe-mission" class="panel" aria-labelledby="cafe-mission-title" hidden>
+        <p class="course-eyebrow">Этап 6 · Миссия 2</p>
+        <h2 id="cafe-mission-title" tabindex="-1">☕ В кафе без подсказок</h2>
+        <p class="muted">Представьте, что вы зашли в кафе. Закажите один кофе с собой, узнайте цену и заплатите наличными. Отвечайте своими словами, без вариантов ответа.</p>
+        <p id="cafe-step" class="course-count" role="status" tabindex="-1"></p>
+        <progress id="cafe-bar" class="progress-bar" max="4" value="0" aria-label="Реплики в кафе"></progress>
+        <div id="cafe-turn" class="course-stage" hidden>
+            <p class="course-eyebrow">Официант</p>
+            <audio id="cafe-cue-audio" controls preload="none" aria-label="Реплика официанта"></audio>
+            <button type="button" class="secondary course-wide" id="cafe-speed" aria-pressed="false">Замедлить ×0,75</button>
+            <p id="cafe-audio-status" class="muted" role="status"></p>
+            <details id="cafe-cue-details">
+                <summary>Показать текст и перевод</summary>
+                <p id="cafe-cue-fr" class="cafe-french" lang="fr"></p>
+                <p id="cafe-cue-ru" class="muted"></p><p id="cafe-cue-pron" class="phrase-pronunciation"></p>
+            </details>
+            <h3 id="cafe-task" tabindex="-1"></h3>
+            <p class="muted">Ответьте вслух или напишите фразу. Затем сравните с примером.</p>
+            <label for="cafe-writing">Ваш ответ (по желанию)</label>
+            <textarea id="cafe-writing" rows="3" maxlength="400" lang="fr" autocomplete="off" spellcheck="false" placeholder="Напишите по-французски…"></textarea>
+            <p class="muted">Ответ не отправляется и не сохраняется. Микрофон не используется.</p>
+            <button type="button" class="primary course-wide" id="cafe-reveal">Сравнить с примером →</button>
+            <div class="course-stage" id="cafe-model" hidden>
+                <h4>Один из возможных ответов</h4>
+                <div id="cafe-model-lines"></div>
+                <p class="muted" id="cafe-tip"></p>
+                <p>Другие естественные формулировки тоже допустимы. Самостоятельно проверьте, выполнили ли вы задачу.</p>
+                <button type="button" class="primary course-wide" id="cafe-next">Смог ответить — дальше →</button>
+                <button type="button" class="secondary course-wide" id="cafe-try">Попробовать ещё раз</button>
+            </div>
+        </div>
+        <div id="cafe-done" class="course-stage" hidden>
+            <h3>✓ Заказ выполнен!</h3>
+            <p>Вы потренировались заказать кофе, уточнить цену и оплатить заказ. Это самооценка, без автоматического распознавания речи и проверки свободного текста.</p>
+            <p class="course-count" id="cafe-storage-status"></p>
+            <button type="button" class="primary course-wide" id="cafe-after">К занятию на сегодня →</button>
+            <button type="button" class="secondary course-wide" id="cafe-retry">Повторить миссию «В кафе»</button>
+        </div>
+        <button type="button" class="secondary course-wide" data-section="guide">К карте курса</button>
+        <button type="button" class="secondary course-wide" data-section="daily">К занятию на сегодня</button>
     </section>
 
     <section id="repeat" class="panel" aria-labelledby="repeat-title" hidden>
@@ -2461,7 +2512,7 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['library', 'repeat', 'basics', 'guide', 'mission', 'mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
+        const sections = ['library', 'repeat', 'basics', 'guide', 'mission', 'cafe-mission', 'mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
         const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":17},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":19},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":18},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":20},{"icon":"🚫","desc":"Ne… pas","count":11},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":24},{"icon":"🕒","desc":"Цена в кафе и отправление поезда","count":22},{"icon":"✍️","desc":"Говорить, любить, жить и другие действия","count":26}];
         let currentScreen = { section: null, detail: null };
         let historyDepth = 0, restoringScreen = false, historyEnabled = false;
@@ -2481,6 +2532,7 @@
             stopAudio();
             if (reviewAudio) { reviewAudio.pause(); reviewAudio = null; }
             if (currentScreen.section === 'mission' && name !== 'mission') $('mission-writing').value = '';
+            if (currentScreen.section === 'cafe-mission' && name !== 'cafe-mission') $('cafe-writing').value = '';
             const changed = currentScreen.section !== name || currentScreen.detail !== detail;
             currentScreen = { section: name, detail };
             if (changed && historyEnabled && !restoringScreen) {
@@ -2504,6 +2556,7 @@
             if (name === 'lessons') return showLessonList();
             if (name === 'guide') return showGuideMap();
             if (name === 'mission') return openMission();
+            if (name === 'cafe-mission') return openCafeMission();
             if (name === 'basics') return openBasics();
             if (name === 'builder') return showBuilderList();
             if (name === 'daily') return showDaily();
@@ -2512,7 +2565,7 @@
             if (name === 'tests') return showQuizList();
             if (name === 'dialogues') return showDialogueList();
             enterScreen(name);
-            if (name === 'progress') { $('mission-progress-summary').textContent = 'Практика общения: ' + (missionRecord.completed ? '✓ Выполнена по самооценке' : 'Пока не завершена'); renderProgress(); renderBuilderProgress(); renderListeningProgress(); renderDailyStats(); renderMistakeCounts(); }
+            if (name === 'progress') { $('mission-progress-summary').textContent = 'Практика общения: ' + practiceCount() + ' из 2 миссий выполнено по самооценке'; renderProgress(); renderBuilderProgress(); renderListeningProgress(); renderDailyStats(); renderMistakeCounts(); }
             if (name === 'repeat') { updateReviewCount(); renderMistakeCounts(); }
             if (name === 'review') renderReview();
             if (!name) { renderGuideHome(); updateReviewCount(); renderDailyStats(); renderMistakeCounts(); }
@@ -5953,7 +6006,9 @@
             if (next >= 0) return openGuide(next);
             return nextAfterCourse();
         }
-        function nextAfterCourse() { return missionRecord.completed ? showSection('daily') : openMission(); }
+        function practiceCount() { return Number(missionRecord.completed)+Number(cafeRecord.completed); }
+        function nextPracticeLabel() { return !missionRecord.completed?'Практика общения: знакомство →':!cafeRecord.completed?'Практика общения: в кафе →':'К занятию на сегодня →'; }
+        function nextAfterCourse() { if(!missionRecord.completed) return openMission(); if(!cafeRecord.completed) return openCafeMission(); return showSection('daily'); }
         function practiceButton(stage, cls='secondary course-wide') {
             const [section,id,label] = stage.practice;
             return button(label + ' →', cls, () => {
@@ -5965,10 +6020,10 @@
         function renderGuideHome() {
             const next = firstGuideTodo(), done = guideNumberDone(), before = needsBasics();
             const started = !before || basicsLastStep !== 'letters';
-            $('guide-start-title').textContent = before ? 'Начните с основ' : next < 0 ? (missionRecord.completed ? 'Закрепим пройденное' : 'Ваш первый самостоятельный разговор') : 'Ваш следующий шаг';
-            $('guide-cta').textContent = next < 0 ? (missionRecord.completed ? 'К занятию на сегодня →' : 'К практике общения →') : started ? 'Продолжить обучение →' : 'Начать обучение →';
+            $('guide-start-title').textContent = before ? 'Начните с основ' : next < 0 ? (practiceCount()===2 ? 'Закрепим пройденное' : missionRecord.completed ? 'Ваш заказ в кафе' : 'Ваш первый самостоятельный разговор') : 'Ваш следующий шаг';
+            $('guide-cta').textContent = next < 0 ? nextPracticeLabel() : started ? 'Продолжить обучение →' : 'Начать обучение →';
             $('guide-summary').textContent = before ? 'Сначала научитесь слышать и читать французские слова. Далее — первые фразы и уроки.' :
-                next < 0 ? (missionRecord.completed ? 'Все доступные уроки зачтены и практика общения выполнена. Закрепляйте изученное каждый день.' : 'Все доступные уроки зачтены. Теперь попробуйте самостоятельно представиться и рассказать о себе.') :
+                next < 0 ? (practiceCount()===2 ? 'Все доступные уроки зачтены и обе миссии выполнены. Закрепляйте изученное каждый день.' : missionRecord.completed ? 'Теперь попробуйте заказать кофе, узнать цену и оплатить заказ.' : 'Все доступные уроки зачтены. Теперь попробуйте самостоятельно представиться и рассказать о себе.') :
                 'Урок ' + (next + 1) + '. ' + lessons[next].title + ' · ' + guideCurriculum[next].goal;
             $('home-course-progress').max = lessons.length;
             $('home-course-progress').value = done;
@@ -5983,7 +6038,7 @@
             $('guide-lesson').hidden = true;
             $('guide-overview-text').textContent = 'Уроки зачтены: ' + guideNumberDone() + ' из ' + lessons.length +
                 '. Сначала основы, затем карточки и тест (от 80%). Практика доступна в любом порядке.';
-            $('map-continue').textContent = next < 0 ? (missionRecord.completed ? 'К занятию на сегодня →' : 'К практике общения →') : needsBasics() ? 'Начать с основ →' : 'Продолжить маршрут →';
+            $('map-continue').textContent = next < 0 ? nextPracticeLabel() : needsBasics() ? 'Начать с основ →' : 'Продолжить маршрут →';
             $('map-basics-open').textContent = needsBasics() ? 'Открыть основы →' : 'Повторить основы →';
             const list = $('guide-list');
             list.replaceChildren();
@@ -6009,9 +6064,12 @@
             });
             const practice=make('section',undefined,'course-stage');
             practice.append(make('p','Этап 6 · Практика общения','course-eyebrow'),make('h3','Применяю язык в жизни'),
-                make('p','Начните с самостоятельного знакомства: послушайте диалог, повторите глаголы и составьте свой рассказ.','muted'),
-                make('p',missionRecord.completed?'✓ Миссия выполнена по самооценке':'Миссия 1 · дополнительная практика','course-count'),
-                button(missionRecord.completed?'Повторить миссию →':'Представиться и рассказать о себе →','primary course-wide',openMission),
+                make('p','Две самостоятельные миссии: сначала знакомство, затем заказ в кафе. Их можно открыть в любом порядке.','muted'),
+                make('p','Выполнено по самооценке: '+practiceCount()+'/2','course-count'),
+                make('p',missionRecord.completed?'✓ Миссия 1 · Выполнена':'Миссия 1 · Знакомство','course-count'),
+                button(missionRecord.completed?'Знакомство: повторить →':'Представиться и рассказать о себе →','primary course-wide',openMission),
+                make('p',cafeRecord.completed?'✓ Миссия 2 · Выполнена':'Миссия 2 · Кафе','course-count'),
+                button(cafeRecord.completed?'В кафе: повторить →':'В кафе без подсказок →','primary course-wide',openCafeMission),
                 make('p','Другие ситуации общения','course-count'),
                 button('Живые диалоги →','secondary course-wide',()=>showSection('dialogues')),
                 button('Аудирование диалогов →','secondary course-wide',showStoryList),
@@ -6094,7 +6152,7 @@
                 else practice.hidden=true;
             }
             action.textContent = percent < 80 ? 'Повторить карточки' : next >= 0 ?
-                'Дальше: ' + lessons[next].title + ' →' : (missionRecord.completed ? 'К ежедневному занятию →' : 'Практика общения: знакомство →');
+                'Дальше: ' + lessons[next].title + ' →' : nextPracticeLabel();
             action.onclick = () => {
                 if (percent < 80) openGuide(quiz.id, 0);
                 else if (next >= 0) openGuide(next);
@@ -6214,6 +6272,7 @@
                 for(const input of $('mission-checks').querySelectorAll('input')) input.checked=false;
             } else {
                 $('mission-writing').value='';
+                $('mission-next-action').textContent=cafeRecord.completed?'К занятию на сегодня →':'Следующая миссия: в кафе →';
                 $('mission-done').querySelector('h3').textContent=missionPersistent?'✓ Практика выполнена!':'✓ Практика выполнена! (сохранение недоступно)';
             }
         }
@@ -6227,9 +6286,81 @@
             if($('mission-finish').disabled || missionRecord.phase!==2) return;
             missionRecord={phase:3,index:0,completed:true};saveMission();renderMission();window.scrollTo(0,0);
         });
+        $('mission-next-action').addEventListener('click',()=>cafeRecord.completed?showSection('daily'):openCafeMission());
         $('mission-retry').addEventListener('click',()=>{
             missionRecord={phase:0,index:0,completed:missionRecord.completed};saveMission();$('mission-audio').currentTime=0;setMissionSpeed(1);renderMission();window.scrollTo(0,0);
         });
+        const CAFE_KEY = 'francais-facile-mission-cafe-v1';
+        const cafeTurns = [
+            {cue:'Bonjour ! Vous désirez ?',ru:'Здравствуйте! Что желаете?',pron:'[бонжур! ву дезире?]',task:'Закажите один кофе.',models:[{fr:'Un café, s’il vous plaît.',ru:'Кофе, пожалуйста.',pron:'[эн кафе, силь ву плэ]',clip:'audio/dialogues/cafe_1_answer.mp3'}],tip:'Можно также начать с Je voudrais… (Я хотел бы…).'},
+            {cue:'Sur place ou à emporter ?',ru:'Здесь или с собой?',pron:'[сюр пляс у а анпорте?]',task:'Скажите, что возьмёте кофе с собой.',models:[{fr:'À emporter, s’il vous plaît.',ru:'С собой, пожалуйста.',pron:'[а анпорте, силь ву плэ]'}],tip:'À emporter — с собой; sur place — на месте.'},
+            {cue:'Vous désirez autre chose ?',ru:'Желаете что-нибудь ещё?',pron:'[ву дезире отр шоз?]',task:'Откажитесь от добавок и спросите, сколько стоит заказ.',models:[{fr:'Non, merci.',ru:'Нет, спасибо.',pron:'[нон, мэрси]'},{fr:'Combien ça coûte ?',ru:'Сколько это стоит?',pron:'[комбьен са кут?]',clip:'audio/numbers/16.mp3'}],tip:'Вопрос Combien ça coûte ? можно использовать и в магазине.'},
+            {cue:'Ça fait quatre euros. Par carte ?',ru:'С вас четыре евро. Картой?',pron:'[са фэ катр ёро. пар карт?]',task:'Вы услышали цену. Скажите, что оплатите наличными.',models:[{fr:'En espèces, s’il vous plaît.',ru:'Наличными, пожалуйста.',pron:'[ан нэспэс, силь ву плэ]',clip:'audio/dialogues/bakery_3_answer.mp3'}],tip:'Par carte — картой, en espèces — наличными. Quatre euros — четыре евро.'}
+        ];
+        let cafeRecord={index:0,completed:false},cafePersistent=true,cafeRevealed=false;
+        try {
+            const saved=JSON.parse(localStorage.getItem(CAFE_KEY)||'null');
+            if(saved && typeof saved.completed==='boolean' && Number.isInteger(saved.index) && saved.index>=0 && saved.index<=cafeTurns.length)
+                cafeRecord={index:saved.index,completed:saved.completed||saved.index===cafeTurns.length};
+        } catch (_) { cafePersistent=false; }
+        function saveCafe() {
+            try {localStorage.setItem(CAFE_KEY,JSON.stringify(cafeRecord));}
+            catch (_) {cafePersistent=false;}
+        }
+        function cafeSpeed(slow) {
+            const audio=$('cafe-cue-audio');
+            audio.defaultPlaybackRate=slow?0.75:1;audio.playbackRate=slow?0.75:1;
+            $('cafe-speed').setAttribute('aria-pressed',String(slow));
+            $('cafe-speed').textContent=slow?'Вернуть обычную скорость':'Замедлить ×0,75';
+        }
+        function openCafeMission() {
+            enterScreen('cafe-mission');
+            renderCafeMission();
+            $('cafe-mission-title').focus({preventScroll:true});
+        }
+        function renderCafeMission() {
+            stopAudio();
+            const {index}=cafeRecord,done=index===cafeTurns.length;
+            cafeRevealed=false;
+            $('cafe-step').textContent=done?'Четыре реплики выполнены':'Реплика '+(index+1)+' из '+cafeTurns.length;
+            $('cafe-bar').value=index;
+            $('cafe-turn').hidden=done;$('cafe-done').hidden=!done;
+            $('cafe-writing').value='';
+            $('cafe-model').hidden=true;$('cafe-reveal').hidden=false;
+            $('cafe-model-lines').replaceChildren();$('cafe-cue-details').open=false;
+            if(done) {
+                $('cafe-storage-status').textContent=cafePersistent?'✓ Результат сохранён на устройстве':'Сохранение на устройстве недоступно.';
+                $('cafe-after').textContent=missionRecord.completed?'К занятию на сегодня →':'К миссии «Знакомство» →';
+                return;
+            }
+            const turn=cafeTurns[index],audio=$('cafe-cue-audio');
+            $('cafe-cue-fr').textContent=turn.cue;$('cafe-cue-ru').textContent=turn.ru;$('cafe-cue-pron').textContent=turn.pron;
+            $('cafe-task').textContent=turn.task;$('cafe-tip').textContent=turn.tip;
+            $('cafe-audio-status').textContent='';audio.src=dialogueRecordings[turn.cue];cafeSpeed(false);
+        }
+        $('cafe-speed').addEventListener('click',()=>cafeSpeed($('cafe-speed').getAttribute('aria-pressed')!=='true'));
+        $('cafe-cue-audio').addEventListener('error',()=>{$('cafe-audio-status').textContent='Запись не загрузилась. Можно открыть текст и перевод.';});
+        $('cafe-cue-audio').addEventListener('playing',()=>{$('cafe-audio-status').textContent='';});
+        $('cafe-reveal').addEventListener('click',()=>{
+            if(cafeRecord.index>=cafeTurns.length||cafeRevealed) return;
+            cafeRevealed=true;stopAudio();$('cafe-reveal').hidden=true;$('cafe-model').hidden=false;
+            for(const model of cafeTurns[cafeRecord.index].models) {
+                const card=make('div',undefined,'cafe-model-line'),fr=make('p',model.fr,'cafe-french');fr.lang='fr';
+                card.append(fr,make('p',model.ru,'muted'),make('p',model.pron,'phrase-pronunciation'));
+                if(model.clip) {const audio=make('audio');audio.controls=true;audio.preload='none';audio.src=model.clip;audio.setAttribute('aria-label','Прослушать пример');card.append(audio);}
+                else card.append(make('p','Текстовый пример','muted'));
+                $('cafe-model-lines').append(card);
+            }
+            $('cafe-next').textContent=cafeRecord.index===cafeTurns.length-1?'Смог ответить — завершить →':'Смог ответить — дальше →';
+        });
+        $('cafe-try').addEventListener('click',()=>{stopAudio();cafeRevealed=false;$('cafe-model').hidden=true;$('cafe-model-lines').replaceChildren();$('cafe-reveal').hidden=false;$('cafe-writing').value='';$('cafe-task').focus();});
+        $('cafe-next').addEventListener('click',()=>{
+            if(!cafeRevealed||cafeRecord.index>=cafeTurns.length)return;
+            cafeRecord.index++;if(cafeRecord.index===cafeTurns.length)cafeRecord.completed=true;
+            saveCafe();renderCafeMission();window.scrollTo(0,0);$('cafe-step').focus({preventScroll:true});
+        });
+        $('cafe-retry').addEventListener('click',()=>{cafeRecord.index=0;saveCafe();renderCafeMission();window.scrollTo(0,0);});
+        $('cafe-after').addEventListener('click',()=>missionRecord.completed?showSection('daily'):openMission());
         const BASICS_KEY = 'francais-facile-basics-seen-v1';
         let basicsSeen = false;
         try { basicsSeen = localStorage.getItem(BASICS_KEY) === '1'; } catch (_) {}
