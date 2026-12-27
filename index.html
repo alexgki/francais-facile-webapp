@@ -512,6 +512,18 @@
         #cafe-mission .course-stage { overflow-wrap:anywhere; }
         #cafe-speed[aria-pressed="true"] { border-color:var(--wine);color:var(--wine);background:#f5e7df; }
         #cafe-model-lines .cafe-model-line + .cafe-model-line { border-top:1px solid var(--line);padding-top:10px;margin-top:10px; }
+        .skill-trainer audio { display:block;width:100%;max-width:440px;margin:10px auto; }
+        .skill-trainer .course-stage { overflow-wrap:anywhere; }
+        .skill-trainer .trainer-title { overflow-wrap:anywhere; font-size:21px; }
+        .skill-trainer .trainer-fr { font-family:var(--serif);font-size:22px;overflow-wrap:anywhere; margin:6px 0; }
+        .skill-trainer .trainer-pair { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px; }
+        .skill-trainer .trainer-card { min-width:0;background:#fbf3e8;border:1px solid var(--line);border-radius:12px;padding:12px; }
+        .skill-trainer .option { width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere; }
+        .skill-trainer .trainer-speed { min-height:44px; }
+        .skill-trainer .trainer-speed[aria-pressed="true"] { border-color:var(--wine);color:var(--wine);background:#f5e7df; }
+        .skill-trainer .trainer-feedback { padding:12px;margin:10px 0;background:#f5eee4;border:1px solid var(--line);border-radius:10px; }
+        .trainer-basics-links { margin:8px 0; }
+        .trainer-basics-links button { flex:1 1 190px;white-space:normal;overflow-wrap:anywhere;min-height:44px; }
     </style>
 </head>
 
@@ -565,6 +577,8 @@
         </div>
         <h3 class="course-group-title">Тренажёры</h3>
         <div class="course-menu">
+            <button type="button" class="course-link" data-section="grammar-trainer"><span class="course-icon" aria-hidden="true">📐</span><span><strong>Грамматический тренажёр</strong><small>6 тем · 24 упражнения с объяснениями</small></span><b aria-hidden="true">›</b></button>
+            <button type="button" class="course-link" data-section="pron-trainer"><span class="course-icon" aria-hidden="true">🔊</span><span><strong>Лаборатория произношения</strong><small>6 звуковых сравнений · 24 задания на слух</small></span><b aria-hidden="true">›</b></button>
             <button type="button" class="course-link" data-section="builder"><span class="course-icon" aria-hidden="true">🧩</span><span><strong>Конструктор фраз</strong><small>24 упражнения</small></span><b aria-hidden="true">›</b></button>
             <button type="button" class="course-link" data-section="listening"><span class="course-icon" aria-hidden="true">🎧</span><span><strong>Аудирование</strong><small>30 заданий и 8 разговоров</small></span><b aria-hidden="true">›</b></button>
             <button type="button" class="course-link" data-section="dialogues"><span class="course-icon" aria-hidden="true">💬</span><span><strong>Живые диалоги</strong><small>8 повседневных ситуаций</small></span><b aria-hidden="true">›</b></button>
@@ -573,6 +587,16 @@
         <button type="button" class="secondary" data-section="about">О приложении</button>
     </section>
 
+    <section id="grammar-trainer" class="panel skill-trainer" aria-labelledby="grammar-trainer-title" hidden>
+        <h2 id="grammar-trainer-title" tabindex="-1">📐 Грамматический тренажёр</h2>
+        <div id="grammar-trainer-body"></div>
+        <button type="button" class="secondary course-wide" data-section="library">К библиотеке</button>
+    </section>
+    <section id="pron-trainer" class="panel skill-trainer" aria-labelledby="pron-trainer-title" hidden>
+        <h2 id="pron-trainer-title" tabindex="-1">🔊 Лаборатория произношения</h2>
+        <div id="pron-trainer-body"></div>
+        <button type="button" class="secondary course-wide" data-section="library">К библиотеке</button>
+    </section>
     <section id="mission" class="panel" aria-labelledby="mission-heading" hidden>
         <p class="course-eyebrow">Этап 6 · Практика общения</p>
         <h2 id="mission-heading" tabindex="-1">Представиться и рассказать о себе</h2>
@@ -681,6 +705,10 @@
         <p class="muted">Этап 0 · Первые шаги для начинающих</p>
         <h2 id="basics-heading" tabindex="-1">Основы французского</h2>
         <p class="course-count" id="basics-course-step"></p>
+        <div class="row-actions trainer-basics-links">
+            <button type="button" class="secondary" data-section="grammar-trainer">Грамматический тренажёр</button>
+            <button type="button" class="secondary" data-section="pron-trainer">Лаборатория произношения</button>
+        </div>
         <nav class="basics-nav" aria-label="Шаги вводного модуля">
             <button type="button" class="secondary" data-basics-step="letters" aria-controls="basics-letters" aria-pressed="false">1. Алфавит</button>
             <button type="button" class="secondary" data-basics-step="reading" aria-controls="basics-reading" aria-pressed="false">2. Правила чтения</button>
@@ -1229,6 +1257,7 @@
         <progress id="overall-progress" max="7" value="0" class="progress-bar" aria-label="Пройденные уроки"></progress>
         <p id="progress-summary" class="muted"></p>
         <p id="mission-progress-summary" class="muted"></p>
+        <p id="trainer-progress-summary" class="muted"></p>
         <div id="progress-list"></div>
         <div class="progress-row"><strong>Ежедневные занятия</strong><div id="daily-progress-total" class="muted"></div><button type="button" class="secondary" data-section="daily">К занятию</button></div>
         <div class="progress-row"><strong>Аудирование</strong><div id="listening-progress-total" class="muted"></div><button type="button" class="secondary" data-section="listening">Тренировать слух</button></div>
@@ -2512,7 +2541,7 @@
         } catch (_) { storageAvailable = false; }
 
         let quiz = null;
-        const sections = ['library', 'repeat', 'basics', 'guide', 'mission', 'cafe-mission', 'mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
+        const sections = ['library', 'grammar-trainer', 'pron-trainer', 'repeat', 'basics', 'guide', 'mission', 'cafe-mission', 'mistakes', 'daily', 'lessons', 'builder', 'listening', 'dictionary', 'tests', 'progress', 'about', 'review', 'dialogues'];
         const lessonMeta = [{"icon":"👋","desc":"Приветствия и вежливые выражения","count":17},{"icon":"👤","desc":"Je, tu, il, elle, nous, vous","count":19},{"icon":"🇫🇷","desc":"Быть: je suis, tu es, il est","count":18},{"icon":"📖","desc":"Иметь: j’ai, tu as, il a","count":20},{"icon":"🚫","desc":"Ne… pas","count":11},{"icon":"📝","desc":"Le, la, l’, les; un, une, des","count":24},{"icon":"🕒","desc":"Цена в кафе и отправление поезда","count":22},{"icon":"✍️","desc":"Говорить, любить, жить и другие действия","count":26}];
         let currentScreen = { section: null, detail: null };
         let historyDepth = 0, restoringScreen = false, historyEnabled = false;
@@ -2555,6 +2584,7 @@
             if (name && !sections.includes(name)) return;
             if (name === 'lessons') return showLessonList();
             if (name === 'guide') return showGuideMap();
+            if (name === 'grammar-trainer' || name === 'pron-trainer') return showTrainer(name);
             if (name === 'mission') return openMission();
             if (name === 'cafe-mission') return openCafeMission();
             if (name === 'basics') return openBasics();
@@ -2565,7 +2595,7 @@
             if (name === 'tests') return showQuizList();
             if (name === 'dialogues') return showDialogueList();
             enterScreen(name);
-            if (name === 'progress') { $('mission-progress-summary').textContent = 'Практика общения: ' + practiceCount() + ' из 2 миссий выполнено по самооценке'; renderProgress(); renderBuilderProgress(); renderListeningProgress(); renderDailyStats(); renderMistakeCounts(); }
+            if (name === 'progress') { $('mission-progress-summary').textContent = 'Практика общения: ' + practiceCount() + ' из 2 миссий выполнено по самооценке'; renderProgress(); renderBuilderProgress(); renderListeningProgress(); renderDailyStats(); renderMistakeCounts(); renderTrainerSummary(); }
             if (name === 'repeat') { updateReviewCount(); renderMistakeCounts(); }
             if (name === 'review') renderReview();
             if (!name) { renderGuideHome(); updateReviewCount(); renderDailyStats(); renderMistakeCounts(); }
@@ -2618,6 +2648,7 @@
                 historyDepth = Number.isInteger(state?.ffDepth) ? state.ffDepth : 0;
                 if (route?.section === 'lessons' && Number.isInteger(route.detail) && lessons[route.detail]) openLesson(route.detail);
                 else if (route?.section === 'guide' && Number.isInteger(route.detail) && lessons[route.detail]) openGuide(route.detail);
+                else if (['grammar-trainer','pron-trainer'].includes(route?.section) && typeof route.detail === 'string') openTrainerTopic(route.section,route.detail);
                 else if (route?.section === 'tests' && isGuideQuiz(route.detail)) {
                     const id = Number(route.detail.slice(6));
                     if (quiz?.guided && quiz.id === id && !$('quiz-result').hidden) enterScreen('tests',route.detail);
@@ -6361,6 +6392,545 @@
         });
         $('cafe-retry').addEventListener('click',()=>{cafeRecord.index=0;saveCafe();renderCafeMission();window.scrollTo(0,0);});
         $('cafe-after').addEventListener('click',()=>missionRecord.completed?showSection('daily'):openMission());
+        const grammarTrainerTopics = [
+  {
+    "id": "etre",
+    "name": "Местоимения и être",
+    "rule": "В простом утверждении сначала подлежащее, затем глагол. Être — быть: je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont.",
+    "qs": [
+      [
+        "Je ___ à Paris.",
+        "suis",
+        [
+          "es",
+          "est"
+        ],
+        "Je suis à Paris.",
+        "Я в Париже.",
+        "жё сюи за пари",
+        "С je используется suis."
+      ],
+      [
+        "Tu ___ prêt.",
+        "es",
+        [
+          "suis",
+          "êtes"
+        ],
+        "Tu es prêt.",
+        "Ты готов (м. р.).",
+        "тю э прэ",
+        "С tu — es."
+      ],
+      [
+        "Nous ___ ensemble.",
+        "sommes",
+        [
+          "sont",
+          "êtes"
+        ],
+        "Nous sommes ensemble.",
+        "Мы вместе.",
+        "ну сом ансанбль",
+        "С nous — sommes."
+      ],
+      [
+        "Elles ___ ici.",
+        "sont",
+        [
+          "est",
+          "sommes"
+        ],
+        "Elles sont ici.",
+        "Они здесь (жен. группа).",
+        "эль сон тиси",
+        "С ils/elles — sont. Перед гласной возможна связь: sont ici."
+      ]
+    ]
+  },
+  {
+    "id": "avoir",
+    "name": "Глагол avoir",
+    "rule": "Avoir — иметь: j’ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont. Возраст, голод и жажду во французском тоже выражают через avoir.",
+    "qs": [
+      [
+        "J’___ un livre.",
+        "ai",
+        [
+          "as",
+          "a"
+        ],
+        "J’ai un livre.",
+        "У меня есть книга.",
+        "жэ эн ливр",
+        "Je перед гласной сокращается до j’, а форма avoir — ai."
+      ],
+      [
+        "Tu ___ vingt ans.",
+        "as",
+        [
+          "es",
+          "a"
+        ],
+        "Tu as vingt ans.",
+        "Тебе двадцать лет.",
+        "тю а вэн тан",
+        "Возраст: avoir + число + ans. С tu — as."
+      ],
+      [
+        "Vous ___ faim ?",
+        "avez",
+        [
+          "avons",
+          "êtes"
+        ],
+        "Vous avez faim ?",
+        "Вы голодны?",
+        "ву заве фэн",
+        "С vous — avez; avoir faim означает «быть голодным»."
+      ],
+      [
+        "Ils ___ une voiture.",
+        "ont",
+        [
+          "sont",
+          "avons"
+        ],
+        "Ils ont une voiture.",
+        "У них есть машина.",
+        "иль зон тюн вуатюр",
+        "С ils — ont, с liaison между ils и ont."
+      ]
+    ]
+  },
+  {
+    "id": "articles",
+    "name": "Артикли, род и число",
+    "rule": "Неопределённые артикли: un (м.), une (ж.), des (мн.). Определённые: le, la, l’ перед гласной или немым h, les (мн.). Род лучше запоминать вместе с существительным.",
+    "qs": [
+      [
+        "Как сказать «одна книга»?",
+        "un livre",
+        [
+          "une livre",
+          "des livre"
+        ],
+        "Un livre.",
+        "Одна книга.",
+        "эн ливр",
+        "Livre в значении «книга» мужского рода: un."
+      ],
+      [
+        "Как сказать «стол» с неопределённым артиклем?",
+        "une table",
+        [
+          "un table",
+          "des table"
+        ],
+        "Une table.",
+        "Один стол.",
+        "юн табль",
+        "Table женского рода: une."
+      ],
+      [
+        "Выберите определённый артикль: ___ école.",
+        "l’",
+        [
+          "le",
+          "la"
+        ],
+        "L’école.",
+        "Школа (известная).",
+        "леколь",
+        "Перед гласной le/la превращается в l’."
+      ],
+      [
+        "Как сказать «книги» (неопределённо)?",
+        "des livres",
+        [
+          "un livres",
+          "une livres"
+        ],
+        "Des livres.",
+        "Книги.",
+        "де ливр",
+        "Неопределённое множественное — des; пишем окончание -s, обычно оно не звучит."
+      ]
+    ]
+  },
+  {
+    "id": "er",
+    "name": "Глаголы на -er",
+    "rule": "У обычных глаголов на -er в настоящем времени уберите -er и добавьте: -e, -es, -e, -ons, -ez, -ent. Последние -s и -ent обычно не произносятся. Aller — исключение.",
+    "qs": [
+      [
+        "Je ___ français. (parler)",
+        "parle",
+        [
+          "parles",
+          "parler"
+        ],
+        "Je parle français.",
+        "Я говорю по-французски.",
+        "жё парль франсэ",
+        "С je — окончание -e."
+      ],
+      [
+        "Tu ___ ici. (habiter)",
+        "habites",
+        [
+          "habite",
+          "habitons"
+        ],
+        "Tu habites ici.",
+        "Ты живёшь здесь.",
+        "тю абит иси",
+        "С tu — -es; s в окончании здесь не произносится."
+      ],
+      [
+        "Nous ___ ici. (travailler)",
+        "travaillons",
+        [
+          "travaillez",
+          "travaillent"
+        ],
+        "Nous travaillons ici.",
+        "Мы работаем здесь.",
+        "ну травайон иси",
+        "С nous — -ons."
+      ],
+      [
+        "Elles ___ la radio. (écouter)",
+        "écoutent",
+        [
+          "écoute",
+          "écoutez"
+        ],
+        "Elles écoutent la radio.",
+        "Они слушают радио (жен. группа).",
+        "эль зэкут ла радио",
+        "С elles — -ent; liaison между elles и écoutent."
+      ]
+    ]
+  },
+  {
+    "id": "negation",
+    "name": "Отрицание",
+    "rule": "В обычном письменном отрицании ne стоит перед глаголом, pas — после. Перед гласной ne превращается в n’. После отрицания un/une/des часто заменяются на de/d’ (кроме некоторых случаев, например с être).",
+    "qs": [
+      [
+        "Я не говорю: Je ___ parle ___.",
+        "ne / pas",
+        [
+          "pas / ne",
+          "ne / non"
+        ],
+        "Je ne parle pas.",
+        "Я не говорю.",
+        "жё нё парль па",
+        "Ne и pas окружают глагол."
+      ],
+      [
+        "Он не здесь.",
+        "Il n’est pas là.",
+        [
+          "Il ne est pas là.",
+          "Il est ne pas là."
+        ],
+        "Il n’est pas là.",
+        "Он не здесь.",
+        "иль нэ па ла",
+        "Перед est пишем n’."
+      ],
+      [
+        "У меня нет машины.",
+        "Je n’ai pas de voiture.",
+        [
+          "Je ne ai pas une voiture.",
+          "Je n’ai de pas voiture."
+        ],
+        "Je n’ai pas de voiture.",
+        "У меня нет машины.",
+        "жё нэ па дё вуатюр",
+        "После pas при обычном отрицании avoir + une → de."
+      ],
+      [
+        "Мы не работаем.",
+        "Nous ne travaillons pas.",
+        [
+          "Nous pas travaillons.",
+          "Nous travaillons ne pas."
+        ],
+        "Nous ne travaillons pas.",
+        "Мы не работаем.",
+        "ну нё травайон па",
+        "Ne перед travaillons, pas после."
+      ]
+    ]
+  },
+  {
+    "id": "questions",
+    "name": "Порядок слов и вопросы",
+    "rule": "Утверждение: подлежащее → глагол → дополнение. Простой вопрос можно задать интонацией или с est-ce que. Où — где, combien — сколько, comment — как.",
+    "qs": [
+      [
+        "Соберите утверждение: «Я говорю по-французски».",
+        "Je parle français.",
+        [
+          "Je français parle.",
+          "Parle français je."
+        ],
+        "Je parle français.",
+        "Я говорю по-французски.",
+        "жё парль франсэ",
+        "Подлежащее je, затем глагол parle и дополнение."
+      ],
+      [
+        "Как спросить «Вы говорите по-французски?» с помощью est-ce que?",
+        "Est-ce que vous parlez français ?",
+        [
+          "Vous est-ce que parlez français ?",
+          "Est-ce que parlez vous français ?"
+        ],
+        "Est-ce que vous parlez français ?",
+        "Вы говорите по-французски?",
+        "эс кё ву парле франсэ",
+        "После est-ce que следует обычный порядок слов: vous parlez."
+      ],
+      [
+        "Как спросить «Где вокзал?»",
+        "Où est la gare ?",
+        [
+          "Ou est la gare ?",
+          "Combien est la gare ?"
+        ],
+        "Où est la gare ?",
+        "Где вокзал?",
+        "у э ла гар",
+        "Où с акцентом означает «где»; ou без акцента — «или»."
+      ],
+      [
+        "Как спросить цену?",
+        "Combien ça coûte ?",
+        [
+          "Comment ça coûte ?",
+          "Où ça coûte ?"
+        ],
+        "Combien ça coûte ?",
+        "Сколько это стоит?",
+        "комбьен са кут",
+        "Combien — сколько."
+      ]
+    ]
+  }
+];
+        const pronTrainerTopics = [
+  {
+    "id": "u-ou",
+    "name": "U и OU",
+    "rule": "В tu округлите губы как при «у», но держите язык ближе к положению «и». В tout язык отодвинут назад, как при «у». Слушайте разницу; русское «ю» только приблизительная подсказка.",
+    "words": [
+      "Tu",
+      "Tout"
+    ]
+  },
+  {
+    "id": "eu-ou",
+    "name": "EU и OU",
+    "rule": "В deux сохраняйте округлённые губы, но язык находится спереди. В douze — сзади, как при «у», и на конце слышно z. Сравните именно гласные, а затем слова целиком.",
+    "words": [
+      "Deux",
+      "Douze"
+    ]
+  },
+  {
+    "id": "eu-open",
+    "name": "Два звучания EU",
+    "rule": "В feu гласный более закрытый, во fleur — более открытый (перед r). Губы округлены в обоих случаях; открывайте рот немного шире во втором примере.",
+    "words": [
+      "Le feu",
+      "Une fleur"
+    ]
+  },
+  {
+    "id": "on-o",
+    "name": "Носовой ON и обычный O",
+    "rule": "В on звук носовой: воздух проходит и через нос, отдельное «н» не произносится. В eau обычный округлённый «о». Сравнивайте выделенные звуки, несмотря на разные слова.",
+    "words": [
+      "On",
+      "De l’eau"
+    ]
+  },
+  {
+    "id": "in-a",
+    "name": "Носовой IN и обычный A",
+    "rule": "В chien после ch слышится переход к носовому гласному, близкому к «э» без отдельного «н». В chat — обычный открытый «а», без носового звучания.",
+    "words": [
+      "Un chien",
+      "Un chat"
+    ]
+  },
+  {
+    "id": "liaison",
+    "name": "С или З: связывание",
+    "rule": "В ils sont начальный s слова sont звучит как «с». В ils ont конечный s местоимения связывается с ont и звучит как «з». Не произносите отдельное s перед этим «з».",
+    "words": [
+      "Ils sont",
+      "Ils ont"
+    ]
+  }
+];
+        const TRAINER_KEY = 'francais-facile-skills-trainers-v1';
+        const trainerKinds = {
+            'grammar-trainer':{topics:grammarTrainerTopics,desc:'Правило → четыре упражнения → разбор ошибок. Выберите тему, которую хотите закрепить.',short:'Грамматика'},
+            'pron-trainer':{topics:pronTrainerTopics,desc:'Сравните звучание, повторите слова вслух и выполните четыре задания на слух. Это тренировка восприятия, а не автоматическая оценка вашей речи.',short:'Произношение'}
+        };
+        let trainerBook={'grammar-trainer':{},'pron-trainer':{}},trainerPersistent=true;
+        const trainerSessions={};
+        try {
+            const saved=JSON.parse(localStorage.getItem(TRAINER_KEY)||'null');
+            if(saved&&typeof saved==='object')
+                for(const kind of Object.keys(trainerKinds))
+                    for(const topic of trainerKinds[kind].topics) {
+                        const value=saved[kind]?.[topic.id];
+                        if(Number.isInteger(value)&&value>=0&&value<=4) trainerBook[kind][topic.id]=value;
+                    }
+        } catch (_) {trainerPersistent=false;}
+        function saveTrainer() {
+            try {localStorage.setItem(TRAINER_KEY,JSON.stringify(trainerBook));}
+            catch (_) {trainerPersistent=false;}
+        }
+        function trainerCount(kind) { return Object.values(trainerBook[kind]).filter(n=>n>=3).length; }
+        function renderTrainerSummary() {
+            $('trainer-progress-summary').textContent='Тренажёры: грамматика '+trainerCount('grammar-trainer')+'/6 · произношение '+trainerCount('pron-trainer')+'/6 тем (от 3/4)';
+        }
+        function trainerTopic(kind,id) { return trainerKinds[kind]?.topics.find(t=>t.id===id); }
+        function trainerWord(fr) {
+            const word=thematicDictionary.find(w=>w.fr===fr&&w.clip);
+            if(!word) throw new Error('Missing matching recording: '+fr);
+            return word;
+        }
+        function showTrainer(kind) {
+            const config=trainerKinds[kind];
+            if(!config)return;
+            enterScreen(kind);
+            const body=$(kind+'-body');body.replaceChildren(make('p',config.desc,'muted'),make('p','Темы с результатом от 3/4: '+trainerCount(kind)+' из '+config.topics.length,'course-count'));
+            const list=make('div',undefined,'course-menu');
+            for(const topic of config.topics) {
+                const best=trainerBook[kind][topic.id];
+                list.append(storyCard(kind==='grammar-trainer'?'✓':'🔉',topic.name,kind==='grammar-trainer'?'Правило и 4 задания':topic.words.join(' / '),
+                    best===undefined?'Не начато':(best>=3?'✓ ':'')+'Лучший результат: '+best+'/4',()=>openTrainerTopic(kind,topic.id)));
+            }
+            body.append(list);
+            $(kind+'-title').focus({preventScroll:true});
+        }
+        function trainerAudio(src,label,slowButton=true) {
+            const wrap=make('div'),audio=make('audio');audio.controls=true;audio.preload='none';audio.src=src;audio.setAttribute('aria-label',label);
+            const status=make('p','','muted');status.setAttribute('role','status');
+            audio.addEventListener('error',()=>status.textContent='Не удалось загрузить запись. Проверьте соединение и попробуйте снова.');
+            audio.addEventListener('playing',()=>status.textContent='');
+            wrap.append(audio);
+            if(slowButton) {
+                const speed=button('Медленно ×0,75','secondary course-wide trainer-speed',()=>{
+                    const slow=audio.playbackRate===1;audio.defaultPlaybackRate=slow?0.75:1;audio.playbackRate=slow?0.75:1;
+                    speed.setAttribute('aria-pressed',String(slow));speed.textContent=slow?'Обычная скорость':'Медленно ×0,75';
+                });speed.setAttribute('aria-pressed','false');wrap.append(speed);
+            }
+            wrap.append(status);return wrap;
+        }
+        function trainerPhrase(fr,ru,pron,clip) {
+            const card=make('div'),p=make('p',fr,'trainer-fr');p.lang='fr';
+            card.append(p,make('p',ru,'muted'),make('p','['+pron+']','phrase-pronunciation'));
+            if(clip)card.append(trainerAudio(clip,'Прослушать пример: '+fr));
+            else card.append(make('p','Текстовый пример','muted'));
+            return card;
+        }
+        function openTrainerTopic(kind,id) {
+            const topic=trainerTopic(kind,id);if(!topic)return showTrainer(kind);
+            enterScreen(kind,id);
+            const body=$(kind+'-body'),card=make('div',undefined,'course-stage');
+            body.replaceChildren(make('p',trainerKinds[kind].short+' · '+topic.name,'course-eyebrow'));
+            const title=make('h3',topic.name,'trainer-title');title.tabIndex=-1;
+            card.append(title,make('p',topic.rule));
+            if(kind==='pron-trainer') {
+                const pair=make('div',undefined,'trainer-pair');
+                for(const fr of topic.words) {
+                    const w=trainerWord(fr),example=trainerPhrase(w.fr,w.ru,w.pron,w.clip);
+                    example.className='trainer-card';pair.append(example);
+                }
+                card.append(pair,make('p','Послушайте оба варианта, повторите их вслух и только затем переходите к заданиям. Кириллические подсказки приблизительны; ориентируйтесь на запись.','muted'));
+            } else {
+                const [,, ,fr,ru,pron]=topic.qs[0],w=thematicDictionary.find(e=>e.fr===fr&&e.clip);
+                card.append(make('h4','Пример'),trainerPhrase(fr,ru,pron,w?.clip));
+            }
+            card.append(button(kind==='pron-trainer'?'Проверить слух →':'Начать упражнения →','primary course-wide',()=>beginTrainer(kind,id)));
+            body.append(card,button('Все темы','secondary course-wide',()=>showTrainer(kind)));
+            title.focus({preventScroll:true});
+        }
+        function beginTrainer(kind,id,review=null,original=null) {
+            const topic=trainerTopic(kind,id);if(!topic)return;
+            const queue=review?review.slice():kind==='grammar-trainer'?[0,1,2,3]:shuffle([0,0,1,1]);
+            trainerSessions[kind]={id,queue,index:0,correct:0,missed:[],review:review!==null,original,graded:false};
+            renderTrainerQuestion(kind);
+        }
+        function renderTrainerQuestion(kind) {
+            stopAudio();
+            const attempt=trainerSessions[kind],topic=trainerTopic(kind,attempt.id),body=$(kind+'-body');
+            const total=attempt.queue.length,step=attempt.index;
+            attempt.graded=false;
+            const top=make('p',(attempt.review?'Разбор ошибок · ':'')+topic.name+' · '+(step+1)+'/'+total,'course-eyebrow');
+            const bar=make('progress',undefined,'progress-bar');bar.max=total;bar.value=step;bar.setAttribute('aria-label','Прогресс упражнения');
+            const card=make('div',undefined,'course-stage');body.replaceChildren(top,bar,card);
+            const idx=attempt.queue[step],isPron=kind==='pron-trainer';
+            let answer,wrong,prompt,explanation;
+            if(isPron) {
+                const w=trainerWord(topic.words[idx]);answer=w.fr;wrong=topic.words.filter(x=>x!==answer);
+                prompt='Что прозвучало в записи?';
+                card.append( trainerAudio(w.clip,'Запись задания') );
+                explanation=()=>{const f=trainerPhrase(w.fr,w.ru,w.pron,null);f.lastElementChild.remove();f.append(make('p','Повторите услышанное. '+topic.rule,'muted'));return f;};
+            } else {
+                const [q,a,b,fr,ru,pron,tip]=topic.qs[idx];prompt=q;answer=a;wrong=b;
+                explanation=()=>{const w=thematicDictionary.find(e=>e.fr===fr&&e.clip),f=trainerPhrase(fr,ru,pron,w?.clip);f.append(make('p',tip));return f;};
+            }
+            const title=make('h3',prompt,'trainer-title');title.tabIndex=-1;card.append(title);
+            const options=make('div'),feedback=make('div',undefined,'trainer-feedback');feedback.hidden=true;feedback.setAttribute('role','status');
+            const next=button(step+1===total?'Результат →':'Следующее задание →','primary course-wide',()=>{
+                if(!attempt.graded)return;
+                attempt.index++;
+                if(attempt.index===total)finishTrainer(kind);else renderTrainerQuestion(kind);
+                window.scrollTo(0,0);
+            });next.hidden=true;
+            shuffle([answer,...wrong]).forEach(choice=>{
+                const option=button(choice,'option',()=>{
+                    if(attempt.graded)return;attempt.graded=true;
+                    const correct=choice===answer;if(correct)attempt.correct++;else attempt.missed.push(idx);
+                    for(const b of options.querySelectorAll('button')){b.disabled=true;if(b.textContent===answer)b.classList.add('correct');}
+                    if(!correct)option.classList.add('wrong');
+                    feedback.hidden=false;feedback.append(make('strong',correct?'✓ Верно!':'Правильный ответ: '+answer),explanation());
+                    bar.value=step+1;next.hidden=false;
+                });option.lang='fr';options.append(option);
+            });
+            card.append(options,feedback,next);
+            body.append(button('К правилу и примерам','secondary course-wide',()=>openTrainerTopic(kind,attempt.id)));
+            title.focus({preventScroll:true});
+        }
+        function finishTrainer(kind) {
+            stopAudio();
+            const attempt=trainerSessions[kind],topic=trainerTopic(kind,attempt.id),total=attempt.queue.length;
+            if(!attempt.review) {
+                trainerBook[kind][topic.id]=Math.max(trainerBook[kind][topic.id]??0,attempt.correct);
+                saveTrainer();
+            }
+            const body=$(kind+'-body'),card=make('div',undefined,'course-stage');
+            const title=make('h3',attempt.review?'Разбор завершён':'Результат: '+attempt.correct+' из '+total,'trainer-title');title.tabIndex=-1;
+            card.append(title,make('p',attempt.review?'Исправлено: '+attempt.correct+' из '+total+'. Исходная оценка: '+attempt.original+'/4.':
+                attempt.correct===total?'Отлично! Все ответы верны.':'Повторите ошибки и закрепите правило; лучший результат сохраняется отдельно от уроков.','muted'));
+            if(!trainerPersistent)card.append(make('p','Сохранение на устройстве недоступно.','muted'));
+            if(attempt.missed.length)card.append(button('Разобрать ошибки ('+attempt.missed.length+') →','primary course-wide',()=>beginTrainer(kind,topic.id,attempt.missed,attempt.review?attempt.original:attempt.correct)));
+            card.append(button('Повторить всю тему','secondary course-wide',()=>beginTrainer(kind,topic.id)),
+                button('Все темы','secondary course-wide',()=>showTrainer(kind)));
+            body.replaceChildren(card);title.focus({preventScroll:true});
+        }
         const BASICS_KEY = 'francais-facile-basics-seen-v1';
         let basicsSeen = false;
         try { basicsSeen = localStorage.getItem(BASICS_KEY) === '1'; } catch (_) {}
