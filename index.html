@@ -555,7 +555,7 @@
     <h2 class="home-title" id="home-title">Ваши занятия</h2>
     <nav class="course-menu" id="home-menu" aria-label="Главное меню">
         <button type="button" class="course-link" id="guide-map" data-section="guide"><span class="course-icon" aria-hidden="true">🗺️</span><span><strong>Карта курса</strong><small>Путь по шагам и цели каждого этапа</small></span><b aria-hidden="true">›</b></button>
-        <button type="button" class="course-link" data-section="daily"><span class="course-icon" aria-hidden="true">📅</span><span><strong>Занятие на сегодня</strong><small id="daily-home">Три коротких задания</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="course-link" data-section="daily"><span class="course-icon" aria-hidden="true">📅</span><span><strong>Занятие на сегодня</strong><small id="daily-home">Французский за 10 минут</small></span><b aria-hidden="true">›</b></button>
         <button type="button" class="course-link" data-section="repeat"><span class="course-icon" aria-hidden="true">↻</span><span><strong>Повторить изученное</strong><small id="repeat-home">Карточки и работа над ошибками</small></span><b aria-hidden="true">›</b></button>
         <button type="button" class="course-link" data-section="library"><span class="course-icon" aria-hidden="true">📚</span><span><strong>Библиотека</strong><small>Уроки, словарь, диалоги и тренажёры</small></span><b aria-hidden="true">›</b></button>
         <button type="button" class="course-link" data-section="progress"><span class="course-icon" aria-hidden="true">📊</span><span><strong>Мой прогресс</strong><small>Результаты и серия занятий</small></span><b aria-hidden="true">›</b></button>
@@ -974,7 +974,18 @@
     <section id="daily" class="panel" aria-labelledby="daily-title" hidden>
         <h2 id="daily-title" tabindex="-1">🗓 Ежедневное занятие</h2>
         <p id="daily-date" class="muted"></p>
-        <p class="muted">48 тем · слова и фразы, конструктор, аудирование</p>
+        <div id="express-daily" class="course-stage" aria-labelledby="express-heading">
+            <p class="course-eyebrow">Mon rendez-vous quotidien</p>
+            <h3 id="express-heading">Французский за 10 минут</h3>
+            <p class="muted">Ваш план на сегодня. Темы подбираются по результатам; время ориентировочное, спешить не нужно.</p>
+            <p id="express-summary" role="status"></p>
+            <progress id="express-bar" class="progress-bar" max="4" value="0" aria-label="Прогресс десятиминутного занятия"></progress>
+            <button type="button" class="primary course-wide" id="express-next">Начать занятие →</button>
+            <div id="express-steps" class="dialogue-list"></div>
+            <p id="express-note" class="muted"></p>
+        </div>
+        <h3 class="course-group-title">Слова и фразы на сегодня</h3>
+        <p class="muted">48 тем · три обычных задания сохраняют вашу прежнюю серию дней.</p>
         <div class="builder-prompt">
             <h3 id="daily-theme"></h3>
             <p id="daily-summary" role="status"></p>
@@ -1161,6 +1172,7 @@
                 <div class="row-actions">
                     <button type="button" id="dialogue-retry" class="primary">Повторить диалог</button>
                     <button type="button" id="dialogue-result-back" class="secondary">Другие диалоги</button>
+                    <button type="button" id="dialogue-express-back" class="primary course-wide" hidden>К занятию на сегодня →</button>
                 </div>
             </div>
         </div>
@@ -1259,7 +1271,7 @@
         <p id="mission-progress-summary" class="muted"></p>
         <p id="trainer-progress-summary" class="muted"></p>
         <div id="progress-list"></div>
-        <div class="progress-row"><strong>Ежедневные занятия</strong><div id="daily-progress-total" class="muted"></div><button type="button" class="secondary" data-section="daily">К занятию</button></div>
+        <div class="progress-row"><strong>Ежедневные занятия</strong><div id="daily-progress-total" class="muted"></div><div id="express-progress-total" class="muted"></div><button type="button" class="secondary" data-section="daily">К занятию</button></div>
         <div class="progress-row"><strong>Аудирование</strong><div id="listening-progress-total" class="muted"></div><button type="button" class="secondary" data-section="listening">Тренировать слух</button></div>
         <div class="progress-row"><strong>Конструктор фраз</strong><div id="builder-progress-total" class="muted"></div><button type="button" class="secondary" data-section="builder">Собирать фразы</button></div>
         <div class="progress-row"><strong>Работа над ошибками</strong><div id="mistakes-progress" class="muted"></div><button type="button" class="secondary" data-section="mistakes">Повторить ошибки</button></div>
@@ -4098,7 +4110,7 @@
             if (!scene) return;
             enterScreen('dialogues', id);
             $('dialogue-title').hidden = true;
-            dialogueState = { scene, index: 0, firstTry: 0, wrong: false, answered: false };
+            dialogueState = { scene, index: 0, firstTry: 0, wrong: false, answered: false, startedDay:dailyDay() };
             dialogueTranslations = false;
             dialoguePronunciationVisible = true;
             $('dialogue-selection').hidden = true;
@@ -4108,6 +4120,7 @@
             $('dialogue-chat').replaceChildren();
             $('dialogue-response').hidden = false;
             $('dialogue-result').hidden = true;
+            $('dialogue-express-back').hidden = true;
             $('dialogue-progress').max = scene.turns.length;
             $('dialogue-progress').value = 0;
             updateDialogueTranslations();
@@ -4275,6 +4288,7 @@
             dialogueFinished.add(scene.id);
             try { localStorage.setItem(DIALOGUE_KEY, JSON.stringify([...dialogueFinished])); }
             catch (_) { dialogueStorage = false; }
+            $('dialogue-express-back').hidden = !completeExpressStep(dialogueState.startedDay,'dialogue',scene.id);
             $('dialogue-step').textContent = 'Диалог завершён';
             $('dialogue-response').hidden = true;
             $('dialogue-result').hidden = false;
@@ -4299,6 +4313,7 @@
             dialogueTranslations = !dialogueTranslations; updateDialogueTranslations();
         });
         $('dialogue-result-back').addEventListener('click', navigateBack);
+        $('dialogue-express-back').addEventListener('click', showDaily);
         $('dialogue-retry').addEventListener('click', () => {
             if (dialogueState) startDialogue(dialogueState.scene.id);
         });
@@ -5686,12 +5701,18 @@
             const day = dailyDay();
             const count = dailyCount(day);
             const {completed, streak} = dailyStats(day);
-            $('daily-home').textContent = count === 3 ? '✓ На сегодня готово' : 'Сегодня: ' + count + ' из 3 заданий';
+            readExpress();
+            const plan=expressRecords[day];
+            const done=plan?expressCount(day,plan):0;
+            $('daily-home').textContent = done===4?'✓ 10 минут · всё готово':plan?'10 минут · '+done+' из 4 шагов':'Французский за 10 минут · 4 шага';
+            const expressDone=Object.entries(expressRecords).filter(([date,record])=>Number(date)<=day&&expressCount(Number(date),record)===4).length;
+            $('express-progress-total').textContent='10-минутных занятий завершено: '+expressDone;
             $('daily-progress-total').textContent = 'Занятий завершено: ' + completed + ' · Серия: ' + streak;
         }
         function showDaily() {
             enterScreen('daily');
             dailyVisible = dailyDay();
+            ensureExpress(dailyVisible);
             $('daily-date').textContent = new Date().toLocaleDateString('ru-RU', {weekday:'long', day:'numeric', month:'long'});
             $('daily-theme').textContent = dailyPlan(dailyVisible)[0];
             $('daily-vocab').hidden = true;
@@ -5701,10 +5722,11 @@
         function renderDaily() {
             renderDailyStats();
             const day = dailyVisible;
+            renderExpress(day);
             readDailyVocab();
             const count = dailyCount(day);
             const {streak} = dailyStats(day);
-            $('daily-summary').textContent = count === 3 ? '✓ Занятие завершено! Завтра вас ждёт новый набор.' : 'Выполнено ' + count + ' из 3 заданий';
+            $('daily-summary').textContent = count === 3 ? '✓ Три задания выполнены! Завтра вас ждёт новый набор.' : 'Выполнено ' + count + ' из 3 заданий';
             $('daily-bar').value = count;
             $('daily-streak').textContent = 'Серия дней подряд: ' + streak + (dailyPersistent ? '' : ' · Сохранение на устройстве недоступно.');
             const steps = $('daily-steps');
@@ -5798,6 +5820,7 @@
                 dailyVocabState = null;
                 $('daily-vocab').hidden = true;
                 $('daily-title').focus({preventScroll:true});
+                window.scrollTo(0,0);
                 return;
             }
             renderDailyWord();
@@ -6865,12 +6888,13 @@
             }
             card.append(button(kind==='pron-trainer'?'Проверить слух →':'Начать упражнения →','primary course-wide',()=>beginTrainer(kind,id)));
             body.append(card,button('Все темы','secondary course-wide',()=>showTrainer(kind)));
+            if(expressMatches(dailyDay(),kind,id))body.append(button('К занятию на сегодня','secondary course-wide',showDaily));
             title.focus({preventScroll:true});
         }
         function beginTrainer(kind,id,review=null,original=null) {
             const topic=trainerTopic(kind,id);if(!topic)return;
             const queue=review?review.slice():kind==='grammar-trainer'?[0,1,2,3]:Array.from({length:4},()=>Math.floor(Math.random()*topic.words.length));
-            trainerSessions[kind]={id,queue,index:0,correct:0,missed:[],review:review!==null,original,graded:false};
+            trainerSessions[kind]={id,queue,index:0,correct:0,missed:[],review:review!==null,original,graded:false,startedDay:dailyDay()};
             renderTrainerQuestion(kind);
         }
         // Listening checks use a separate player without a seek slider.
@@ -6983,16 +7007,109 @@
             if(!attempt.review) {
                 trainerBook[kind][topic.id]=Math.max(trainerBook[kind][topic.id]??0,attempt.correct);
                 saveTrainer();
+                completeExpressStep(attempt.startedDay,kind,topic.id);
             }
             const body=$(kind+'-body'),card=make('div',undefined,'course-stage');
             const title=make('h3',attempt.review?'Разбор завершён':'Результат: '+attempt.correct+' из '+total,'trainer-title');title.tabIndex=-1;
             card.append(title,make('p',attempt.review?'Исправлено: '+attempt.correct+' из '+total+'. Исходная оценка: '+attempt.original+'/4.':
                 attempt.correct===total?'Отлично! Все ответы верны.':'Повторите ошибки и закрепите правило; лучший результат сохраняется отдельно от уроков.','muted'));
             if(!trainerPersistent)card.append(make('p','Сохранение на устройстве недоступно.','muted'));
+            if(expressMatches(attempt.startedDay,kind,topic.id))card.append(button('К занятию на сегодня →','primary course-wide',showDaily));
             if(attempt.missed.length)card.append(button('Разобрать ошибки ('+attempt.missed.length+') →','primary course-wide',()=>beginTrainer(kind,topic.id,attempt.missed,attempt.review?attempt.original:attempt.correct)));
             card.append(button('Повторить всю тему','secondary course-wide',()=>beginTrainer(kind,topic.id)),
                 button('Все темы','secondary course-wide',()=>showTrainer(kind)));
             body.replaceChildren(card);title.focus({preventScroll:true});
+        }
+        // One optional 10-minute plan per local calendar day. The existing daily mask remains the source
+        // of truth for vocabulary, builder, listening and the original streak.
+        const EXPRESS_KEY='francais-facile-express-v1';
+        const expressFlags={'pron-trainer':1,'grammar-trainer':2,dialogue:4};
+        const expressFields={'pron-trainer':'pron','grammar-trainer':'grammar',dialogue:'scene'};
+        const expressScenes=['meeting','cafe','metro','shop','bakery','hotel','train','pharmacy'];
+        let expressRecords={},expressPersistent=true;
+        function readExpress() {
+            if(!expressPersistent)return;
+            try {
+                const saved=JSON.parse(localStorage.getItem(EXPRESS_KEY)||'{}');
+                for(const [date,record] of Object.entries(saved||{})) {
+                    if(!/^-?\d+$/.test(date)||!record||!Number.isInteger(record.mask)||record.mask<0||record.mask>7||
+                        !trainerTopic('pron-trainer',record.pron)||!trainerTopic('grammar-trainer',record.grammar)||
+                        !dialogueScenarios.some(scene=>scene.id===record.scene))continue;
+                    const cached=expressRecords[date];
+                    if(cached&&cached.pron===record.pron&&cached.grammar===record.grammar&&cached.scene===record.scene)
+                        expressRecords[date]={...record,mask:record.mask|cached.mask};
+                    else expressRecords[date]={pron:record.pron,grammar:record.grammar,scene:record.scene,mask:record.mask};
+                }
+            } catch (_) {expressPersistent=false;}
+        }
+        function saveExpress() {
+            try {localStorage.setItem(EXPRESS_KEY,JSON.stringify(expressRecords));}
+            catch (_) {expressPersistent=false;}
+        }
+        function selectExpressTopic(kind,previous) {
+            const topics=trainerKinds[kind].topics,book=trainerBook[kind];
+            const weak=topics.filter(t=>Object.hasOwn(book,t.id)&&book[t.id]<3);
+            // Give weak themes another turn, but interleave untouched material rather than repeat a single theme every day.
+            const otherWeak=weak.filter(t=>t.id!==previous).sort((a,b)=>book[a.id]-book[b.id]);
+            const unseen=topics.find(t=>!Object.hasOwn(book,t.id));
+            if(otherWeak.length)return otherWeak[0].id;
+            if(unseen)return unseen.id;
+            if(weak.length)return weak[0].id;
+            const prev=topics.findIndex(t=>t.id===previous);
+            return topics[(prev+1)%topics.length].id;
+        }
+        function ensureExpress(day) {
+            readExpress();
+            if(expressRecords[day])return expressRecords[day];
+            const last=Object.keys(expressRecords).map(Number).filter(d=>d<day).sort((a,b)=>b-a)[0];
+            const previous=expressRecords[last];
+            const scenes=expressScenes.filter(id=>dialogueScenarios.some(s=>s.id===id));
+            const scene=scenes.find(id=>!dialogueFinished.has(id))||scenes[(scenes.indexOf(previous?.scene)+1)%scenes.length];
+            const plan={pron:selectExpressTopic('pron-trainer',previous?.pron),
+                grammar:selectExpressTopic('grammar-trainer',previous?.grammar),scene,mask:0};
+            expressRecords[day]=plan;saveExpress();return plan;
+        }
+        function expressMatches(day,kind,id) {
+            readExpress();return expressRecords[day]?.[expressFields[kind]]===id;
+        }
+        function completeExpressStep(day,kind,id) {
+            if(!expressMatches(day,kind,id))return false;
+            expressRecords[day].mask|=expressFlags[kind];saveExpress();return true;
+        }
+        function expressCount(day,plan) {
+            return [1,2,4].filter(flag=>plan.mask&flag).length+(dailyMask(day)===7?1:0);
+        }
+        function expressTopicNote(kind,id) {
+            const score=trainerBook[kind][id];
+            return score===undefined?'Новая тема':score<3?'Закрепляем трудную тему':'Повторяем знакомую тему';
+        }
+        function renderExpress(day) {
+            const plan=ensureExpress(day);
+            const sound=trainerTopic('pron-trainer',plan.pron),grammar=trainerTopic('grammar-trainer',plan.grammar);
+            const scene=dialogueScenarios.find(s=>s.id===plan.scene);
+            const tasks=[
+                {label:'Звук дня',desc:sound.name+' · '+expressTopicNote('pron-trainer',plan.pron)+' · 2 мин',done:!!(plan.mask&1),run:()=>openTrainerTopic('pron-trainer',plan.pron)},
+                {label:'Правило дня',desc:grammar.name+' · '+expressTopicNote('grammar-trainer',plan.grammar)+' · 2 мин',done:!!(plan.mask&2),run:()=>openTrainerTopic('grammar-trainer',plan.grammar)},
+                {label:'Слова, фраза и аудирование',desc:dailyPlan(day)[0]+' · '+dailyCount(day)+'/3 · 4 мин',done:dailyMask(day)===7,
+                    run:()=>{const sub=[['vocab',1],['builder',2],['listening',4]].find(([,flag])=>!(dailyMask(day)&flag));openDailyStep(sub?.[0]||'vocab',day);}},
+                {label:'Мини-диалог',desc:scene.name+' · 2 мин',done:!!(plan.mask&4),run:()=>startDialogue(scene.id)}
+            ];
+            function openTask(task) {
+                if(day!==dailyDay())return showDaily();
+                task.run();
+            }
+            const done=expressCount(day,plan),next=tasks.find(t=>!t.done);
+            $('express-summary').textContent=done===4?'Bravo ! Все 4 шага выполнены.':'Выполнено '+done+' из 4 шагов';
+            $('express-bar').value=done;
+            const nextButton=$('express-next');
+            nextButton.hidden=!next;
+            if(next){nextButton.textContent=(done?'Продолжить: ':'Начать: ')+next.label+' →';nextButton.onclick=()=>openTask(next);}
+            else nextButton.onclick=null;
+            const list=$('express-steps');list.replaceChildren();
+            tasks.forEach((task,i)=>list.append(storyCard(task.done?'✓':String(i+1),task.label,task.desc,task.done?'Выполнено · повторить':task===next?'Следующий шаг':'Потренироваться',()=>openTask(task))));
+            $('express-note').textContent=(done===4?'Завтра появится новый план. ':'Завершённые шаги сохраняются. ')+
+                'Это тренировка, не оценка владения языком. Серия обычных занятий не меняется.'+
+                (expressPersistent?'':' Сохранение на устройстве недоступно.');
         }
         const BASICS_KEY = 'francais-facile-basics-seen-v1';
         let basicsSeen = false;
