@@ -6858,7 +6858,7 @@
                     const w=trainerWord(fr),example=trainerPhrase(w.fr,w.ru,w.pron,w.clip);
                     example.className='trainer-card';pair.append(example);
                 }
-                card.append(pair,make('p','Послушайте оба варианта, повторите их вслух и только затем переходите к заданиям. Кириллические подсказки приблизительны; ориентируйтесь на запись.','muted'));
+                card.append(pair,make('p','Послушайте оба варианта, повторите их вслух и переходите к заданиям. В проверке каждое слово выбирается случайно и может прозвучать несколько раз подряд. Кириллические подсказки приблизительны; ориентируйтесь на запись.','muted'));
             } else {
                 const [,, ,fr,ru,pron]=topic.qs[0],w=thematicDictionary.find(e=>e.fr===fr&&e.clip);
                 card.append(make('h4','Пример'),trainerPhrase(fr,ru,pron,w?.clip));
@@ -6869,9 +6869,65 @@
         }
         function beginTrainer(kind,id,review=null,original=null) {
             const topic=trainerTopic(kind,id);if(!topic)return;
-            const queue=review?review.slice():kind==='grammar-trainer'?[0,1,2,3]:shuffle([0,0,1,1]);
+            const queue=review?review.slice():kind==='grammar-trainer'?[0,1,2,3]:Array.from({length:4},()=>Math.floor(Math.random()*topic.words.length));
             trainerSessions[kind]={id,queue,index:0,correct:0,missed:[],review:review!==null,original,graded:false};
             renderTrainerQuestion(kind);
+        }
+        // Listening checks use a separate player without a seek slider.
+        // A short clip must finish before choices become available; replay or a failed load locks them again.
+        function trainerListeningCheck(src,onReady,isCurrent) {
+            const wrap=make('div',undefined,'trainer-listening-check');
+            const audio=make('audio');audio.preload='none';audio.src=src;audio.hidden=true;
+            const status=make('p','Сначала прослушайте запись до конца.','muted');status.setAttribute('role','status');
+            let started=false,request=0,slow=false;
+            const active=()=>wrap.isConnected&&isCurrent();
+            const failure=()=>{
+                if(!active())return;
+                started=false;onReady(false);play.disabled=false;play.textContent='Повторить загрузку записи';
+                status.textContent='Запись не воспроизвелась. Попробуйте снова или вернитесь к примерам без оценки.';
+            };
+            const play=button('🔊 Прослушать запись','primary course-wide',()=>{
+                if(!active())return;
+                const ticket=++request;
+                started=false;onReady(false);play.disabled=true;play.textContent='Загрузка записи…';
+                status.textContent='Загружаем запись…';
+                audio.load();
+                audio.defaultPlaybackRate=slow?0.75:1;audio.playbackRate=audio.defaultPlaybackRate;
+                try {
+                    const pending=audio.play();
+                    if(pending&&typeof pending.catch==='function')pending.catch(()=>{if(ticket===request)failure();});
+                } catch (_) {if(ticket===request)failure();}
+            });
+            const speed=button('Медленно ×0,75','secondary course-wide trainer-speed',()=>{
+                slow=!slow;audio.defaultPlaybackRate=slow?0.75:1;audio.playbackRate=audio.defaultPlaybackRate;
+                speed.setAttribute('aria-pressed',String(slow));speed.textContent=slow?'Обычная скорость':'Медленно ×0,75';
+            });speed.setAttribute('aria-pressed','false');
+            audio.addEventListener('playing',()=>{
+                if(!active()){audio.pause();return;}
+                started=true;play.disabled=true;play.textContent='Запись звучит…';
+                status.textContent='Дослушайте запись до конца.';
+            });
+            const buffering=()=>{
+                if(!active()||audio.ended||audio.paused||audio.error)return;
+                play.disabled=false;play.textContent='Загрузить запись заново';
+                status.textContent='Ожидаем запись… При необходимости повторите загрузку.';
+            };
+            audio.addEventListener('waiting',buffering);
+            audio.addEventListener('stalled',buffering);
+            audio.addEventListener('error',()=>{if(audio.error)failure();});
+            audio.addEventListener('pause',()=>{
+                if(!active()||audio.ended||!audio.paused||audio.error||!started)return;
+                started=false;onReady(false);play.disabled=false;play.textContent='Прослушать заново';
+                status.textContent='Запись остановлена. Прослушайте её до конца.';
+            });
+            audio.addEventListener('ended',()=>{
+                if(!active())return;
+                if(!started||audio.error||!Number.isFinite(audio.duration)||audio.duration<=0||audio.currentTime<=0){failure();return;}
+                onReady(true);play.disabled=false;play.textContent='🔊 Прослушать ещё раз';
+                status.textContent='Запись прослушана. Выберите услышанное слово.';
+            });
+            wrap.append(audio,play,speed,status);
+            return wrap;
         }
         function renderTrainerQuestion(kind) {
             stopAudio();
@@ -6882,11 +6938,11 @@
             const bar=make('progress',undefined,'progress-bar');bar.max=total;bar.value=step;bar.setAttribute('aria-label','Прогресс упражнения');
             const card=make('div',undefined,'course-stage');body.replaceChildren(top,bar,card);
             const idx=attempt.queue[step],isPron=kind==='pron-trainer';
-            let answer,wrong,prompt,explanation;
+            let answer,wrong,prompt,explanation,clip=null,playbackReady=!isPron;
             if(isPron) {
                 const w=trainerWord(topic.words[idx]);answer=w.fr;wrong=topic.words.filter(x=>x!==answer);
                 prompt='Что прозвучало в записи?';
-                card.append( trainerAudio(w.clip,'Запись задания') );
+                clip=w.clip;
                 explanation=()=>{const f=trainerPhrase(w.fr,w.ru,w.pron,null);f.lastElementChild.remove();f.append(make('p','Повторите услышанное. '+topic.rule,'muted'));return f;};
             } else {
                 const [q,a,b,fr,ru,pron,tip]=topic.qs[idx];prompt=q;answer=a;wrong=b;
@@ -6894,6 +6950,13 @@
             }
             const title=make('h3',prompt,'trainer-title');title.tabIndex=-1;card.append(title);
             const options=make('div'),feedback=make('div',undefined,'trainer-feedback');feedback.hidden=true;feedback.setAttribute('role','status');
+            if(isPron) {
+                const setReady=ready=>{
+                    playbackReady=ready;
+                    for(const b of options.querySelectorAll('button'))b.disabled=!ready||attempt.graded;
+                };
+                card.append(trainerListeningCheck(clip,setReady,()=>currentScreen.section===kind&&currentScreen.detail===attempt.id&&trainerSessions[kind]===attempt&&attempt.index===step));
+            }
             const next=button(step+1===total?'Результат →':'Следующее задание →','primary course-wide',()=>{
                 if(!attempt.graded)return;
                 attempt.index++;
@@ -6902,16 +6965,16 @@
             });next.hidden=true;
             shuffle([answer,...wrong]).forEach(choice=>{
                 const option=button(choice,'option',()=>{
-                    if(attempt.graded)return;attempt.graded=true;
+                    if(attempt.graded||!playbackReady)return;attempt.graded=true;
                     const correct=choice===answer;if(correct)attempt.correct++;else attempt.missed.push(idx);
                     for(const b of options.querySelectorAll('button')){b.disabled=true;if(b.textContent===answer)b.classList.add('correct');}
                     if(!correct)option.classList.add('wrong');
                     feedback.hidden=false;feedback.append(make('strong',correct?'✓ Верно!':'Правильный ответ: '+answer),explanation());
                     bar.value=step+1;next.hidden=false;
-                });option.lang='fr';options.append(option);
+                });option.lang='fr';option.disabled=!playbackReady;options.append(option);
             });
             card.append(options,feedback,next);
-            body.append(button('К правилу и примерам','secondary course-wide',()=>openTrainerTopic(kind,attempt.id)));
+            body.append(button(isPron?'К примерам без сохранения попытки':'К правилу и примерам','secondary course-wide',()=>openTrainerTopic(kind,attempt.id)));
             title.focus({preventScroll:true});
         }
         function finishTrainer(kind) {
