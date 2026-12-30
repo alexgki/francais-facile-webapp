@@ -515,6 +515,10 @@
         .skill-trainer audio { display:block;width:100%;max-width:440px;margin:10px auto; }
         .skill-trainer .course-stage { overflow-wrap:anywhere; }
         .skill-trainer .trainer-title { overflow-wrap:anywhere; font-size:21px; }
+        .study-method { margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbf3e8;overflow-wrap:anywhere; }
+        .study-method summary { cursor:pointer;font-weight:700;color:var(--wine);padding:5px 0; }
+        .study-method p { margin:10px 0; }
+        .study-method a { color:var(--wine);text-decoration:underline; }
         .skill-trainer .trainer-fr { font-family:var(--serif);font-size:22px;overflow-wrap:anywhere; margin:6px 0; }
         .skill-trainer .trainer-pair { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px; }
         .skill-trainer .trainer-card { min-width:0;background:#fbf3e8;border:1px solid var(--line);border-radius:12px;padding:12px; }
@@ -983,6 +987,14 @@
             <button type="button" class="primary course-wide" id="express-next">Начать занятие →</button>
             <div id="express-steps" class="dialogue-list"></div>
             <p id="express-note" class="muted"></p>
+            <details class="study-method">
+                <summary>Почему именно такой порядок обучения?</summary>
+                <p><strong>Сначала понять, затем использовать.</strong> Звуки и чтение изучаем вместе с нужными в жизни фразами. После этого последовательно добавляем частотные слова, основные конструкции, вопросы и самостоятельные ответы.</p>
+                <p><strong>Родной язык и цель.</strong> Для каждого языка порядок немного отличается: например, носовые гласные во французском требуют особого внимания, а при новом алфавите сначала нужна опора на письмо и звуки.</p>
+                <p><strong>Новый материал + повторение.</strong> Темы подбираются по последней полной проверке. После трудной темы полезно переключиться на другую и вернуться позже. Лучшие оценки сохраняются отдельно; сложность не должна останавливать продвижение.</p>
+                <p><strong>Учимся применять знания.</strong> Слушайте, читайте, пишите короткие фразы и говорите вслух. Повторяйте знакомый материал, чтобы пользоваться им свободнее. 10 минут — удобная ежедневная привычка, а не гарантированный срок достижения уровня А1.</p>
+                <p class="muted">Методические ориентиры: <a href="https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors-search" target="_blank" rel="noopener noreferrer">CEFR</a>, <a href="https://www.wgtn.ac.nz/lals/resources/paul-nations-resources/paul-nations-publications/publications/documents/1996-Four-strands.pdf" target="_blank" rel="noopener noreferrer">четыре направления практики (П. Нейшн)</a>, <a href="https://doi.org/10.1111/lang.12479" target="_blank" rel="noopener noreferrer">исследование распределённой практики</a>.</p>
+            </details>
         </div>
         <h3 class="course-group-title">Слова и фразы на сегодня</h3>
         <p class="muted">48 тем · три обычных задания сохраняют вашу прежнюю серию дней.</p>
@@ -6845,6 +6857,32 @@
             try {localStorage.setItem(TRAINER_KEY,JSON.stringify(trainerBook));}
             catch (_) {trainerPersistent=false;}
         }
+        // Recent full-attempt results guide practice; the lifetime-best record continues to serve the progress view.
+        const TRAINER_RECENT_KEY='francais-facile-skills-recent-v1';
+        let trainerRecent={'grammar-trainer':{},'pron-trainer':{}},trainerRecentPersistent=true;
+        function readTrainerRecent() {
+            if(!trainerRecentPersistent)return;
+            try {
+                const saved=JSON.parse(localStorage.getItem(TRAINER_RECENT_KEY)||'{}');
+                for(const kind of Object.keys(trainerKinds))
+                    for(const topic of trainerKinds[kind].topics){
+                        const entry=saved?.[kind]?.[topic.id];
+                        if(Number.isInteger(entry?.score)&&entry.score>=0&&entry.score<=4&&Number.isInteger(entry.day))
+                            trainerRecent[kind][topic.id]={score:entry.score,day:entry.day};
+                    }
+            } catch (_) {trainerRecentPersistent=false;}
+        }
+        function recordTrainerRecent(kind,id,score) {
+            readTrainerRecent();
+            if(!trainerTopic(kind,id)||!Number.isInteger(score)||score<0||score>4)return;
+            trainerRecent[kind][id]={score,day:dailyDay()};
+            if(!trainerRecentPersistent)return;
+            try {localStorage.setItem(TRAINER_RECENT_KEY,JSON.stringify(trainerRecent));}
+            catch (_) {trainerRecentPersistent=false;}
+        }
+        function trainerPracticeScore(kind,id) {
+            return trainerRecent[kind][id]?.score??trainerBook[kind][id];
+        }
         function trainerCount(kind) { return Object.values(trainerBook[kind]).filter(n=>n>=3).length; }
         function renderTrainerSummary() {
             $('trainer-progress-summary').textContent='Тренажёры: грамматика '+trainerCount('grammar-trainer')+'/6 · произношение '+trainerCount('pron-trainer')+'/6 тем (от 3/4)';
@@ -6861,10 +6899,12 @@
             enterScreen(kind);
             const body=$(kind+'-body');body.replaceChildren(make('p',config.desc,'muted'),make('p','Темы с результатом от 3/4: '+trainerCount(kind)+' из '+config.topics.length,'course-count'));
             const list=make('div',undefined,'course-menu');
+            readTrainerRecent();
             for(const topic of config.topics) {
                 const best=trainerBook[kind][topic.id];
                 list.append(storyCard(kind==='grammar-trainer'?'✓':'🔉',topic.name,kind==='grammar-trainer'?'Правило и 4 задания':topic.words.join(' / '),
-                    best===undefined?'Не начато':(best>=3?'✓ ':'')+'Лучший результат: '+best+'/4',()=>openTrainerTopic(kind,topic.id)));
+                    best===undefined?'Не начато':(best>=3?'✓ ':'')+'Лучший: '+best+'/4'+
+                        (trainerRecent[kind][topic.id]&&trainerRecent[kind][topic.id].score!==best?' · последний: '+trainerRecent[kind][topic.id].score+'/4':''),()=>openTrainerTopic(kind,topic.id)));
             }
             body.append(list);
             $(kind+'-title').focus({preventScroll:true});
@@ -7041,6 +7081,7 @@
             if(!attempt.review) {
                 trainerBook[kind][topic.id]=Math.max(trainerBook[kind][topic.id]??0,attempt.correct);
                 saveTrainer();
+                if(total===4)recordTrainerRecent(kind,topic.id,attempt.correct);
                 completeExpressStep(attempt.startedDay,kind,topic.id);
                 clearExpressDraft(attempt.startedDay,kind,topic.id);
             }
@@ -7048,7 +7089,8 @@
             const title=make('h3',attempt.review?'Разбор завершён':'Результат: '+attempt.correct+' из '+total,'trainer-title');title.tabIndex=-1;
             card.append(title,make('p',attempt.review?'Исправлено: '+attempt.correct+' из '+total+'. Исходная оценка: '+attempt.original+'/4.':
                 attempt.correct===total?'Отлично! Все ответы верны.':'Повторите ошибки и закрепите правило; лучший результат сохраняется отдельно от уроков.','muted'));
-            if(!trainerPersistent)card.append(make('p','Сохранение на устройстве недоступно.','muted'));
+            if(!attempt.review)card.append(make('p','Следующий ежедневный план учтёт результат этой полной проверки. Лучший результат остаётся в прогрессе.','muted'));
+            if(!trainerPersistent||!trainerRecentPersistent)card.append(make('p','Сохранение на устройстве недоступно.','muted'));
             if(expressMatches(attempt.startedDay,kind,topic.id))card.append(button('К занятию на сегодня →','primary course-wide',showDaily));
             if(attempt.missed.length)card.append(button('Разобрать ошибки ('+attempt.missed.length+') →','primary course-wide',()=>beginTrainer(kind,topic.id,attempt.missed,attempt.review?attempt.original:attempt.correct)));
             card.append(button('Повторить всю тему','secondary course-wide',()=>beginTrainer(kind,topic.id)),
@@ -7061,6 +7103,8 @@
         const expressFlags={'pron-trainer':1,'grammar-trainer':2,dialogue:4};
         const expressFields={'pron-trainer':'pron','grammar-trainer':'grammar',dialogue:'scene'};
         const expressScenes=['meeting','cafe','metro','shop','bakery','hotel','train','pharmacy'];
+        const expressModes=['new','weak','review'];
+        const expressModeFields={'pron-trainer':'pronMode','grammar-trainer':'grammarMode'};
         let expressRecords={},expressPersistent=true;
         function readExpress() {
             if(!expressPersistent)return;
@@ -7070,10 +7114,11 @@
                     if(!/^-?\d+$/.test(date)||!record||!Number.isInteger(record.mask)||record.mask<0||record.mask>7||
                         !trainerTopic('pron-trainer',record.pron)||!trainerTopic('grammar-trainer',record.grammar)||
                         !dialogueScenarios.some(scene=>scene.id===record.scene))continue;
-                    const cached=expressRecords[date];
-                    if(cached&&cached.pron===record.pron&&cached.grammar===record.grammar&&cached.scene===record.scene)
-                        expressRecords[date]={...record,mask:record.mask|cached.mask};
-                    else expressRecords[date]={pron:record.pron,grammar:record.grammar,scene:record.scene,mask:record.mask};
+                    const cached=expressRecords[date],same=cached&&cached.pron===record.pron&&cached.grammar===record.grammar&&cached.scene===record.scene;
+                    const entry={pron:record.pron,grammar:record.grammar,scene:record.scene,mask:record.mask|(same?cached.mask:0)};
+                    for(const field of Object.values(expressModeFields))
+                        if(expressModes.includes(record[field]))entry[field]=record[field];
+                    expressRecords[date]=entry;
                 }
             } catch (_) {expressPersistent=false;}
         }
@@ -7081,27 +7126,37 @@
             try {localStorage.setItem(EXPRESS_KEY,JSON.stringify(expressRecords));}
             catch (_) {expressPersistent=false;}
         }
-        function selectExpressTopic(kind,previous) {
-            const topics=trainerKinds[kind].topics,book=trainerBook[kind];
-            const weak=topics.filter(t=>Object.hasOwn(book,t.id)&&book[t.id]<3);
-            // Give weak themes another turn, but interleave untouched material rather than repeat a single theme every day.
-            const otherWeak=weak.filter(t=>t.id!==previous).sort((a,b)=>book[a.id]-book[b.id]);
-            const unseen=topics.find(t=>!Object.hasOwn(book,t.id));
-            if(otherWeak.length)return otherWeak[0].id;
-            if(unseen)return unseen.id;
-            if(weak.length)return weak[0].id;
-            const prev=topics.findIndex(t=>t.id===previous);
-            return topics[(prev+1)%topics.length].id;
+        function selectExpressTopic(kind,history) {
+            const topics=trainerKinds[kind].topics,field=expressFields[kind],modeField=expressModeFields[kind],previous=history[0]?.[field];
+            const score=t=>trainerPracticeScore(kind,t.id);
+            const weak=topics.filter(t=>score(t)!==undefined&&score(t)<3);
+            const unseen=topics.find(t=>score(t)===undefined);
+            // Use stored assignment reasons for new plans, infer older ones from the available score.
+            const wasWeak=record=>record[modeField]?record[modeField]==='weak':
+                weak.some(t=>t.id===record[field]);
+            const twoWeak=history.length>=2&&history.slice(0,2).every(wasWeak);
+            // Never let repeated weak themes permanently exclude new or known material.
+            const lastAssigned=t=>{const i=history.findIndex(r=>r[field]===t.id);return i<0?Infinity:i;};
+            const leastRecent=(a,b)=>{const aLast=lastAssigned(a),bLast=lastAssigned(b);return aLast===bLast?score(a)-score(b):bLast-aLast;};
+            const known=topics.filter(t=>score(t)!==undefined&&score(t)>=3).sort(leastRecent);
+            if(twoWeak&&unseen)return {id:unseen.id,mode:'new'};
+            if(twoWeak&&known.length)return {id:known[0].id,mode:'review'};
+            const otherWeak=weak.filter(t=>t.id!==previous).sort(leastRecent);
+            if(otherWeak.length)return {id:otherWeak[0].id,mode:'weak'};
+            if(unseen)return {id:unseen.id,mode:'new'};
+            if(weak.length)return {id:weak[0].id,mode:'weak'};
+            return {id:known[0]?.id??topics[0].id,mode:'review'};
         }
         function ensureExpress(day) {
             readExpress();
             if(expressRecords[day])return expressRecords[day];
-            const last=Object.keys(expressRecords).map(Number).filter(d=>d<day).sort((a,b)=>b-a)[0];
-            const previous=expressRecords[last];
+            readTrainerRecent();
+            const history=Object.keys(expressRecords).map(Number).filter(d=>d<day).sort((a,b)=>b-a).map(d=>expressRecords[d]);
+            const previous=history[0];
             const scenes=expressScenes.filter(id=>dialogueScenarios.some(s=>s.id===id));
             const scene=scenes.find(id=>!dialogueFinished.has(id))||scenes[(scenes.indexOf(previous?.scene)+1)%scenes.length];
-            const plan={pron:selectExpressTopic('pron-trainer',previous?.pron),
-                grammar:selectExpressTopic('grammar-trainer',previous?.grammar),scene,mask:0};
+            const sound=selectExpressTopic('pron-trainer',history),rule=selectExpressTopic('grammar-trainer',history);
+            const plan={pron:sound.id,grammar:rule.id,scene,mask:0,pronMode:sound.mode,grammarMode:rule.mode};
             expressRecords[day]=plan;saveExpress();return plan;
         }
         function expressMatches(day,kind,id) {
@@ -7183,17 +7238,21 @@
         function expressCount(day,plan) {
             return [1,2,4].filter(flag=>plan.mask&flag).length+(dailyMask(day)===7?1:0);
         }
-        function expressTopicNote(kind,id) {
-            const score=trainerBook[kind][id];
-            return score===undefined?'Новая тема':score<3?'Закрепляем трудную тему':'Повторяем знакомую тему';
+        function expressTopicNote(kind,id,mode) {
+            const score=trainerPracticeScore(kind,id);
+            const label=mode==='new'?'Новая тема':mode==='weak'?'Закрепляем трудную тему':mode==='review'?'Повторяем знакомую тему':
+                score===undefined?'Новая тема':score<3?'Закрепляем трудную тему':'Повторяем знакомую тему';
+            const recent=trainerRecent[kind][id];
+            return label+(recent?' · последняя проверка '+recent.score+'/4':'');
         }
         function renderExpress(day) {
             const plan=ensureExpress(day);
+            readTrainerRecent();
             const sound=trainerTopic('pron-trainer',plan.pron),grammar=trainerTopic('grammar-trainer',plan.grammar);
             const scene=dialogueScenarios.find(s=>s.id===plan.scene);
             const tasks=[
-                {label:'Звук дня',desc:sound.name+' · '+expressTopicNote('pron-trainer',plan.pron)+expressDraftLabel(day,'pron-trainer',plan.pron,4)+' · 2 мин',done:!!(plan.mask&1),run:()=>openTrainerTopic('pron-trainer',plan.pron)},
-                {label:'Правило дня',desc:grammar.name+' · '+expressTopicNote('grammar-trainer',plan.grammar)+expressDraftLabel(day,'grammar-trainer',plan.grammar,4)+' · 2 мин',done:!!(plan.mask&2),run:()=>openTrainerTopic('grammar-trainer',plan.grammar)},
+                {label:'Звук дня',desc:sound.name+' · '+expressTopicNote('pron-trainer',plan.pron,plan.pronMode)+expressDraftLabel(day,'pron-trainer',plan.pron,4)+' · 2 мин',done:!!(plan.mask&1),run:()=>openTrainerTopic('pron-trainer',plan.pron)},
+                {label:'Правило дня',desc:grammar.name+' · '+expressTopicNote('grammar-trainer',plan.grammar,plan.grammarMode)+expressDraftLabel(day,'grammar-trainer',plan.grammar,4)+' · 2 мин',done:!!(plan.mask&2),run:()=>openTrainerTopic('grammar-trainer',plan.grammar)},
                 {label:'Слова, фраза и аудирование',desc:dailyPlan(day)[0]+' · '+dailyCount(day)+'/3 · 4 мин',done:dailyMask(day)===7,
                     run:()=>{const sub=[['vocab',1],['builder',2],['listening',4]].find(([,flag])=>!(dailyMask(day)&flag));openDailyStep(sub?.[0]||'vocab',day);}},
                 {label:'Мини-диалог',desc:scene.name+expressDraftLabel(day,'dialogue',scene.id,scene.turns.length)+' · 2 мин',done:!!(plan.mask&4),run:()=>startDialogue(scene.id)}
@@ -7213,7 +7272,7 @@
             tasks.forEach((task,i)=>list.append(storyCard(task.done?'✓':String(i+1),task.label,task.desc,task.done?'Выполнено · повторить':task===next?'Следующий шаг':'Потренироваться',()=>openTask(task))));
             $('express-note').textContent=(done===4?'Завтра появится новый план. ':'Завершённые шаги сохраняются. Тренажёры и мини-диалог можно продолжить до конца дня. ')+
                 'Это тренировка, не оценка владения языком. Серия обычных занятий не меняется.'+
-                (expressPersistent&&expressDraftPersistent?'':' Сохранение на устройстве недоступно.');
+                (expressPersistent&&expressDraftPersistent&&trainerRecentPersistent?'':' Сохранение на устройстве недоступно.');
         }
         const BASICS_KEY = 'francais-facile-basics-seen-v1';
         let basicsSeen = false;
