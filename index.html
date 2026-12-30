@@ -1151,6 +1151,8 @@
             
             <h3 id="dialogue-name"></h3>
             <p id="dialogue-intro" class="muted"></p>
+            <div id="dialogue-draft-note" class="muted" role="status" hidden></div>
+            <button type="button" class="secondary course-wide" id="dialogue-draft-restart" hidden>Начать диалог заново</button>
             <div class="dialogue-top">
                 <p id="dialogue-step" class="muted"></p>
                 <button type="button" id="dialogue-pronunciation-toggle" class="secondary" aria-pressed="true">Скрыть транскрипцию</button>
@@ -4105,12 +4107,14 @@
                 card.append(icon, text, arrow); list.append(card);
             });
         }
-        function startDialogue(id) {
+        function startDialogue(id,restart=false) {
             const scene = dialogueScenarios.find(item => item.id === id);
             if (!scene) return;
             enterScreen('dialogues', id);
             $('dialogue-title').hidden = true;
-            dialogueState = { scene, index: 0, firstTry: 0, wrong: false, answered: false, startedDay:dailyDay() };
+            const day=dailyDay(),draft=restart?null:getExpressDraft(day,'dialogue',id);
+            if(restart)clearExpressDraft(day,'dialogue',id);
+            dialogueState = { scene, index:draft?.index||0, firstTry:draft?.firstTry||0, wrong:false, answered:false, startedDay:day };
             dialogueTranslations = false;
             dialoguePronunciationVisible = true;
             $('dialogue-selection').hidden = true;
@@ -4122,10 +4126,22 @@
             $('dialogue-result').hidden = true;
             $('dialogue-express-back').hidden = true;
             $('dialogue-progress').max = scene.turns.length;
-            $('dialogue-progress').value = 0;
+            $('dialogue-progress').value = dialogueState.index;
+            const canResume=expressDraftEligible(day,'dialogue',id);
+            $('dialogue-draft-note').hidden=!canResume;
+            $('dialogue-draft-note').textContent=draft?'Продолжаем: '+draft.index+' из '+scene.turns.length+' реплик выполнено.':'Место остановки сохраняется до конца дня.';
+            $('dialogue-draft-restart').hidden=!canResume||!draft;
+            for(let i=0;i<dialogueState.index;i++){
+                const turn=scene.turns[i];
+                addDialogueBubble(scene.partner,turn[0],turn[1],false);
+                addDialogueBubble('Вы',turn[3][0],turn[3][1],true);
+            }
             updateDialogueTranslations();
             updateDialoguePronunciation();
+            if(dialogueState.index===scene.turns.length){finishDialogue();return;}
             renderDialogueTurn(false);
+            dialogueState.wrong=!!draft?.wrong;
+            saveDialogueDraft(dialogueState);
         }
         function updateDialogueTranslations() {
             $('dialogue-translate').setAttribute('aria-pressed', String(dialogueTranslations));
@@ -4266,12 +4282,14 @@
             const correct = dialogueState.scene.turns[dialogueState.index][3];
             if (pair[0] !== correct[0]) {
                 dialogueState.wrong = true;
+                saveDialogueDraft(dialogueState);
                 option.classList.add('wrong'); option.disabled = true;
                 $('dialogue-feedback').textContent = 'Это значит: «' + pair[1] + '». Попробуйте выбрать реплику, которая подходит к заданию.';
                 return;
             }
             dialogueState.answered = true;
             if (!dialogueState.wrong) dialogueState.firstTry++;
+            saveDialogueDraft(dialogueState);
             $('dialogue-options').querySelectorAll('button').forEach(node => { node.disabled = true; });
             option.classList.add('correct');
             addDialogueBubble('Вы', pair[0], pair[1], true);
@@ -4289,6 +4307,9 @@
             try { localStorage.setItem(DIALOGUE_KEY, JSON.stringify([...dialogueFinished])); }
             catch (_) { dialogueStorage = false; }
             $('dialogue-express-back').hidden = !completeExpressStep(dialogueState.startedDay,'dialogue',scene.id);
+            clearExpressDraft(dialogueState.startedDay,'dialogue',scene.id);
+            $('dialogue-draft-note').hidden=true;
+            $('dialogue-draft-restart').hidden=true;
             $('dialogue-step').textContent = 'Диалог завершён';
             $('dialogue-response').hidden = true;
             $('dialogue-result').hidden = false;
@@ -4314,6 +4335,7 @@
         });
         $('dialogue-result-back').addEventListener('click', navigateBack);
         $('dialogue-express-back').addEventListener('click', showDaily);
+        $('dialogue-draft-restart').addEventListener('click',()=>{if(dialogueState)startDialogue(dialogueState.scene.id,true);});
         $('dialogue-retry').addEventListener('click', () => {
             if (dialogueState) startDialogue(dialogueState.scene.id);
         });
@@ -6886,15 +6908,24 @@
                 const [,, ,fr,ru,pron]=topic.qs[0],w=thematicDictionary.find(e=>e.fr===fr&&e.clip);
                 card.append(make('h4','Пример'),trainerPhrase(fr,ru,pron,w?.clip));
             }
-            card.append(button(kind==='pron-trainer'?'Проверить слух →':'Начать упражнения →','primary course-wide',()=>beginTrainer(kind,id)));
+            const draft=getExpressDraft(dailyDay(),kind,id);
+            if(draft)card.append(make('p','Сохранено: '+draft.index+' из 4 заданий. Продолжите с места остановки.','muted'));
+            card.append(button(draft?(draft.index===4?'Показать результат →':'Продолжить с задания '+(draft.index+1)+' →'):(kind==='pron-trainer'?'Проверить слух →':'Начать упражнения →'),'primary course-wide',()=>beginTrainer(kind,id)));
+            if(draft)card.append(button('Начать заново','secondary course-wide',()=>beginTrainer(kind,id,null,null,true)));
             body.append(card,button('Все темы','secondary course-wide',()=>showTrainer(kind)));
             if(expressMatches(dailyDay(),kind,id))body.append(button('К занятию на сегодня','secondary course-wide',showDaily));
             title.focus({preventScroll:true});
         }
-        function beginTrainer(kind,id,review=null,original=null) {
+        function beginTrainer(kind,id,review=null,original=null,restart=false) {
             const topic=trainerTopic(kind,id);if(!topic)return;
-            const queue=review?review.slice():kind==='grammar-trainer'?[0,1,2,3]:Array.from({length:4},()=>Math.floor(Math.random()*topic.words.length));
-            trainerSessions[kind]={id,queue,index:0,correct:0,missed:[],review:review!==null,original,graded:false,startedDay:dailyDay()};
+            const day=dailyDay();
+            if(restart&&!review)clearExpressDraft(day,kind,id);
+            const draft=review||restart?null:getExpressDraft(day,kind,id);
+            const queue=review?review.slice():draft?draft.queue.slice():kind==='grammar-trainer'?[0,1,2,3]:Array.from({length:4},()=>Math.floor(Math.random()*topic.words.length));
+            trainerSessions[kind]={id,queue,index:draft?.index||0,correct:draft?.correct||0,missed:draft?.missed?.slice()||[],review:review!==null,original,graded:false,startedDay:day};
+            const attempt=trainerSessions[kind];
+            if(attempt.index===queue.length){finishTrainer(kind);return;}
+            saveTrainerDraft(kind,attempt);
             renderTrainerQuestion(kind);
         }
         // Listening checks use a separate player without a seek slider.
@@ -6991,6 +7022,7 @@
                 const option=button(choice,'option',()=>{
                     if(attempt.graded||!playbackReady)return;attempt.graded=true;
                     const correct=choice===answer;if(correct)attempt.correct++;else attempt.missed.push(idx);
+                    saveTrainerDraft(kind,attempt);
                     for(const b of options.querySelectorAll('button')){b.disabled=true;if(b.textContent===answer)b.classList.add('correct');}
                     if(!correct)option.classList.add('wrong');
                     feedback.hidden=false;feedback.append(make('strong',correct?'✓ Верно!':'Правильный ответ: '+answer),explanation());
@@ -6998,7 +7030,9 @@
                 });option.lang='fr';option.disabled=!playbackReady;options.append(option);
             });
             card.append(options,feedback,next);
-            body.append(button(isPron?'К примерам без сохранения попытки':'К правилу и примерам','secondary course-wide',()=>openTrainerTopic(kind,attempt.id)));
+            const canResume=!attempt.review&&expressDraftEligible(attempt.startedDay,kind,attempt.id);
+            body.append(button(isPron&&!canResume?'К примерам без сохранения попытки':'К правилу и примерам','secondary course-wide',()=>openTrainerTopic(kind,attempt.id)));
+            if(canResume)body.append(button('К занятию на сегодня','secondary course-wide',showDaily));
             title.focus({preventScroll:true});
         }
         function finishTrainer(kind) {
@@ -7008,6 +7042,7 @@
                 trainerBook[kind][topic.id]=Math.max(trainerBook[kind][topic.id]??0,attempt.correct);
                 saveTrainer();
                 completeExpressStep(attempt.startedDay,kind,topic.id);
+                clearExpressDraft(attempt.startedDay,kind,topic.id);
             }
             const body=$(kind+'-body'),card=make('div',undefined,'course-stage');
             const title=make('h3',attempt.review?'Разбор завершён':'Результат: '+attempt.correct+' из '+total,'trainer-title');title.tabIndex=-1;
@@ -7076,6 +7111,75 @@
             if(!expressMatches(day,kind,id))return false;
             expressRecords[day].mask|=expressFlags[kind];saveExpress();return true;
         }
+        // A bounded same-day draft: no typed answers, audio flags or user's speech are stored.
+        const EXPRESS_DRAFT_KEY='francais-facile-express-draft-v1';
+        let expressDraftDay=null,expressDrafts={},expressDraftPersistent=true;
+        function readExpressDrafts(day) {
+            if(day!==dailyDay())return {};
+            if(expressDraftDay!==day){expressDraftDay=day;expressDrafts={};}
+            if(!expressDraftPersistent)return expressDrafts;
+            try {
+                const raw=localStorage.getItem(EXPRESS_DRAFT_KEY);
+                if(!raw){expressDrafts={};return expressDrafts;}
+                const saved=JSON.parse(raw);
+                if(saved?.day!==day||!saved.steps||typeof saved.steps!=='object'||Array.isArray(saved.steps)){
+                    expressDrafts={};localStorage.removeItem(EXPRESS_DRAFT_KEY);
+                } else expressDrafts=saved.steps;
+            } catch (_) {expressDraftPersistent=false;}
+            return expressDrafts;
+        }
+        function writeExpressDrafts(day,drafts) {
+            if(day!==dailyDay())return;
+            expressDraftDay=day;expressDrafts=drafts;
+            if(!expressDraftPersistent)return;
+            try {
+                if(Object.keys(drafts).length)localStorage.setItem(EXPRESS_DRAFT_KEY,JSON.stringify({day,steps:drafts}));
+                else localStorage.removeItem(EXPRESS_DRAFT_KEY);
+            } catch (_) {expressDraftPersistent=false;}
+        }
+        function expressDraftEligible(day,kind,id) {
+            return day===dailyDay()&&Object.hasOwn(expressFlags,kind)&&expressMatches(day,kind,id)&&!(expressRecords[day].mask&expressFlags[kind]);
+        }
+        function getExpressDraft(day,kind,id) {
+            const drafts=readExpressDrafts(day),draft=drafts[kind];
+            if(!expressDraftEligible(day,kind,id)||!draft||draft.id!==id)return null;
+            if(kind==='dialogue'){
+                const total=dialogueScenarios.find(s=>s.id===id)?.turns.length;
+                if(!Number.isInteger(draft.index)||draft.index<0||draft.index>total||!Number.isInteger(draft.firstTry)||draft.firstTry<0||draft.firstTry>draft.index||typeof draft.wrong!=='boolean')return null;
+                return {id,index:draft.index,firstTry:draft.firstTry,wrong:draft.index<total&&draft.wrong};
+            }
+            const topic=trainerTopic(kind,id),max=kind==='grammar-trainer'?topic.qs.length:topic.words.length;
+            if(!Array.isArray(draft.queue)||draft.queue.length!==4||!draft.queue.every(i=>Number.isInteger(i)&&i>=0&&i<max)||
+                (kind==='grammar-trainer'&&!draft.queue.every((i,p)=>i===p))||
+                !Number.isInteger(draft.index)||draft.index<0||draft.index>4||!Number.isInteger(draft.correct)||draft.correct<0||draft.correct>draft.index||
+                !Array.isArray(draft.missed)||draft.missed.length!==draft.index-draft.correct)return null;
+            const answered=draft.queue.slice(0,draft.index);
+            for(const missed of draft.missed){const pos=answered.indexOf(missed);if(pos<0)return null;answered.splice(pos,1);}
+            return {id,index:draft.index,correct:draft.correct,queue:draft.queue.slice(),missed:draft.missed.slice()};
+        }
+        function saveTrainerDraft(kind,attempt) {
+            if(attempt.review||!expressDraftEligible(attempt.startedDay,kind,attempt.id))return;
+            const drafts=readExpressDrafts(attempt.startedDay);
+            drafts[kind]={id:attempt.id,index:attempt.index+(attempt.graded?1:0),correct:attempt.correct,queue:attempt.queue.slice(),missed:attempt.missed.slice()};
+            writeExpressDrafts(attempt.startedDay,drafts);
+        }
+        function saveDialogueDraft(state) {
+            if(!expressDraftEligible(state.startedDay,'dialogue',state.scene.id))return;
+            const drafts=readExpressDrafts(state.startedDay);
+            drafts.dialogue={id:state.scene.id,index:state.index+(state.answered?1:0),firstTry:state.firstTry,wrong:!state.answered&&state.wrong};
+            writeExpressDrafts(state.startedDay,drafts);
+            $('dialogue-draft-note').textContent=(expressDraftPersistent?'Сохранено: ':'В этой сессии: ')+drafts.dialogue.index+' из '+state.scene.turns.length+' реплик.';
+            $('dialogue-draft-restart').hidden=false;
+        }
+        function clearExpressDraft(day,kind,id) {
+            if(day!==dailyDay())return;
+            const drafts=readExpressDrafts(day);
+            if(drafts[kind]?.id===id){delete drafts[kind];writeExpressDrafts(day,drafts);}
+        }
+        function expressDraftLabel(day,kind,id,total) {
+            const draft=getExpressDraft(day,kind,id);
+            return draft?' · сохранено '+draft.index+'/'+total:'';
+        }
         function expressCount(day,plan) {
             return [1,2,4].filter(flag=>plan.mask&flag).length+(dailyMask(day)===7?1:0);
         }
@@ -7088,11 +7192,11 @@
             const sound=trainerTopic('pron-trainer',plan.pron),grammar=trainerTopic('grammar-trainer',plan.grammar);
             const scene=dialogueScenarios.find(s=>s.id===plan.scene);
             const tasks=[
-                {label:'Звук дня',desc:sound.name+' · '+expressTopicNote('pron-trainer',plan.pron)+' · 2 мин',done:!!(plan.mask&1),run:()=>openTrainerTopic('pron-trainer',plan.pron)},
-                {label:'Правило дня',desc:grammar.name+' · '+expressTopicNote('grammar-trainer',plan.grammar)+' · 2 мин',done:!!(plan.mask&2),run:()=>openTrainerTopic('grammar-trainer',plan.grammar)},
+                {label:'Звук дня',desc:sound.name+' · '+expressTopicNote('pron-trainer',plan.pron)+expressDraftLabel(day,'pron-trainer',plan.pron,4)+' · 2 мин',done:!!(plan.mask&1),run:()=>openTrainerTopic('pron-trainer',plan.pron)},
+                {label:'Правило дня',desc:grammar.name+' · '+expressTopicNote('grammar-trainer',plan.grammar)+expressDraftLabel(day,'grammar-trainer',plan.grammar,4)+' · 2 мин',done:!!(plan.mask&2),run:()=>openTrainerTopic('grammar-trainer',plan.grammar)},
                 {label:'Слова, фраза и аудирование',desc:dailyPlan(day)[0]+' · '+dailyCount(day)+'/3 · 4 мин',done:dailyMask(day)===7,
                     run:()=>{const sub=[['vocab',1],['builder',2],['listening',4]].find(([,flag])=>!(dailyMask(day)&flag));openDailyStep(sub?.[0]||'vocab',day);}},
-                {label:'Мини-диалог',desc:scene.name+' · 2 мин',done:!!(plan.mask&4),run:()=>startDialogue(scene.id)}
+                {label:'Мини-диалог',desc:scene.name+expressDraftLabel(day,'dialogue',scene.id,scene.turns.length)+' · 2 мин',done:!!(plan.mask&4),run:()=>startDialogue(scene.id)}
             ];
             function openTask(task) {
                 if(day!==dailyDay())return showDaily();
@@ -7103,13 +7207,13 @@
             $('express-bar').value=done;
             const nextButton=$('express-next');
             nextButton.hidden=!next;
-            if(next){nextButton.textContent=(done?'Продолжить: ':'Начать: ')+next.label+' →';nextButton.onclick=()=>openTask(next);}
+            if(next){nextButton.textContent=(done||next.desc.includes('сохранено')?'Продолжить: ':'Начать: ')+next.label+' →';nextButton.onclick=()=>openTask(next);}
             else nextButton.onclick=null;
             const list=$('express-steps');list.replaceChildren();
             tasks.forEach((task,i)=>list.append(storyCard(task.done?'✓':String(i+1),task.label,task.desc,task.done?'Выполнено · повторить':task===next?'Следующий шаг':'Потренироваться',()=>openTask(task))));
-            $('express-note').textContent=(done===4?'Завтра появится новый план. ':'Завершённые шаги сохраняются. ')+
+            $('express-note').textContent=(done===4?'Завтра появится новый план. ':'Завершённые шаги сохраняются. Тренажёры и мини-диалог можно продолжить до конца дня. ')+
                 'Это тренировка, не оценка владения языком. Серия обычных занятий не меняется.'+
-                (expressPersistent?'':' Сохранение на устройстве недоступно.');
+                (expressPersistent&&expressDraftPersistent?'':' Сохранение на устройстве недоступно.');
         }
         const BASICS_KEY = 'francais-facile-basics-seen-v1';
         let basicsSeen = false;
