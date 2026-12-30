@@ -6781,6 +6781,32 @@
     ]
   }
 ];
+        // Each complete grammar example has its own matching French MP3 (standalone nouns may omit final punctuation in the source).
+        const grammarRecordings={
+  "Je suis à Paris.": "audio/vocab/extra_3_9.mp3",
+  "Nous sommes ensemble.": "audio/vocab/lesson_3_plus_4.mp3",
+  "J’ai un livre.": "audio/vocab/lesson_intro_15.mp3",
+  "Un livre.": "audio/vocab/un_livre.mp3",
+  "Une table.": "audio/vocab/une_table.mp3",
+  "Des livres.": "audio/vocab/lesson_intro_24.mp3",
+  "Je parle français.": "audio/basics/example-01.mp3",
+  "Je ne parle pas.": "audio/vocab/extra_5_1.mp3",
+  "Il n’est pas là.": "audio/vocab/lesson_5_plus_2.mp3",
+  "Où est la gare ?": "audio/daily/gare.mp3",
+  "Combien ça coûte ?": "audio/numbers/16.mp3",
+  "Tu es prêt.": "audio/grammar/etre-2.mp3",
+  "Elles sont ici.": "audio/grammar/etre-4.mp3",
+  "Tu as vingt ans.": "audio/grammar/avoir-2.mp3",
+  "Vous avez faim ?": "audio/grammar/avoir-3.mp3",
+  "Ils ont une voiture.": "audio/grammar/avoir-4.mp3",
+  "L’école.": "audio/grammar/articles-3.mp3",
+  "Tu habites ici.": "audio/grammar/er-2.mp3",
+  "Nous travaillons ici.": "audio/grammar/er-3.mp3",
+  "Elles écoutent la radio.": "audio/grammar/er-4.mp3",
+  "Je n’ai pas de voiture.": "audio/grammar/negation-3.mp3",
+  "Nous ne travaillons pas.": "audio/grammar/negation-4.mp3",
+  "Est-ce que vous parlez français ?": "audio/grammar/questions-2.mp3"
+};
         const pronTrainerTopics = [
   {
     "id": "u-ou",
@@ -6945,8 +6971,8 @@
                 }
                 card.append(pair,make('p','Послушайте оба варианта, повторите их вслух и переходите к заданиям. В проверке каждое слово выбирается случайно и может прозвучать несколько раз подряд. Кириллические подсказки приблизительны; ориентируйтесь на запись.','muted'));
             } else {
-                const [,, ,fr,ru,pron]=topic.qs[0],w=thematicDictionary.find(e=>e.fr===fr&&e.clip);
-                card.append(make('h4','Пример'),trainerPhrase(fr,ru,pron,w?.clip));
+                const [,, ,fr,ru,pron]=topic.qs[0];
+                card.append(make('h4','Пример'),trainerPhrase(fr,ru,pron,grammarRecordings[fr]));
             }
             const draft=getExpressDraft(dailyDay(),kind,id);
             if(draft)card.append(make('p','Сохранено: '+draft.index+' из 4 заданий. Продолжите с места остановки.','muted'));
@@ -7041,7 +7067,7 @@
                 explanation=()=>{const f=trainerPhrase(w.fr,w.ru,w.pron,null);f.lastElementChild.remove();f.append(make('p','Повторите услышанное. '+topic.rule,'muted'));return f;};
             } else {
                 const [q,a,b,fr,ru,pron,tip]=topic.qs[idx];prompt=q;answer=a;wrong=b;
-                explanation=()=>{const w=thematicDictionary.find(e=>e.fr===fr&&e.clip),f=trainerPhrase(fr,ru,pron,w?.clip);f.append(make('p',tip));return f;};
+                explanation=()=>{const f=trainerPhrase(fr,ru,pron,grammarRecordings[fr]);f.append(make('p',tip));return f;};
             }
             const title=make('h3',prompt,'trainer-title');title.tabIndex=-1;card.append(title);
             const options=make('div'),feedback=make('div',undefined,'trainer-feedback');feedback.hidden=true;feedback.setAttribute('role','status');
