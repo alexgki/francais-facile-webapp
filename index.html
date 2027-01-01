@@ -432,6 +432,10 @@
         #review-count:empty { display: none; }
         #home-menu .menu-item > b { flex-shrink: 0; }
         #guide-topic-number { margin: 0 0 3px; font-size: .88rem; line-height: 1.3; }
+        #plans-practice textarea { width:100%; min-height:72px; resize:vertical; display:block; font:inherit; font-size:16px; padding:12px; margin-top:10px; border:1px solid #d5c3ab; border-radius:12px; color:var(--navy); background:#fffcf6; }
+        #plans-practice label { display:block; font-weight:700; line-height:1.45; }
+        #plans-practice audio { width:100%; min-width:0; margin-top:8px; }
+        #plans-practice .phrase-word { overflow-wrap:anywhere; }
         #guide-heading { letter-spacing: normal; font-size: clamp(1.3rem, 5.6vw, 1.65rem); overflow-wrap: anywhere; }
         #guide-list .guide-topic { grid-template-columns: 2rem minmax(0, 1fr);
             gap: 10px; min-height: 58px; padding: 9px 10px; }
@@ -947,6 +951,7 @@
     <section id="guide" class="panel guide-panel" aria-labelledby="guide-heading" hidden>
         <p id="guide-topic-number" class="muted" hidden></p>
         <h2 id="guide-heading" tabindex="-1">Мой маршрут</h2>
+        <div id="plans-practice" hidden></div>
         <div id="guide-overview">
             <p id="guide-overview-text" class="muted"></p>
             <button type="button" class="primary course-wide" id="map-continue">Продолжить маршрут →</button>
@@ -1702,6 +1707,7 @@
         </ul>
         <div class="lesson-note"><strong>Попробуйте сказать самостоятельно</strong><p>Куда вы идёте сегодня? Что вы делаете обычно? Что собираетесь делать завтра? Составьте три короткие фразы, затем сверяйтесь с карточками и записями.</p></div>
         <p class="muted">Справочно: <a href="https://apprendre.tv5monde.com/fr/aides/grammaire-le-verbe-aller" target="_blank" rel="noopener noreferrer">aller</a>, <a href="https://apprendre.tv5monde.com/fr/aides/grammaire-le-verbe-faire-0" target="_blank" rel="noopener noreferrer">faire</a>, <a href="https://apprendre.tv5monde.com/fr/aides/grammaire-le-futur-proche" target="_blank" rel="noopener noreferrer">futur proche</a> (TV5MONDE).</p>
+        <button type="button" class="secondary course-wide" id="lesson-plans">Куда иду и что планирую →</button>
         <button type="button" class="primary" data-quiz="8">Пройти тест</button>
     </article>
 
@@ -2706,6 +2712,10 @@
             if (reviewAudio) { reviewAudio.pause(); reviewAudio = null; }
             if (currentScreen.section === 'mission' && name !== 'mission') $('mission-writing').value = '';
             if (currentScreen.section === 'cafe-mission' && name !== 'cafe-mission') $('cafe-writing').value = '';
+            if (currentScreen.detail === 'plans') {
+                $('plans-practice').replaceChildren();
+                $('plans-practice').hidden = true;
+            }
             const changed = currentScreen.section !== name || currentScreen.detail !== detail;
             currentScreen = { section: name, detail };
             if (changed && historyEnabled && !restoringScreen) {
@@ -2791,6 +2801,7 @@
                 const route = state?.ffScreen;
                 historyDepth = Number.isInteger(state?.ffDepth) ? state.ffDepth : 0;
                 if (route?.section === 'lessons' && Number.isInteger(route.detail) && lessons[route.detail]) openLesson(route.detail);
+                else if (route?.section === 'guide' && route.detail === 'plans') openPlansPractice();
                 else if (route?.section === 'guide' && Number.isInteger(route.detail) && lessons[route.detail]) openGuide(route.detail);
                 else if (['grammar-trainer','pron-trainer'].includes(route?.section) && typeof route.detail === 'string') openTrainerTopic(route.section,route.detail);
                 else if (route?.section === 'tests' && isGuideQuiz(route.detail)) {
@@ -6305,6 +6316,56 @@
             $('home-course-progress').value = done;
             $('home-course-count').textContent = 'Уроки зачтены: ' + done + ' из ' + lessons.length;
         }
+        function plansButton() {
+            return button('Куда иду и что планирую →','secondary course-wide',openPlansPractice);
+        }
+        $('lesson-plans').addEventListener('click',openPlansPractice);
+        function openPlansPractice() {
+            enterScreen('guide','plans');
+            $('guide-overview').hidden = $('guide-lesson').hidden = true;
+            $('guide-topic-number').hidden = false;
+            $('guide-topic-number').textContent = 'Урок 9 · Самопроверка';
+            $('guide-heading').textContent = 'Куда иду и что планирую';
+            const box = $('plans-practice');
+            box.hidden = false;
+            box.replaceChildren(make('p','Ответьте по-французски вслух или письменно. Ваши ответы не сохраняются. Оценки здесь нет.','muted'));
+            const examples = [];
+            for (const [i,question,fr,tip] of [
+                [1,'Куда вы идёте сегодня?','Je vais à la gare.','Проверьте: назвали место? À la gare означает «на вокзал».'],
+                [2,'Что вы собираетесь делать завтра?','Je vais travailler demain.','Проверьте: после vais стоит глагол в начальной форме? Travailler означает «работать».']
+            ]) {
+                const card = make('section',undefined,'course-stage');
+                const label = make('label',question);
+                const input = make('textarea');
+                input.id = 'plans-answer-'+i;
+                input.rows = 2; input.lang = 'fr'; input.autocomplete = 'off';
+                input.placeholder = 'Ваш ответ'; label.htmlFor = input.id;
+                card.append(make('p','Вопрос '+i+' из 2','course-eyebrow'),label,input);
+                box.append(card);
+                examples.push(()=>{
+                    const model = thematicDictionary.find(item=>item.fr===fr);
+                    const word = make('p',fr,'phrase-word'); word.lang = 'fr';
+                    const audio = make('audio'); audio.controls=true; audio.preload='none';
+                    audio.src=model.clip; audio.setAttribute('aria-label','Прослушать: '+fr);
+                    audio.onplay=()=>box.querySelectorAll('audio').forEach(other=>{if(other!==audio)other.pause()});
+                    card.append(make('p','Пример ответа','course-eyebrow'),word,
+                        make('div','['+model.pron+']','phrase-pronunciation'),
+                        make('div',model.ru,'phrase-translation'),audio,make('p',tip,'muted'));
+                });
+            }
+            const reveal = button('Свериться с примерами','primary course-wide',()=>{
+                reveal.hidden=true;
+                examples.forEach(show=>show());
+                box.append(make('p','Ваши ответы могут отличаться. В первой фразе важно назвать место, во второй — действие, которое вы планируете.','muted'),
+                    button('Попробовать ещё раз','secondary course-wide',openPlansPractice),
+                    button('Готово · Назад','primary course-wide',navigateBack));
+                const first=box.querySelector('.phrase-word');
+                first.tabIndex=-1; first.focus({preventScroll:true});
+                first.scrollIntoView({block:'center'});
+            });
+            box.append(reveal);
+            $('guide-heading').focus({preventScroll:true});
+        }
         function showGuideMap() {
             enterScreen('guide');
             const next = firstGuideTodo();
@@ -6336,6 +6397,7 @@
                     group.append(card);
                 }
                 group.append(make('p','Дополнительная практика','course-count'),practiceButton(stage));
+                if (stage.ids.includes(8)) group.append(plansButton());
                 list.append(group);
             });
             const practice=make('section',undefined,'course-stage');
