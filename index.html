@@ -191,6 +191,11 @@
         .panel .primary, .panel .secondary { margin-top: 12px; }
         .muted { color: var(--muted); font-size: 14px; line-height: 1.5; }
         .back { margin: 0 0 14px !important; font-size: 13px; }
+        .quiz-hint { display:grid; margin-top:12px; }
+        .quiz-hint > * { grid-area:1/1; min-width:0; overflow-wrap:anywhere; }
+        #quiz-listen .quiz-hint > * { margin:0; }
+        #revealed-word { align-self:center; text-align:center; font-weight:700; }
+        .quiz-hint :not(.shown).hint-text, .quiz-hint .concealed { visibility:hidden; }
         #quiz-listen:not([hidden]) { padding-bottom: 14px; }
         .option { width: 100%; background: #fbf3e8; text-align: left; margin-bottom: 8px; }
         .option.correct { background: #e2efe4; border-color: #6b9876; color: #24552f; }
@@ -1244,8 +1249,8 @@
                 <h3 id="quiz-question" tabindex="-1"></h3>
                 <div id="quiz-listen" hidden>
                     <audio id="quiz-audio" controls preload="none" aria-label="Прослушать французскую фразу"></audio>
-                    <button type="button" class="secondary" id="reveal-word">Показать слово</button>
-                    <p id="revealed-word" lang="fr" hidden></p>
+                    <div class="quiz-hint" id="quiz-hint" hidden><button type="button" class="secondary" id="reveal-word">Показать слово</button>
+                    <p id="revealed-word" class="hint-text" lang="fr"></p></div>
                 </div>
                 <div id="quiz-options"></div>
                 <p id="quiz-feedback" role="status"></p>
@@ -3261,9 +3266,12 @@
             audio.removeAttribute('src');
             if (clip) audio.src = 'audio/' + clip + '.mp3';
             audio.load();
-            $('revealed-word').hidden = true;
+            $('revealed-word').classList.remove('shown');
+            $('reveal-word').classList.remove('concealed');
             $('revealed-word').textContent = word || '';
-            $('reveal-word').hidden = !word || !!quiz.mistake;
+            $('quiz-hint').hidden = !word || !!quiz.mistake;
+            $('reveal-word').textContent = /\?$/.test(word || '') ? 'Показать вопрос' :
+                /\s/.test((word || '').replace(/[.!…]+$/, '').trim()) ? 'Показать фразу' : 'Показать слово';
             $('quiz-feedback').textContent = '';
             $('quiz-next').hidden = true;
             $('quiz-next').textContent = quiz.mistake ? 'К списку ошибок →' : quiz.index === questions.length - 1 ? 'Показать результат →' : 'Следующий вопрос →';
@@ -3274,6 +3282,7 @@
             });
             $('quiz-question').focus({preventScroll: true});
         }
+        function endSentence(s) { return /[.?!…]$/.test(s.trimEnd()) ? s : s + '.'; }
         function answerQuiz(value) {
             if (!quiz || quiz.answered) return;
             quiz.answered = true;
@@ -3284,15 +3293,15 @@
             if (quiz.mistake && correct) removeMistake(key);
             else if (!correct) {
                 recordMistake(key);
-                if (quiz.guided) quiz.missed.push(quiz.index);
+                if (!quiz.mistake) quiz.missed.push(quiz.index);
             }
             $('quiz-options').querySelectorAll('button').forEach(option => {
                 option.disabled = true;
                 if (option.textContent === answer) option.classList.add('correct');
                 else if (option.textContent === value) option.classList.add('wrong');
             });
-            $('quiz-feedback').textContent = (correct ? '✅ Верно!' : '❌ Правильный ответ: ' + answer + '.') +
-                (word ? ' Французская фраза: ' + word + '.' : '');
+            $('quiz-feedback').textContent = (correct ? '✅ Верно!' : '❌ Правильный ответ: ' + endSentence(answer)) +
+                (word ? ' Французская фраза: ' + endSentence(word) : '');
             if (quiz.mistake) $('quiz-feedback').textContent += ' ' + mistakeResult(correct);
             $('quiz-progress').value = quiz.mistake ? 1 : quiz.index + 1;
             $('quiz-next').hidden = false;
@@ -3392,8 +3401,8 @@
                             if (choice.textContent === answer) choice.classList.add('correct');
                             else if (choice === option) choice.classList.add('wrong');
                         });
-                        feedback.textContent = (correct ? '✓ Верно!' : 'Правильный ответ: ' + answer + '.') +
-                            (word ? ' Французская фраза: ' + word + '.' : '');
+                        feedback.textContent = (correct ? '✓ Верно!' : 'Правильный ответ: ' + endSentence(answer)) +
+                            (word ? ' Французская фраза: ' + endSentence(word) : '');
                         feedback.hidden = false;
                         next.textContent = step + 1 < batch.length ? 'Следующая ошибка →' : 'Завершить повторение';
                         next.hidden = false;
@@ -3421,8 +3430,8 @@
         });
         $('quiz-retry').addEventListener('click', () => { if (quiz) startQuiz(quiz.id, null, null, quiz.guided); });
         $('reveal-word').addEventListener('click', () => {
-            $('revealed-word').hidden = false;
-            $('reveal-word').hidden = true;
+            $('revealed-word').classList.add('shown');
+            $('reveal-word').classList.add('concealed');
         });
 
         function renderProgress() {
@@ -3454,18 +3463,32 @@
         renderProgress();
 
         // Spaced repetition: independent of quiz scores.
+        // Keep the original deck and its keys. Unlock extra recorded cards after passing a lesson.
+        const extraReview = [];
+        const seenReview = new Set(dictionary.map(row => row[0]));
+        document.querySelectorAll('.lesson-page[data-lesson] li .phrase-word').forEach(node => {
+            const li = node.closest('li'), fr = node.textContent.trim();
+            const src = li.querySelector('audio')?.getAttribute('src');
+            const ru = li.querySelector('.phrase-translation')?.textContent.trim();
+            const pron = li.querySelector('.phrase-pronunciation')?.textContent.replace(/[\[\]]/g,'');
+            if (!ru || !pron || !src?.match(/^audio\/.+\.mp3$/) || seenReview.has(fr)) return;
+            seenReview.add(fr);
+            extraReview.push([fr,ru,src.slice(6,-4),pron,Number(li.closest('.lesson-page').dataset.lesson)]);
+        });
         const REVIEW_KEY = 'francais-facile-review-v1';
         const reviewIntervals = [600000,86400000,259200000,604800000,1209600000,2592000000];
         let reviewData = {}, reviewStorage = true, reviewCurrent = null, reviewAudio = null;
         try {
             const saved = JSON.parse(localStorage.getItem(REVIEW_KEY) || '{}');
-            for (const [fr] of dictionary) {
+            for (const [fr] of [...dictionary,...extraReview]) {
                 const item = saved?.[fr];
                 if (item && Number.isFinite(item.due) && Number.isInteger(item.level) && item.level >= 0 && item.level <= 5) reviewData[fr] = item;
             }
         } catch (_) { reviewStorage = false; }
         function reviewDue() {
-            return dictionary.filter(([fr]) => !reviewData[fr] || reviewData[fr].due <= Date.now());
+            const unlocked = extraReview.filter(row => guidePassed(row[4])).sort((a,b)=>b[4]-a[4]);
+            return [...unlocked,...dictionary].filter(([fr]) => !reviewData[fr] || reviewData[fr].due <= Date.now())
+                .sort((a,b) => (reviewData[a[0]]?.due ?? Infinity) - (reviewData[b[0]]?.due ?? Infinity));
         }
         function updateReviewCount() {
             const count = reviewDue().length;
@@ -3482,7 +3505,7 @@
                 (reviewStorage ? '' : ' Сохранение на устройстве недоступно.');
             if (!reviewCurrent) return;
             $('review-word').textContent = reviewCurrent[0];
-            $('review-pronunciation').textContent = reviewPronunciations[reviewCurrent[0]] ? '[' + reviewPronunciations[reviewCurrent[0]] + ']' : '';
+            $('review-pronunciation').textContent = '[' + (reviewCurrent[3] || reviewPronunciations[reviewCurrent[0]] || '') + ']';
             $('review-translation').textContent = reviewCurrent[1];
             $('review-translation').hidden = true;
             $('review-flip').hidden = false;
@@ -5813,6 +5836,26 @@
         const dailyExtraListening = {"daily-listen-01":{"mode":"meaning","theme":"Добро пожаловать","exercise":{"id":"daily-listen-01","fr":"Enchanté !","ru":"Приятно познакомиться!","clip":"audio/vocab/lesson_1_plus_2.mp3","pron":"аншанте","wrong":["Добро пожаловать!","До завтра!","Хорошего вечера!"]}},"daily-listen-02":{"mode":"dictation","theme":"Друзья и знакомство","exercise":{"id":"daily-listen-02","fr":"Et toi ?","ru":"А ты?","clip":"audio/vocab/lesson_2_plus_3.mp3","pron":"э туа"}},"daily-listen-03":{"mode":"meaning","theme":"Дома","exercise":{"id":"daily-listen-03","fr":"Il n’est pas là.","ru":"Его здесь нет.","clip":"audio/vocab/lesson_5_plus_2.mp3","pron":"иль нэ па ла","wrong":["Книга","Стол","Ключ"]}},"daily-listen-04":{"mode":"dictation","theme":"Кто там?","exercise":{"id":"daily-listen-04","fr":"Elle et moi","ru":"Она и я","clip":"audio/vocab/lesson_2_plus_1.mp3","pron":"эль э муа"}},"daily-listen-05":{"mode":"meaning","theme":"Рано или поздно","exercise":{"id":"daily-listen-05","fr":"Elle est en retard.","ru":"Она опаздывает.","clip":"audio/vocab/lesson_3_plus_3.mp3","pron":"эль э ан рётар","wrong":["Ты пришёл / пришла заранее.","У тебя есть время?","Не сейчас"]}},"daily-listen-06":{"mode":"dictation","theme":"Возраст","exercise":{"id":"daily-listen-06","fr":"Trente","ru":"Тридцать (30)","clip":"audio/numbers/15.mp3","pron":"трант"}},"daily-listen-07":{"mode":"meaning","theme":"Числа: первые четыре","exercise":{"id":"daily-listen-07","fr":"Cinq","ru":"Пять (5)","clip":"audio/numbers/06.mp3","pron":"сэнк","wrong":["Один (1)","Два (2)","Три (3)"]}},"daily-listen-08":{"mode":"dictation","theme":"Числа: от пяти до десяти","exercise":{"id":"daily-listen-08","fr":"Neuf","ru":"Девять (9)","clip":"audio/numbers/10.mp3","pron":"нёф"}},"daily-listen-09":{"mode":"meaning","theme":"Цены и расчёт","exercise":{"id":"daily-listen-09","fr":"Douze euros.","ru":"Двенадцать евро (12 €).","clip":"audio/numbers/18.mp3","pron":"дуз ёро","wrong":["Два евро пятьдесят центов (2,50 €).","Сколько это стоит?","Счёт в кафе или ресторане"]}},"daily-listen-10":{"mode":"meaning","theme":"Расписание","exercise":{"id":"daily-listen-10","fr":"Le train part à douze heures trente.","ru":"Поезд отправляется в двенадцать тридцать (12:30).","clip":"audio/numbers/22.mp3","pron":"лё трэн пар а дуз ёр трант","wrong":["Который час?","В восемь пятнадцать (8:15).","Во сколько отправляется поезд?"]}},"daily-listen-11":{"mode":"meaning","theme":"Как добраться?","exercise":{"id":"daily-listen-11","fr":"Ce n’est pas loin.","ru":"Это недалеко","clip":"audio/vocab/extra_5_5.mp3","pron":"сё нэ па луэн","wrong":["Вокзал","Поезд","Улица"]}},"daily-listen-12":{"mode":"meaning","theme":"Транспорт","exercise":{"id":"daily-listen-12","fr":"Je prends le bateau.","ru":"Я еду на судне.","clip":"audio/daily/bateau.mp3","pron":"жё пран лё бато","wrong":["Билет (например, на автобус)","Лодка / судно","Вокзал"]}},"daily-listen-13":{"mode":"meaning","theme":"В кафе: заказ и счёт","exercise":{"id":"daily-listen-13","fr":"Je ne bois pas de café.","ru":"Я не пью кофе.","clip":"audio/vocab/lesson_5_plus_4.mp3","pron":"жё нё буа па дё кафе","wrong":["Счёт в кафе или ресторане","Карта / меню","Вода (некоторое количество)"]}},"daily-listen-14":{"mode":"dictation","theme":"Пекарня и продукты","exercise":{"id":"daily-listen-14","fr":"Des fruits","ru":"Фрукты (неопределённое количество)","clip":"audio/vocab/lesson_6_plus_4.mp3","pron":"дэ фрюи"}},"daily-listen-15":{"mode":"meaning","theme":"Подарки","exercise":{"id":"daily-listen-15","fr":"Une fleur pour toi.","ru":"Цветок для тебя.","clip":"audio/daily/fleur.mp3","pron":"юн флёр пур туа","wrong":["Подарок","Цветок","Фотография"]}},"daily-listen-16":{"mode":"dictation","theme":"Прогулка","exercise":{"id":"daily-listen-16","fr":"Une rue","ru":"Улица","clip":"audio/reading/rue.mp3","pron":"юн рю"}},"daily-listen-17":{"mode":"dictation","theme":"Путешествие на воде","exercise":{"id":"daily-listen-17","fr":"Un bateau","ru":"Лодка / судно","clip":"audio/reading/bateau.mp3","pron":"эн бато"}},"daily-listen-18":{"mode":"meaning","theme":"Аптека и помощь","exercise":{"id":"daily-listen-18","fr":"Un médicament","ru":"Лекарство","clip":"audio/vocab/extra_6_12.mp3","pron":"эн медикаман","wrong":["Аптека","Вопрос","Отель"]}},"daily-listen-19":{"mode":"dictation","theme":"Отель и номер","exercise":{"id":"daily-listen-19","fr":"Une réservation","ru":"Бронирование","clip":"audio/vocab/extra_6_11.mp3","pron":"юн резервасьон"}},"daily-listen-20":{"mode":"meaning","theme":"Разговор о проблеме","exercise":{"id":"daily-listen-20","fr":"Vous avez raison.","ru":"Вы правы.","clip":"audio/vocab/lesson_4_plus_4.mp3","pron":"ву заве рэзон","wrong":["У нас проблема.","Я не знаю","Я не понимаю"]}},"daily-listen-21":{"mode":"dictation","theme":"Сегодня и завтра","exercise":{"id":"daily-listen-21","fr":"À demain !","ru":"До завтра!","clip":"audio/vocab/lesson_1_plus_4.mp3","pron":"а дёмэн"}},"daily-listen-22":{"mode":"meaning","theme":"Ты и вы","exercise":{"id":"daily-listen-22","fr":"Vous avez","ru":"У вас есть","clip":"audio/vocab/extra_4_6.mp3","pron":"ву заве","wrong":["Я","Ты","Мы"]}},"daily-listen-23":{"mode":"dictation","theme":"Быть и иметь","exercise":{"id":"daily-listen-23","fr":"Nous avons","ru":"У нас есть","clip":"audio/vocab/extra_4_5.mp3","pron":"ну завон"}},"daily-listen-24":{"mode":"meaning","theme":"Не сейчас","exercise":{"id":"daily-listen-24","fr":"Pas maintenant","ru":"Не сейчас","clip":"audio/vocab/extra_5_6.mp3","pron":"па мэнтнан","wrong":["Я не говорю","Я не понимаю","Я не знаю"]}}};
         const dailyExtraPlans = [["Добро пожаловать","daily-builder-01","daily-listen-01",[80,81,82,83]],["Друзья и знакомство","daily-builder-02","daily-listen-02",[84,85,86,22]],["Дома","daily-builder-03","daily-listen-03",[15,20,73,16]],["Кто там?","daily-builder-04","daily-listen-04",[87,26,27,41]],["Рано или поздно","daily-builder-05","daily-listen-05",[88,89,90,67]],["Возраст","daily-builder-06","daily-listen-06",[91,92,93,94]],["Числа: первые четыре","daily-builder-07","daily-listen-07",[95,96,97,98]],["Числа: от пяти до десяти","daily-builder-08","daily-listen-08",[99,100,101,102]],["Цены и расчёт","daily-builder-09","daily-listen-09",[103,104,105,106]],["Расписание","daily-builder-10","daily-listen-10",[107,108,109,110]],["Как добраться?","daily-builder-11","daily-listen-11",[69,70,111,72]],["Транспорт","daily-builder-12","daily-listen-12",[112,113,69,71]],["В кафе: заказ и счёт","daily-builder-13","daily-listen-13",[106,114,76,75]],["Пекарня и продукты","daily-builder-14","daily-listen-14",[74,115,75,76]],["Подарки","daily-builder-15","daily-listen-15",[116,117,118,113]],["Прогулка","daily-builder-16","daily-listen-16",[111,117,70,118]],["Путешествие на воде","daily-builder-17","daily-listen-17",[113,76,111,69]],["Аптека и помощь","daily-builder-18","daily-listen-18",[77,79,19,72]],["Отель и номер","daily-builder-19","daily-listen-19",[71,78,73,72]],["Разговор о проблеме","daily-builder-20","daily-listen-20",[119,120,64,63]],["Сегодня и завтра","daily-builder-21","daily-listen-21",[121,32,82,67]],["Ты и вы","daily-builder-22","daily-listen-22",[5,6,9,10]],["Быть и иметь","daily-builder-23","daily-listen-23",[13,14,25,43]],["Не сейчас","daily-builder-24","daily-listen-24",[62,63,64,67]]];
         const dailyWords = [...dictionary, ...dailyExtraWords];
+        let currentDailyPick;
+        const nineStart = dailyWords.length;
+        dailyWords.push(...extraReview.filter(row => row[4] === 8));
+        function dailyReviewIds(day, original) {
+            if (!guidePassed(8) || dailyWords.length === nineStart) return original;
+            const key = 'francais-facile-day9-v1';
+            let saved;
+            try { saved = JSON.parse(localStorage.getItem(key)); } catch (_) {}
+            if (currentDailyPick?.day === day) saved = currentDailyPick;
+            if (saved?.day === day && Number.isInteger(saved.id) && saved.id >= nineStart && saved.id < dailyWords.length)
+                return [original[0],original[1],saved.id,...original.slice(3)];
+            if (dailyVocabRecord[day] || dailyMask(day) & 1) return original;
+            const pool = dailyWords.slice(nineStart);
+            const weak = pool.filter(([fr]) => reviewData[fr]?.level <= 1 && reviewData[fr].due <= Date.now());
+            const pick = weak.length && day % 2 ? weak[Math.floor(day/2)%weak.length] : pool[(Math.floor(day/2)+day%2*13)%pool.length];
+            const id = dailyWords.indexOf(pick);
+            currentDailyPick = {day,id};
+            try { localStorage.setItem(key,JSON.stringify({day,id})); } catch (_) {}
+            return [original[0],original[1],id,...original.slice(3)];
+        }
         const DAY_MS = 86400000;
         const dailyDay = (now = new Date()) => Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY_MS;
         const legacyDailyPlan = day => dailyPlans[((day - 20804) % dailyPlans.length + dailyPlans.length) % dailyPlans.length];
@@ -5939,7 +5982,7 @@
             const total = dailyWordCount(day);
             if (!(dailyMask(day) & 1) && (dailyVocabRecord[day] || 0) >= total) markDaily(day, 1);
             const repeat = Boolean(dailyMask(day) & 1);
-            dailyVocabState = {day, wordIds, total, repeat, index: repeat ? 0 : (dailyVocabRecord[day] || 0), answered:false};
+            dailyVocabState = {day, wordIds: dailyReviewIds(day,wordIds), total, repeat, index: repeat ? 0 : (dailyVocabRecord[day] || 0), answered:false};
             renderDailyWord();
         }
         function renderDailyWord() {
@@ -5963,6 +6006,10 @@
                     if (state !== dailyVocabState || state.answered) return;
                     if (state.day !== dailyDay()) return showDaily();
                     if (value !== ru) {
+                        if (state.wordIds[state.index] >= nineStart) {
+                            reviewData[fr] = {level:0,due:Date.now()+reviewIntervals[0]};
+                            try { localStorage.setItem(REVIEW_KEY, JSON.stringify(reviewData)); } catch (_) { reviewStorage=false; }
+                        }
                         option.disabled = true; option.classList.add('wrong');
                         $('daily-feedback').textContent = 'Не совсем. Попробуйте ещё раз.';
                         return;
@@ -6201,7 +6248,7 @@
             ]},
             {goal:"Научитесь спрягать обычные глаголы на -er и говорить о повседневных действиях.", cards:[["Parler","У инфинитива parler уберите -er: получите основу parl-."],["Je parle français.","Je требует окончания -e. Это форма настоящего времени."],["Tu parles français.","С tu пишем -es; окончание s здесь не произносится."],["Il parle français.","Il, elle и on используют одну форму, -e."],["Nous parlons français.","С nous добавляем -ons. Здесь слышен носовой гласный, без отдельного н."],["Vous parlez français.","Для vous пишем -ez: окончание звучит как закрытое «э»."],["Ils parlent français.","Ils и elles принимают -ent. Оно здесь не произносится."],["J’aime le café.","Перед гласной je превращается в j’. Aimer означает «любить» или «нравиться»."],["J’habite ici.","H в habiter немое, поэтому пишем j’habite."],["Je cherche un pull.","Chercher значит «искать». Используем je cherche, а не je chercher."],["Elles écoutent la radio.","Elles требует окончания -ent. При связывании в elles écoutent слышен «з»."],["Je ne travaille pas aujourd’hui.","Отрицание ne...pas ставится вокруг глагола: ne travaille pas."]]}
 ,
-            {"goal":"Научитесь употреблять aller и faire в настоящем времени, говорить о движении, делах и ближайших планах.","cards":[["Aller","Инфинитив aller — неправильный глагол, формы нужно выучить отдельно."],["Je vais","С je форма vais."],["Tu vas","С tu форма vas. Конечная s не звучит."],["Il va","Il, elle и on используют va."],["Nous allons","С nous форма allons. Между nous и allons слышен звук «з»."],["Vous allez","С vous форма allez. При связывании слышен «з»."],["Ils vont","Ils и elles используют vont. On здесь носовой звук."],["Faire","Faire — тоже неправильный глагол."],["Je fais","С je пишем fais; конечная s немая."],["Tu fais","У je и tu одинаковая форма fais."],["Elle fait","Il, elle и on используют fait. Конечная t немая."],["Nous faisons","С nous пишем faisons, первый гласный звучит примерно как «ё»."],["Vous faites","Особая форма faites: не faisez. Слышится t."],["Elles font","Ils и elles используют font. Конечная t не звучит."],["Je vais à la gare.","À la — к месту с существительным женского рода: la gare."],["Nous allons au café.","À + le = au: au café."],["Je fais du sport.","Faire du sport — готовая конструкция «заниматься спортом»."],["Nous faisons les courses.","Faire les courses — делать покупки, например покупать продукты."],["Je vais travailler demain.","Futur proche: aller в настоящем + инфинитив travailler."],["Nous allons faire les courses.","Allons + faire: второе действие остаётся в инфинитиве."]]}
+            {"goal":"Научитесь употреблять aller и faire в настоящем времени, говорить о движении, делах и ближайших планах.","cards":[["Aller","Инфинитив aller — неправильный глагол, формы нужно выучить отдельно."],["Je vais","С je форма vais."],["Tu vas","С tu форма vas. Конечная s не звучит."],["Il va","Il, elle и on используют va."],["Nous allons","С nous форма allons. Между nous и allons слышен звук «з»."],["Vous allez","С vous форма allez. При связывании слышен «з»."],["Ils vont","Ils и elles используют vont. On здесь носовой звук."],["Faire","Faire — тоже неправильный глагол."],["Je fais","С je пишем fais; конечная s немая."],["Tu fais","У je и tu одинаковая форма fais."],["Elle fait","Il, elle и on используют fait. Конечная t немая."],["Nous faisons","С nous пишем faisons, первый гласный звучит примерно как «ё»."],["Vous faites","Особая форма faites: не faisez. Слышится t."],["Elles font","Ils и elles используют font. Конечная t не звучит."],["Je vais à la gare.","À la — к месту с существительным женского рода: la gare."],["Nous allons au café.","À + le = au: au café."],["Je fais du sport.","Faire du sport — готовая конструкция «заниматься спортом»."],["Nous faisons les courses.","Faire les courses — делать покупки, например покупать продукты."],["Je vais travailler demain.","Futur proche: aller в настоящем + инфинитив travailler."],["Nous allons faire les courses.","Allons + faire: второе действие остаётся в инфинитиве."],["Elle va à l’école.","Перед гласной вместо la пишем l’ в сочетании à l’école."],["Vous allez où ?","В разговоре où («куда») можно поставить в конце вопроса."],["Il fait beau.","Так говорят о хорошей погоде. Il здесь не обозначает человека."],["Qu’est-ce que vous faites ?","Qu’est-ce que означает «что». С vous используйте форму faites."],["Je ne vais pas travailler aujourd’hui.","Ne и pas окружают vais, а travailler остаётся в инфинитиве."],["Elle va acheter un billet.","Va + acheter передаёт намерение: она собирается купить билет."]]}
         ];
         let guidePositions = {};
         let guideId = 0, guideIndex = 0;
