@@ -587,7 +587,7 @@
         <div class="course-menu">
             <button type="button" class="course-link" data-section="basics"><span class="course-icon" aria-hidden="true">🔤</span><span><strong>Основы французского</strong><small>Алфавит, чтение, грамматика, орфография</small></span><b aria-hidden="true">›</b></button>
             <button type="button" class="course-link" data-section="lessons"><span class="course-icon" aria-hidden="true">📖</span><span><strong>Мои уроки</strong><small>Все 9 уроков A1</small></span><b aria-hidden="true">›</b></button>
-            <button type="button" class="course-link" data-section="dictionary"><span class="course-icon" aria-hidden="true">📒</span><span><strong>Тематический словарь</strong><small id="dict-home-count">12 тем · 254 слова и фразы</small></span><b aria-hidden="true">›</b></button>
+            <button type="button" class="course-link" data-section="dictionary"><span class="course-icon" aria-hidden="true">📒</span><span><strong>Тематический словарь</strong><small id="dict-home-count">16 тем · 302 карточки</small></span><b aria-hidden="true">›</b></button>
         </div>
         <h3 class="course-group-title">Тренажёры</h3>
         <div class="course-menu">
@@ -2901,7 +2901,7 @@
             ["Des fruits","Фрукты (неопределённое количество)","vocab/lesson_6_plus_4","дэ фрюи"]
         ];
         // The themed catalog is deliberately independent of the original 80-word review and daily IDs.
-        const dictThemes = {"greet":"👋 Общение и вежливость","people":"👨‍👩‍👧 Семья и люди","home":"🏠 Дом и учёба","verbs":"✍️ Глаголы и действия","grammar":"🇫🇷 Местоимения и основы","food":"☕ Еда и кафе","shop":"🛍️ Покупки и оплата","city":"🚇 Город и ориентиры","travel":"🚆 Путешествия и отель","numbers":"🕒 Числа, цены и время","health":"💊 Здоровье","reading":"🔤 Правила чтения"};
+        const dictThemes = {"routine":"🌅 Распорядок дня","meetup":"🗓️ Встречи и планы","weather":"🌦️ Погода","clarify":"💬 Как переспросить","greet":"👋 Общение и вежливость","people":"👨‍👩‍👧 Семья и люди","home":"🏠 Дом и учёба","verbs":"✍️ Глаголы и действия","grammar":"🇫🇷 Местоимения и основы","food":"☕ Еда и кафе","shop":"🛍️ Покупки и оплата","city":"🚇 Город и ориентиры","travel":"🚆 Путешествия и отель","numbers":"🕒 Числа, цены и время","health":"💊 Здоровье","reading":"🔤 Правила чтения"};
         const thematicDictionary = [
             {"fr":"Bonjour","ru":"Здравствуйте / Добрый день","clip":"audio/bonjour.mp3","pron":"бонжур","tags":["greet","reading"],"lesson":false},
             {"fr":"Bonsoir","ru":"Добрый вечер","clip":"audio/bonsoir.mp3","pron":"бонсуар","tags":["greet","reading"],"lesson":false},
@@ -3156,19 +3156,70 @@
             {"fr":"Je vais travailler demain.","ru":"Я собираюсь работать завтра.","clip":"audio/lesson9/23.mp3","pron":"жё вэ травайе дёмэн","tags":["verbs","numbers"],"lesson":true},
             {"fr":"Nous allons faire les courses.","ru":"Мы собираемся за покупками.","clip":"audio/lesson9/24.mp3","pron":"ну залон фэр ле курс","tags":["verbs","shop"],"lesson":true},
             {"fr":"Je ne vais pas travailler aujourd’hui.","ru":"Я не собираюсь работать сегодня.","clip":"audio/lesson9/25.mp3","pron":"жё нё вэ па травайе ожурдюи","tags":["verbs","numbers","grammar"],"lesson":true},
-            {"fr":"Elle va acheter un billet.","ru":"Она собирается купить билет.","clip":"audio/lesson9/26.mp3","pron":"эль ва аште эн бийэ","tags":["verbs","travel"],"lesson":true}
+            {"fr":"Elle va acheter un billet.","ru":"Она собирается купить билет.","clip":"audio/lesson9/26.mp3","pron":"эль ва аште эн бийэ","tags":["verbs","travel"],"lesson":true},
+            {"fr":"Le réveil","ru":"Будильник","pron":"лё рэвэй","tags":["routine"],"clip":"audio/everyday/01.mp3","lesson":false},
+            {"fr":"Le réveil sonne.","ru":"Будильник звонит.","pron":"лё рэвэй сон","tags":["routine"],"clip":"audio/everyday/02.mp3","lesson":false},
+            {"fr":"Se lever","ru":"Вставать","pron":"сё лёвэ","tags":["routine"],"clip":"audio/everyday/03.mp3","lesson":false},
+            {"fr":"Je me lève à sept heures.","ru":"Я встаю в семь часов.","pron":"жё мё лэв а сэт ёр","tags":["routine"],"clip":"audio/everyday/04.mp3","lesson":false},
+            {"fr":"La douche","ru":"Душ","pron":"ла душ","tags":["routine"],"clip":"audio/everyday/05.mp3","lesson":false},
+            {"fr":"Je prends une douche.","ru":"Я принимаю душ.","pron":"жё пран юн душ","tags":["routine"],"clip":"audio/everyday/06.mp3","lesson":false},
+            {"fr":"Le petit déjeuner","ru":"Завтрак","pron":"лё пёти дэжёнэ","tags":["routine"],"clip":"audio/everyday/07.mp3","lesson":false},
+            {"fr":"Je prépare le petit déjeuner.","ru":"Я готовлю завтрак.","pron":"жё прэпар лё пёти дэжёнэ","tags":["routine"],"clip":"audio/everyday/08.mp3","lesson":false},
+            {"fr":"Rentrer","ru":"Возвращаться домой","pron":"рантрэ","tags":["routine"],"clip":"audio/everyday/09.mp3","lesson":false},
+            {"fr":"Je rentre à la maison.","ru":"Я возвращаюсь домой.","pron":"жё рантр а ла мэзон","tags":["routine"],"clip":"audio/everyday/10.mp3","lesson":false},
+            {"fr":"Se coucher","ru":"Ложиться спать","pron":"сё кушэ","tags":["routine"],"clip":"audio/everyday/11.mp3","lesson":false},
+            {"fr":"Je me couche tôt.","ru":"Я рано ложусь спать.","pron":"жё мё куш то","tags":["routine"],"clip":"audio/everyday/12.mp3","lesson":false},
+            {"fr":"Le rendez-vous","ru":"Встреча по договорённости","pron":"лё рандэ-ву","tags":["meetup"],"clip":"audio/everyday/13.mp3","lesson":false},
+            {"fr":"On a rendez-vous à midi.","ru":"Мы договорились встретиться в полдень.","pron":"он а рандэ-ву а миди","tags":["meetup"],"clip":"audio/everyday/14.mp3","lesson":false},
+            {"fr":"Être libre","ru":"Быть свободным","pron":"этр либр","tags":["meetup"],"clip":"audio/everyday/15.mp3","lesson":false},
+            {"fr":"Tu es libre ce soir ?","ru":"Ты сегодня вечером свободен / свободна?","pron":"тю э либр сё суар","tags":["meetup"],"clip":"audio/everyday/16.mp3","lesson":false},
+            {"fr":"Se retrouver","ru":"Встретиться","pron":"сё рётрувэ","tags":["meetup"],"clip":"audio/everyday/17.mp3","lesson":false},
+            {"fr":"On se retrouve où ?","ru":"Где встретимся?","pron":"он сё рётрув у","tags":["meetup"],"clip":"audio/everyday/18.mp3","lesson":false},
+            {"fr":"Attendre","ru":"Ждать","pron":"атандр","tags":["meetup"],"clip":"audio/everyday/19.mp3","lesson":false},
+            {"fr":"Je t’attends devant le cinéma.","ru":"Я жду тебя перед кинотеатром.","pron":"жё татан дёван лё синэма","tags":["meetup"],"clip":"audio/everyday/20.mp3","lesson":false},
+            {"fr":"En retard","ru":"С опозданием","pron":"ан рётар","tags":["meetup"],"clip":"audio/everyday/21.mp3","lesson":false},
+            {"fr":"Je vais être en retard.","ru":"Я опоздаю.","pron":"жё вэ этр ан рётар","tags":["meetup"],"clip":"audio/everyday/22.mp3","lesson":false},
+            {"fr":"Décaler","ru":"Перенести по времени","pron":"дэкалэ","tags":["meetup"],"clip":"audio/everyday/23.mp3","lesson":false},
+            {"fr":"On peut décaler le rendez-vous ?","ru":"Можно перенести встречу?","pron":"он пё дэкалэ лё рандэ-ву","tags":["meetup"],"clip":"audio/everyday/24.mp3","lesson":false},
+            {"fr":"Le soleil","ru":"Солнце","pron":"лё солэй","tags":["weather"],"clip":"audio/everyday/25.mp3","lesson":false},
+            {"fr":"Il y a du soleil.","ru":"Солнечно.","pron":"иль я дю солэй","tags":["weather"],"clip":"audio/everyday/26.mp3","lesson":false},
+            {"fr":"La pluie","ru":"Дождь","pron":"ла плюи","tags":["weather"],"clip":"audio/everyday/27.mp3","lesson":false},
+            {"fr":"La pluie commence.","ru":"Начинается дождь.","pron":"ла плюи команс","tags":["weather"],"clip":"audio/everyday/28.mp3","lesson":false},
+            {"fr":"Le parapluie","ru":"Зонт","pron":"лё параплюи","tags":["weather"],"clip":"audio/everyday/29.mp3","lesson":false},
+            {"fr":"Prends ton parapluie.","ru":"Возьми свой зонт.","pron":"пран тон параплюи","tags":["weather"],"clip":"audio/everyday/30.mp3","lesson":false},
+            {"fr":"Le vent","ru":"Ветер","pron":"лё ван","tags":["weather"],"clip":"audio/everyday/31.mp3","lesson":false},
+            {"fr":"Il y a du vent.","ru":"Ветрено.","pron":"иль я дю ван","tags":["weather"],"clip":"audio/everyday/32.mp3","lesson":false},
+            {"fr":"La neige","ru":"Снег","pron":"ла нэж","tags":["weather"],"clip":"audio/everyday/33.mp3","lesson":false},
+            {"fr":"La neige tombe.","ru":"Идёт снег.","pron":"ла нэж томб","tags":["weather"],"clip":"audio/everyday/34.mp3","lesson":false},
+            {"fr":"Avoir froid","ru":"Мёрзнуть","pron":"авуар фруа","tags":["weather"],"clip":"audio/everyday/35.mp3","lesson":false},
+            {"fr":"J’ai froid aux mains.","ru":"У меня мёрзнут руки.","pron":"жэ фруа о мэн","tags":["weather"],"clip":"audio/everyday/36.mp3","lesson":false},
+            {"fr":"Répéter","ru":"Повторять","pron":"рэпэтэ","tags":["clarify"],"clip":"audio/everyday/37.mp3","lesson":false},
+            {"fr":"Vous pouvez répéter ?","ru":"Можете повторить?","pron":"ву пувэ рэпэтэ","tags":["clarify"],"clip":"audio/everyday/38.mp3","lesson":false},
+            {"fr":"Lentement","ru":"Медленно","pron":"лантман","tags":["clarify"],"clip":"audio/everyday/39.mp3","lesson":false},
+            {"fr":"Parlez plus lentement, s’il vous plaît.","ru":"Говорите помедленнее, пожалуйста.","pron":"парле плю лантман силь ву плэ","tags":["clarify"],"clip":"audio/everyday/40.mp3","lesson":false},
+            {"fr":"Épeler","ru":"Произносить по буквам","pron":"эплэ","tags":["clarify"],"clip":"audio/everyday/41.mp3","lesson":false},
+            {"fr":"Vous pouvez épeler votre nom ?","ru":"Можете произнести вашу фамилию по буквам?","pron":"ву пувэ эплэ вотр нон","tags":["clarify"],"clip":"audio/everyday/42.mp3","lesson":false},
+            {"fr":"Écrire","ru":"Писать","pron":"экрир","tags":["clarify"],"clip":"audio/everyday/43.mp3","lesson":false},
+            {"fr":"Vous pouvez l’écrire ?","ru":"Можете это написать?","pron":"ву пувэ лэкрир","tags":["clarify"],"clip":"audio/everyday/44.mp3","lesson":false},
+            {"fr":"Le mot","ru":"Слово","pron":"лё мо","tags":["clarify"],"clip":"audio/everyday/45.mp3","lesson":false},
+            {"fr":"Que veut dire ce mot ?","ru":"Что означает это слово?","pron":"кё вё дир сё мо","tags":["clarify"],"clip":"audio/everyday/46.mp3","lesson":false},
+            {"fr":"Un exemple","ru":"Пример","pron":"эн эгзампль","tags":["clarify"],"clip":"audio/everyday/47.mp3","lesson":false},
+            {"fr":"Vous avez un exemple ?","ru":"У вас есть пример?","pron":"ву завэ эн эгзампль","tags":["clarify"],"clip":"audio/everyday/48.mp3","lesson":false}
         ];
         let dictLimit = 40;
         function renderDictionaryThemes() {
-            $('dict-home-count').textContent = Object.keys(dictThemes).length + ' тем · ' + thematicDictionary.length + ' слов и фраз';
+            $('dict-home-count').textContent = Object.keys(dictThemes).length + ' тем · ' + thematicDictionary.length + ' карточки';
             const select = $('dict-theme');
             const all = make('option', 'Все темы · ' + thematicDictionary.length);
             all.value = '';
             select.append(all);
+            const recent = make('optgroup'), other = make('optgroup');
+            recent.label = 'Новые темы · слово и пример'; other.label = 'Остальные темы';
+            select.append(recent,other);
             for (const [id,label] of Object.entries(dictThemes)) {
                 const option = make('option', label + ' · ' + thematicDictionary.filter(e => e.tags.includes(id)).length);
                 option.value = id;
-                select.append(option);
+                (['routine','meetup','weather','clarify'].includes(id) ? recent : other).append(option);
             }
         }
         function renderDictionary(resetLimit = true) {
